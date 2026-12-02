@@ -26,6 +26,7 @@
     unbindDeviceAccount,
     fetchAdminLiveAnalytics,
     loadCustomerOrders,
+    createPendingCustomerOrder,
     upsertCustomerOrder,
     deleteCustomerOrder
   } = global.GZDB;
@@ -37,6 +38,7 @@
   const AUTH_GUARD_KEY = 'gz_auth_guard_v1';
   const ANALYTICS_KEY = 'gz_analytics_v1';
   const QUICK_CUSTOMER_KEY = 'gz_quick_customer_v1';
+  const ADMIN_ALLOWLIST = ['alokbarman135577@gmail.com', 'alokkumar130325@gmail.com'];
 
   let state = null;
   let currentDeviceId = '';
@@ -220,7 +222,9 @@
     const { hasSupabase } = getCloudStatus();
     if (hasSupabase) {
       const session = await getSupabaseSession();
-      if (!session) return false;
+      if (!session || !session.user) return false;
+      const email = String(session.user.email || '').toLowerCase();
+      if (!ADMIN_ALLOWLIST.includes(email)) return false;
       const pinHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
       if (pinHash && sessionStorage.getItem(SESSION_PIN_OK_KEY) !== '1') {
         return false;
@@ -1125,6 +1129,56 @@
     }
   }
 
+  function showCheckoutStep(step) {
+    const isStep2 = step === 2;
+    $('#checkoutStep1Panel')?.classList.toggle('hidden', isStep2);
+    $('#checkoutStep2Panel')?.classList.toggle('hidden', !isStep2);
+    if ($('#checkoutStepKicker')) {
+      $('#checkoutStepKicker').textContent = isStep2
+        ? 'STEP 2 OF 2 • SCAN & PAY VIA PAYTM'
+        : 'STEP 1 OF 2 • BUYER DETAILS (OPTIONAL)';
+    }
+    if (isStep2 && $('#checkoutBuyerBadge')) {
+      const bName = $('#payBuyerName')?.value.trim() || '';
+      const bEmail = $('#payBuyerEmail')?.value.trim() || '';
+      $('#checkoutBuyerBadge').textContent = bName || bEmail || 'Guest Checkout';
+    }
+  }
+
+  function advanceToPaytmQrStep() {
+    if (!activeCheckoutOrder) return;
+    const buyerName = $('#payBuyerName')?.value.trim() || '';
+    const buyerEmail = $('#payBuyerEmail')?.value.trim() || '';
+
+    createPendingCustomerOrder({
+      id: activeCheckoutOrder.id,
+      order_code: activeCheckoutOrder.order_code,
+      customer_email: buyerEmail,
+      customer_name: buyerName,
+      device_id: currentDeviceId,
+      item_id: activeCheckoutOrder.item_id,
+      item_code: activeCheckoutOrder.item_code,
+      item_title: activeCheckoutOrder.item_title,
+      price: activeCheckoutOrder.price,
+      note: `Awaiting Paytm UPI payment (${activeCheckoutOrder.upi_id})`,
+      created_at: activeCheckoutOrder.created_at
+    }).catch(() => {});
+
+    renderDynamicUpiQr(activeCheckoutOrder.upi_uri);
+    showCheckoutStep(2);
+
+    const cfg = getCloudStatus().cfg || {};
+    const verifierUrl = (state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '').trim();
+    stopPayVerifyPolling();
+    if (verifierUrl) {
+      payVerifyPollTimer = setInterval(() => {
+        if ($('#upiCheckoutDialog')?.open && activeCheckoutOrder && !activeCheckoutOrder.verified && !$('#checkoutStep2Panel')?.classList.contains('hidden')) {
+          verifyCurrentPaytmOrder(true);
+        }
+      }, 8000);
+    }
+  }
+
   async function openUpiCheckout(itemId) {
     const item = state.ids.find((x) => x.id === itemId);
     if (!item || item.status === 'sold') return;
@@ -1136,7 +1190,7 @@
     const upiId = state.settings.upiId || cfg.upiId || 'paytmqr68l0hc@ptys';
     const upiName = state.settings.upiName || cfg.upiName || 'GamerZone FF';
     const amount = Number(item.price) || 0;
-    const orderCode = 'ORD-' + String(Date.now()).slice(-6);
+    const orderCode = 'ORD-' + Date.now().toString(36).toUpperCase().slice(-7);
     const createdAt = Date.now();
     const noteParam = `${orderCode} ${item.code}`;
 
@@ -1172,40 +1226,15 @@
 
     const statusBox = $('#payVerifyStatus');
     statusBox.className = 'pay-status-box is-waiting';
-    statusBox.innerHTML = `<strong>Step 1:</strong> Scan Dynamic QR with Paytm / GPay / PhonePe (<strong>${formatINR(amount)}</strong> auto-filled).<br /><strong>Step 2:</strong> Tap <em>Check &amp; Confirm Payment</em> to auto-verify via Paytm Business Gmail!`;
+    statusBox.innerHTML = `<strong>Step 1:</strong> Scan Dynamic QR with Paytm / GPay / PhonePe (<strong>${formatINR(amount)}</strong> auto-filled).<br /><strong>Step 2:</strong> Tap <em>Check &amp; Confirm Payment</em> after paying!`;
     if ($('#verifyPaymentBtn')) {
       $('#verifyPaymentBtn').disabled = false;
       $('#verifyPaymentBtn').textContent = 'Check & Confirm Payment';
     }
 
-    renderDynamicUpiQr(upiUri);
+    showCheckoutStep(1);
     trackEvent('checkout_open', `${item.code} (${formatINR(amount)})`);
-
-    upsertCustomerOrder({
-      id: activeCheckoutOrder.id,
-      order_code: orderCode,
-      customer_email: $('#payBuyerEmail').value.trim(),
-      customer_name: $('#payBuyerName').value.trim(),
-      device_id: currentDeviceId,
-      item_id: item.id,
-      item_code: item.code,
-      item_title: item.title,
-      price: amount,
-      status: 'pending',
-      note: `Awaiting Paytm UPI payment (${upiId})`,
-      created_at: createdAt
-    }).catch(() => {});
-
     $('#upiCheckoutDialog').showModal();
-
-    const verifierUrl = (state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '').trim();
-    if (verifierUrl) {
-      payVerifyPollTimer = setInterval(() => {
-        if ($('#upiCheckoutDialog')?.open && activeCheckoutOrder && !activeCheckoutOrder.verified) {
-          verifyCurrentPaytmOrder(true);
-        }
-      }, 8000);
-    }
   }
 
   async function verifyCurrentPaytmOrder(silent = false) {
@@ -1219,8 +1248,8 @@
     const buyerEmail = $('#payBuyerEmail')?.value.trim() || '';
     const utr = $('#payUtrInput')?.value.trim() || '';
 
-    // Save buyer email/name into order record first
-    await upsertCustomerOrder({
+    // Persist only pending buyer contact metadata via authoritative server RPC
+    await createPendingCustomerOrder({
       id: activeCheckoutOrder.id,
       order_code: activeCheckoutOrder.order_code,
       customer_email: buyerEmail,
@@ -1230,8 +1259,7 @@
       item_code: activeCheckoutOrder.item_code,
       item_title: activeCheckoutOrder.item_title,
       price: activeCheckoutOrder.price,
-      status: 'pending',
-      note: utr ? `Awaiting verify • Buyer UTR: ${utr}` : `Awaiting Paytm UPI verify`,
+      note: utr ? `Awaiting verify • Buyer UTR: ${utr}` : 'Awaiting Paytm UPI verify',
       created_at: activeCheckoutOrder.created_at
     }).catch(() => {});
 
@@ -1255,12 +1283,8 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           order_code: activeCheckoutOrder.order_code,
-          expected_amount: activeCheckoutOrder.price,
-          order_created_at: activeCheckoutOrder.created_at,
           buyer_name: buyerName,
           buyer_email: buyerEmail,
-          item_title: activeCheckoutOrder.item_title,
-          item_code: activeCheckoutOrder.item_code,
           utr
         })
       });
@@ -1270,20 +1294,9 @@
         activeCheckoutOrder.verified = true;
         stopPayVerifyPolling();
 
-        await upsertCustomerOrder({
-          id: activeCheckoutOrder.id,
-          order_code: activeCheckoutOrder.order_code,
-          customer_email: buyerEmail,
-          customer_name: buyerName,
-          device_id: currentDeviceId,
-          item_id: activeCheckoutOrder.item_id,
-          item_code: activeCheckoutOrder.item_code,
-          item_title: activeCheckoutOrder.item_title,
-          price: activeCheckoutOrder.price,
-          status: 'paid',
-          note: `Verified via Paytm Gmail (Ref: ${data.utr || utr || 'Auto'})`,
-          created_at: activeCheckoutOrder.created_at
-        }).catch(() => {});
+        // Reload authoritative state from Supabase (server-side code marked it paid & reserved)
+        state = await loadStoreState();
+        renderAllStorefront();
 
         statusBox.className = 'pay-status-box is-verified';
         statusBox.innerHTML = `
@@ -1807,8 +1820,17 @@
 
   /* ===================== FILE UPLOAD HANDLERS ===================== */
 
+  const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+
+  function isSafeRasterImage(file) {
+    return Boolean(file && ALLOWED_IMAGE_TYPES.includes(String(file.type || '').toLowerCase()) && file.size <= 10 * 1024 * 1024);
+  }
+
   async function handleCoverFile(file) {
-    if (!file || !file.type.startsWith('image/')) return;
+    if (!isSafeRasterImage(file)) {
+      showToast('Only JPG, PNG, WebP, or AVIF images under 10 MB are allowed.', 'error');
+      return;
+    }
     const { hasCloudinary } = getCloudStatus();
     if (hasCloudinary) showToast('Uploading cover thumbnail to Cloudinary...', 'info');
     try {
@@ -1821,8 +1843,12 @@
   }
 
   async function handleIdFiles(fileList) {
-    const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
-    if (!files.length) return;
+    const rawFiles = Array.from(fileList || []);
+    const files = rawFiles.filter(isSafeRasterImage);
+    if (!files.length) {
+      if (rawFiles.length) showToast('Only JPG, PNG, WebP, or AVIF images under 10 MB are allowed (SVG blocked).', 'error');
+      return;
+    }
     const remaining = Math.max(0, 10 - pendingGalleryImages.length);
     const slice = files.slice(0, remaining);
     if (files.length > remaining) {
@@ -1845,7 +1871,10 @@
   }
 
   async function handleProofFile(file) {
-    if (!file || !file.type.startsWith('image/')) return;
+    if (!isSafeRasterImage(file)) {
+      showToast('Only JPG, PNG, WebP, or AVIF images under 10 MB are allowed.', 'error');
+      return;
+    }
     const { hasCloudinary } = getCloudStatus();
     if (hasCloudinary) showToast('Uploading proof to Cloudinary CDN...', 'info');
     try {
@@ -1898,21 +1927,6 @@
       if (waTrackEl) {
         const code = waTrackEl.dataset.waTrack;
         trackEvent('wa_click', code);
-        const matchedItem = state.ids.find((x) => x.code === code);
-        if (matchedItem && currentCustomer) {
-          upsertCustomerOrder({
-            order_code: 'ORD-' + String(Date.now()).slice(-5),
-            customer_email: currentCustomer.email || '',
-            customer_name: currentCustomer.displayName || '',
-            device_id: currentDeviceId,
-            item_id: matchedItem.id,
-            item_code: matchedItem.code,
-            item_title: matchedItem.title,
-            price: matchedItem.price,
-            status: 'pending',
-            note: 'WhatsApp buy inquiry started'
-          }).catch(() => {});
-        }
       }
 
       const navTarget = e.target.closest('[data-section]');
@@ -1933,6 +1947,17 @@
     });
 
     $('#upiCheckoutDialog')?.addEventListener('close', stopPayVerifyPolling);
+
+    $('#proceedToQrBtn')?.addEventListener('click', advanceToPaytmQrStep);
+    $('#skipToQrBtn')?.addEventListener('click', () => {
+      if ($('#payBuyerName')) $('#payBuyerName').value = '';
+      if ($('#payBuyerEmail')) $('#payBuyerEmail').value = '';
+      advanceToPaytmQrStep();
+    });
+    $('#backToStep1Btn')?.addEventListener('click', () => {
+      stopPayVerifyPolling();
+      showCheckoutStep(1);
+    });
 
     $('#copyUpiIdBtn')?.addEventListener('click', () => {
       const upi = $('#checkoutUpiId')?.textContent || 'paytmqr68l0hc@ptys';
@@ -2487,97 +2512,11 @@
     });
 
     $('#copyTrackingSqlBtn')?.addEventListener('click', () => {
-      const sqlSnippet = `-- GamerZone FF Live Analytics, Device Lock & Customer Orders
-create table if not exists public.visitor_devices (
-  device_id text primary key,
-  state text default 'Unknown',
-  city text default '',
-  country text default 'India',
-  current_action text default 'Browsing Store',
-  visit_count integer not null default 1,
-  bound_email text default '',
-  first_seen bigint not null default (extract(epoch from now()) * 1000)::bigint,
-  last_seen bigint not null default (extract(epoch from now()) * 1000)::bigint
-);
-alter table public.visitor_devices enable row level security;
-drop policy if exists "Admin read visitor_devices" on public.visitor_devices;
-create policy "Admin read visitor_devices" on public.visitor_devices for select to authenticated using (true);
-drop policy if exists "Public insert visitor_devices" on public.visitor_devices;
-create policy "Public insert visitor_devices" on public.visitor_devices for insert with check (true);
-drop policy if exists "Public update visitor_devices" on public.visitor_devices;
-create policy "Public update visitor_devices" on public.visitor_devices for update using (true) with check (true);
-
-create table if not exists public.live_events (
-  id text primary key,
-  device_id text not null,
-  state text default 'Unknown',
-  city text default '',
-  action text not null,
-  detail text default '',
-  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
-);
-alter table public.live_events enable row level security;
-drop policy if exists "Admin read live_events" on public.live_events;
-create policy "Admin read live_events" on public.live_events for select to authenticated using (true);
-drop policy if exists "Public insert live_events" on public.live_events;
-create policy "Public insert live_events" on public.live_events for insert with check (true);
-
-create table if not exists public.customer_orders (
-  id text primary key,
-  order_code text not null,
-  customer_email text default '',
-  customer_name text default '',
-  device_id text default '',
-  item_id text default '',
-  item_code text default '',
-  item_title text not null,
-  price integer not null default 0,
-  status text not null default 'pending' check (status in ('pending', 'paid', 'handover', 'delivered', 'cancelled')),
-  note text default '',
-  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
-);
-alter table public.customer_orders enable row level security;
-drop policy if exists "Public read customer_orders" on public.customer_orders;
-create policy "Public read customer_orders" on public.customer_orders for select using (true);
-drop policy if exists "Public create customer_orders" on public.customer_orders;
-create policy "Public create customer_orders" on public.customer_orders for insert with check (true);
-drop policy if exists "Admin manage customer_orders" on public.customer_orders;
-create policy "Admin manage customer_orders" on public.customer_orders for all to authenticated using (true) with check (true);
-
-create or replace function public.ping_visitor_device(p_device_id text, p_state text, p_city text, p_country text, p_action text, p_is_new_open boolean default false)
-returns void language plpgsql security definer as $$
-declare v_now bigint := (extract(epoch from now()) * 1000)::bigint;
-begin
-  insert into public.visitor_devices (device_id, state, city, country, current_action, visit_count, first_seen, last_seen)
-  values (p_device_id, coalesce(nullif(p_state, ''), 'Unknown'), coalesce(p_city, ''), coalesce(nullif(p_country, ''), 'India'), coalesce(p_action, 'Browsing Store'), 1, v_now, v_now)
-  on conflict (device_id) do update set
-    state = case when coalesce(p_state, '') <> '' and p_state <> 'Unknown' then p_state else public.visitor_devices.state end,
-    city = case when coalesce(p_city, '') <> '' then p_city else public.visitor_devices.city end,
-    current_action = coalesce(p_action, public.visitor_devices.current_action),
-    visit_count = case when p_is_new_open then public.visitor_devices.visit_count + 1 else public.visitor_devices.visit_count end,
-    last_seen = v_now;
-end; $$;
-
-create or replace function public.bind_device_account(p_device_id text, p_email text)
-returns text language plpgsql security definer as $$
-declare v_existing text; v_now bigint := (extract(epoch from now()) * 1000)::bigint;
-begin
-  select bound_email into v_existing from public.visitor_devices where device_id = p_device_id;
-  if v_existing is not null and v_existing <> '' and lower(v_existing) <> lower(p_email) then return v_existing; end if;
-  insert into public.visitor_devices (device_id, bound_email, first_seen, last_seen)
-  values (p_device_id, lower(p_email), v_now, v_now)
-  on conflict (device_id) do update set
-    bound_email = case when public.visitor_devices.bound_email = '' then lower(p_email) else public.visitor_devices.bound_email end,
-    last_seen = v_now;
-  return lower(p_email);
-end; $$;
-
-create or replace function public.check_device_account(p_device_id text)
-returns text language sql security definer as $$
-  select coalesce(bound_email, '') from public.visitor_devices where device_id = p_device_id limit 1;
-$$;`;
+      const sqlSnippet = `-- Run the hardened schema in supabase-schema.sql inside Supabase SQL Editor
+-- Includes: admin_users allowlist + is_admin(), hardened customer_orders RLS,
+-- unique UTR index, and confirm_paytm_order_atomic() inventory reservation RPC.`;
       navigator.clipboard?.writeText(sqlSnippet);
-      showToast('SQL copied! Paste in Supabase SQL Editor & Run.', 'success');
+      showToast('Please copy the full hardened SQL from supabase-schema.sql in your workspace!', 'info');
     });
 
     // Admin Customer Orders Management
@@ -2585,7 +2524,7 @@ $$;`;
       e.preventDefault();
       const orderObj = {
         id: 'ord-' + Date.now(),
-        order_code: 'ORD-' + String(Date.now()).slice(-5),
+        order_code: 'ORD-' + Date.now().toString(36).toUpperCase().slice(-7),
         customer_email: $('#ordCustomerEmail').value.trim(),
         customer_name: $('#ordCustomerName').value.trim(),
         item_code: $('#ordItemCode').value.trim(),
@@ -2593,6 +2532,7 @@ $$;`;
         price: Number($('#ordPrice').value) || 0,
         status: $('#ordStatus').value,
         note: $('#ordNote').value.trim(),
+        isAdminAction: true,
         created_at: Date.now()
       };
       try {
@@ -2615,6 +2555,7 @@ $$;`;
       const target = orders.find((o) => o.id === ordId);
       if (!target) return;
       target.status = sel.value;
+      target.isAdminAction = true;
       try {
         await upsertCustomerOrder(target);
         showToast(`Order ${target.order_code} updated to ${sel.value.toUpperCase()}`, 'success');

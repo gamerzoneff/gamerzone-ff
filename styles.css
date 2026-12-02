@@ -8,15 +8,15 @@
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
 
-  --ember: #ff551a;
-  --ember-hover: #ff6b38;
-  --ember-soft: rgba(255, 85, 26, 0.13);
+  --ember: #ef233c;
+  --ember-hover: #ff3852;
+  --ember-soft: rgba(239, 35, 60, 0.14);
 
   --gold: #f5b82e;
   --gold-soft: rgba(245, 184, 46, 0.13);
 
-  --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.13);
+  --emerald: #ff3b4e;
+  --emerald-soft: rgba(239, 35, 60, 0.14);
 
   --indigo: #818cf8;
   --indigo-soft: rgba(129, 140, 248, 0.14);
@@ -231,15 +231,15 @@ code {
   padding: 2px 7px;
   border-radius: 5px;
   background: var(--emerald-soft);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  border: 1px solid rgba(239, 35, 60, 0.38);
   color: var(--emerald);
 }
 
 .btn-admin-glow {
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: #031f14;
+  background: linear-gradient(135deg, #ef233c, #b91c1c);
+  color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 4px 18px rgba(16, 185, 129, 0.28);
+  box-shadow: 0 4px 18px rgba(239, 35, 60, 0.34);
 }
 
 .btn-admin-glow:hover {
@@ -256,8 +256,8 @@ code {
 }
 
 @keyframes livePulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
-  70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 35, 60, 0.65); }
+  70% { box-shadow: 0 0 0 6px rgba(239, 35, 60, 0); }
 }
 
 .desktop-nav {
@@ -287,7 +287,14 @@ code {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .header-inner { gap: 8px; }
+  .live-pill { display: none; }
+  .brand-name { font-size: 1rem; }
 }
 
 .live-pill {
@@ -297,7 +304,7 @@ code {
   padding: 6px 11px;
   border-radius: 999px;
   background: var(--emerald-soft);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(239, 35, 60, 0.28);
   color: var(--emerald);
   font-family: var(--font-mono);
   font-size: 0.74rem;
@@ -306,7 +313,7 @@ code {
 }
 
 .live-pill:hover {
-  background: rgba(16, 185, 129, 0.18);
+  background: rgba(239, 35, 60, 0.22);
 }
 
 .live-dot {
@@ -361,12 +368,12 @@ code {
 .btn-primary {
   background: var(--ember);
   color: #ffffff;
-  box-shadow: 0 6px 20px rgba(255, 85, 26, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 20px rgba(239, 35, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .btn-primary:hover {
   background: var(--ember-hover);
-  box-shadow: 0 8px 24px rgba(255, 85, 26, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow: 0 8px 24px rgba(239, 35, 60, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .btn-outline {
@@ -419,7 +426,7 @@ code {
   overflow: hidden;
   padding: 50px 0 60px;
   border-bottom: 1px solid var(--border-subtle);
-  background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08), transparent 60%);
+  background: radial-gradient(circle at 50% 0%, rgba(239, 35, 60, 0.11), transparent 62%);
 }
 
 @media (min-width: 960px) {
@@ -432,8 +439,8 @@ code {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(129, 140, 248, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(239, 35, 60, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(239, 35, 60, 0.05) 1px, transparent 1px);
   background-size: 46px 46px;
   mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.95) 20%, transparent 78%);
   pointer-events: none;
@@ -458,7 +465,7 @@ code {
   height: 380px;
   top: -80px;
   left: 10%;
-  background: rgba(16, 185, 129, 0.14);
+  background: rgba(239, 35, 60, 0.16);
 }
 
 .hero-orb-2 {
@@ -466,7 +473,7 @@ code {
   height: 420px;
   bottom: -110px;
   right: 8%;
-  background: rgba(99, 102, 241, 0.16);
+  background: rgba(185, 28, 28, 0.18);
   animation-delay: -4s;
 }
 
@@ -505,11 +512,11 @@ code {
   letter-spacing: 0.08em;
   padding: 6px 15px;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #a7f3d0;
+  background: rgba(239, 35, 60, 0.12);
+  border: 1px solid rgba(239, 35, 60, 0.38);
+  color: #fecdd3;
   margin-bottom: 18px;
-  box-shadow: 0 0 24px rgba(16, 185, 129, 0.15);
+  box-shadow: 0 0 24px rgba(239, 35, 60, 0.18);
   animation: fadeSlideUp 0.65s ease both;
 }
 
@@ -534,7 +541,7 @@ code {
 }
 
 .grad-emerald-gold {
-  background: linear-gradient(90deg, #10b981, #f5b82e, #34d399);
+  background: linear-gradient(90deg, #ff3b4e, #f5b82e, #fb7185);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -543,7 +550,7 @@ code {
 }
 
 .grad-gold-indigo {
-  background: linear-gradient(90deg, #f5b82e, #818cf8, #38bdf8);
+  background: linear-gradient(90deg, #f5b82e, #ff3b4e, #fda4af);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -552,7 +559,7 @@ code {
 }
 
 .grad-emerald-indigo {
-  background: linear-gradient(90deg, #10b981, #818cf8);
+  background: linear-gradient(90deg, #ff3b4e, #f5b82e);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -590,11 +597,11 @@ code {
 .btn-cyber-primary {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(90deg, #10b981, #2563eb 60%, #7c3aed);
+  background: linear-gradient(90deg, #ef233c, #dc2626 55%, #b91c1c);
   background-size: 180% auto;
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 10px 30px rgba(16, 185, 129, 0.28), 0 0 24px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 10px 30px rgba(239, 35, 60, 0.34), 0 0 24px rgba(185, 28, 28, 0.28);
   transition: transform 0.16s ease, box-shadow 0.2s ease, background-position 0.3s ease;
 }
 
@@ -618,7 +625,7 @@ code {
 .btn-cyber-primary:hover {
   background-position: right center;
   transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(16, 185, 129, 0.38), 0 0 32px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 14px 36px rgba(239, 35, 60, 0.44), 0 0 32px rgba(185, 28, 28, 0.35);
 }
 
 .cta-sub-tag {
@@ -701,8 +708,8 @@ code {
   padding: 4px 11px;
   border-radius: 999px;
   background: var(--emerald-soft);
-  border: 1px solid rgba(16, 185, 129, 0.32);
-  color: #6ee7b7;
+  border: 1px solid rgba(239, 35, 60, 0.34);
+  color: #fda4af;
   margin-bottom: 8px;
 }
 
@@ -1432,9 +1439,9 @@ code {
 }
 
 .proof-card:hover {
-  border-color: rgba(16, 185, 129, 0.5);
+  border-color: rgba(239, 35, 60, 0.55);
   transform: translateY(-4px);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45), 0 0 20px rgba(16, 185, 129, 0.12);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45), 0 0 20px rgba(239, 35, 60, 0.16);
 }
 
 .proof-stars {
@@ -2036,7 +2043,7 @@ code {
   inset: 0;
   background-image:
     linear-gradient(to right, rgba(245, 184, 46, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(239, 35, 60, 0.06) 1px, transparent 1px);
   background-size: 28px 28px;
   pointer-events: none;
 }
@@ -2048,7 +2055,7 @@ code {
   transform: translateX(-50%);
   width: 260px;
   height: 220px;
-  background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(245, 184, 46, 0.16) 22deg, rgba(16, 185, 129, 0.08) 40deg, transparent 62deg);
+  background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(245, 184, 46, 0.16) 22deg, rgba(239, 35, 60, 0.12) 40deg, transparent 62deg);
   filter: blur(10px);
   pointer-events: none;
   animation: batSignalSweep 5s ease-in-out infinite alternate;
@@ -2407,7 +2414,7 @@ code {
 
 .cloud-badge.online {
   background: var(--emerald-soft);
-  border-color: rgba(16, 185, 129, 0.35);
+  border-color: rgba(239, 35, 60, 0.38);
   color: var(--emerald);
 }
 
@@ -3047,7 +3054,7 @@ code {
 }
 
 .an-bar-fill.emerald {
-  background: linear-gradient(90deg, #059669, var(--emerald));
+  background: linear-gradient(90deg, #b91c1c, var(--emerald));
 }
 
 .an-bar-fill.gold {
@@ -3094,8 +3101,8 @@ code {
   gap: 8px;
   padding: 7px 10px;
   border-radius: 7px;
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: rgba(239, 35, 60, 0.09);
+  border: 1px solid rgba(239, 35, 60, 0.28);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--text-secondary);
@@ -3135,60 +3142,71 @@ code {
 .order-delivered { background: var(--emerald-soft); color: var(--emerald); }
 .order-cancelled { background: var(--danger-soft); color: #fca5a5; }
 
-/* Dynamic Paytm UPI Checkout Modal */
-.upi-checkout-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
-  margin-top: 16px;
+/* Mobile-First Two-Step Paytm UPI Checkout Modal */
+.modal-checkout {
+  width: 470px;
 }
 
-@media (min-width: 720px) {
-  .upi-checkout-grid {
-    grid-template-columns: 260px 1fr;
-    align-items: start;
-  }
+.checkout-summary-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(239, 35, 60, 0.14), rgba(15, 23, 42, 0.85));
+  border: 1px solid rgba(239, 35, 60, 0.32);
+  margin-bottom: 14px;
+}
+
+.checkout-summary-strip .sum-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.checkout-summary-strip .sum-amount {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.checkout-step-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkout-step-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .upi-qr-panel {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 14px;
+  gap: 11px;
+  padding: 16px 14px;
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
 }
 
-.upi-amount-badge {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--emerald-soft);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  font-size: 0.78rem;
-}
-
-.upi-amount-badge strong {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  color: var(--emerald);
-}
-
 .upi-qr-frame {
-  width: 214px;
-  height: 214px;
+  width: 212px;
+  height: 212px;
   padding: 10px;
   border-radius: 12px;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
 
 .upi-qr-frame img,
@@ -3203,8 +3221,8 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
   background: var(--bg-input);
   border: 1px solid var(--border-subtle);
@@ -3212,10 +3230,9 @@ code {
 
 .upi-pill-row code {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   color: var(--gold);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: break-all;
 }
 
 .pay-status-box {

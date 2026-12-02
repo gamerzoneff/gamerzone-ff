@@ -743,7 +743,20 @@
     });
   }
 
+  const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+  const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+  function validateUploadImageFile(file) {
+    if (!file || !ALLOWED_IMAGE_MIMES.has(String(file.type || '').toLowerCase())) {
+      throw new Error('Only JPG, PNG, WebP, or AVIF images are allowed (SVG/scripts blocked).');
+    }
+    if (Number(file.size) > MAX_UPLOAD_BYTES) {
+      throw new Error('Image file exceeds 10 MB security limit.');
+    }
+  }
+
   async function uploadMediaImage(file, maxWidth = 1200) {
+    validateUploadImageFile(file);
     const { cfg, hasCloudinary } = getCloudStatus();
     if (!hasCloudinary) {
       return compressImageFile(file, maxWidth, 0.82);
@@ -1019,7 +1032,10 @@
     const sb = getSupabaseClient();
     if (!sb || !trackingSchemaReady) return;
     try {
-      await sb.from('visitor_devices').update({ bound_email: '' }).eq('device_id', deviceId);
+      const { error } = await sb.rpc('admin_unbind_device_account', { p_device_id: deviceId });
+      if (error && !isMissingRelationErr(error)) {
+        await sb.from('visitor_devices').update({ bound_email: '' }).eq('device_id', deviceId);
+      }
     } catch {}
   }
 
@@ -1068,44 +1084,105 @@
 
   async function loadCustomerOrders({ email, deviceId, isAdmin } = {}) {
     const local = loadLocalOrders();
+    const filterLocal = () =>
+      local.filter((o) =>
+        (email && o.customer_email && o.customer_email.toLowerCase() === email.toLowerCase()) ||
+        (deviceId && o.device_id === deviceId)
+      );
+
     const sb = getSupabaseClient();
     if (!sb) {
-      if (isAdmin) return { schemaReady: true, orders: local };
-      return {
-        schemaReady: true,
-        orders: local.filter((o) =>
-          (email && o.customer_email && o.customer_email.toLowerCase() === email.toLowerCase()) ||
-          (deviceId && o.device_id === deviceId)
-        )
-      };
+      return { schemaReady: true, orders: isAdmin ? local : filterLocal() };
     }
 
     try {
-      let query = sb.from('customer_orders').select('*').order('created_at', { ascending: false }).limit(150);
-      if (!isAdmin) {
-        if (email && deviceId) {
-          query = query.or(`customer_email.eq.${email.toLowerCase()},device_id.eq.${deviceId}`);
-        } else if (email) {
-          query = query.eq('customer_email', email.toLowerCase());
-        } else if (deviceId) {
-          query = query.eq('device_id', deviceId);
-        } else {
-          return { schemaReady: true, orders: [] };
+      if (isAdmin) {
+        const { data, error } = await sb
+          .from('customer_orders')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(150);
+        if (error) {
+          if (isMissingRelationErr(error)) ordersSchemaReady = false;
+          return { schemaReady: false, orders: local };
         }
+        ordersSchemaReady = true;
+        return { schemaReady: true, orders: data || [] };
       }
-      const { data, error } = await query;
+
+      if (!email && !deviceId) {
+        return { schemaReady: true, orders: [] };
+      }
+
+      const { data, error } = await sb.rpc('get_my_orders', {
+        p_email: (email || '').toLowerCase(),
+        p_device_id: deviceId || ''
+      });
       if (error) {
         if (isMissingRelationErr(error)) ordersSchemaReady = false;
-        return { schemaReady: false, orders: local };
+        return { schemaReady: false, orders: filterLocal() };
       }
       ordersSchemaReady = true;
       return { schemaReady: true, orders: data || [] };
     } catch {
-      return { schemaReady: false, orders: local };
+      return { schemaReady: false, orders: isAdmin ? local : filterLocal() };
     }
   }
 
+  async function createPendingCustomerOrder(order) {
+    const row = {
+      id: order.id || ('ord-' + Date.now()),
+      order_code: order.order_code || ('ORD-' + String(Date.now()).slice(-6)),
+      customer_email: String(order.customer_email || '').trim().toLowerCase(),
+      customer_name: String(order.customer_name || '').trim(),
+      device_id: order.device_id || '',
+      item_id: order.item_id || '',
+      item_code: order.item_code || '',
+      item_title: order.item_title || 'Free Fire ID Order',
+      price: Number(order.price) || 0,
+      status: 'pending',
+      note: order.note || 'Awaiting Paytm UPI payment',
+      created_at: Number(order.created_at) || Date.now()
+    };
+
+    const local = loadLocalOrders();
+    const idx = local.findIndex((o) => o.id === row.id);
+    if (idx !== -1) local[idx] = row;
+    else local.unshift(row);
+    saveLocalOrders(local);
+
+    const sb = getSupabaseClient();
+    if (!sb || !ordersSchemaReady || !row.item_id) return row;
+
+    try {
+      const { data, error } = await sb.rpc('create_pending_order', {
+        p_order_id: row.id,
+        p_order_code: row.order_code,
+        p_item_id: row.item_id,
+        p_customer_email: row.customer_email,
+        p_customer_name: row.customer_name,
+        p_device_id: row.device_id,
+        p_note: row.note
+      });
+      if (error) {
+        if (isMissingRelationErr(error)) {
+          ordersSchemaReady = false;
+          return row;
+        }
+        throw error;
+      }
+      if (Array.isArray(data) && data[0]) {
+        return { ...row, ...data[0], status: 'pending' };
+      }
+    } catch (err) {
+      if (!isMissingRelationErr(err)) throw err;
+    }
+    return row;
+  }
+
   async function upsertCustomerOrder(order) {
+    // Only allowlisted Admin actions may write non-pending statuses from client UI
+    const safeStatus = order.isAdminAction ? (order.status || 'pending') : 'pending';
     const row = {
       id: order.id || ('ord-' + Date.now()),
       order_code: order.order_code || ('ORD-' + String(Date.now()).slice(-5)),
@@ -1116,7 +1193,7 @@
       item_code: order.item_code || '',
       item_title: order.item_title || 'Free Fire ID Order',
       price: Number(order.price) || 0,
-      status: order.status || 'pending',
+      status: safeStatus,
       note: order.note || '',
       created_at: Number(order.created_at) || Date.now()
     };
@@ -1182,6 +1259,7 @@
     unbindDeviceAccount,
     fetchAdminLiveAnalytics,
     loadCustomerOrders,
+    createPendingCustomerOrder,
     upsertCustomerOrder,
     deleteCustomerOrder
   };
