@@ -1,0 +1,20 @@
+{
+  "name": "gamerzone-paytm-verifier",
+  "version": "1.0.0",
+  "description": "Secure Paytm Business Gmail IMAP payment verifier and confirmation mailer for GamerZone FF",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "imapflow": "^1.0.169",
+    "mailparser": "^3.7.1",
+    "nodemailer": "^6.9.16"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

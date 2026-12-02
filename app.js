@@ -55,6 +55,8 @@
   let pendingCoverImage = '';
   let pendingGalleryImages = [];
   let pendingProofImage = '';
+  let activeCheckoutOrder = null;
+  let payVerifyPollTimer = null;
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -373,7 +375,9 @@
       filter_proofs: detail ? `Filtered Proofs: ${detail}` : 'Filtering Proofs',
       search: detail ? `Searched: "${detail}"` : 'Searching IDs',
       open_login: 'Opened Login Modal',
-      open_orders: 'Viewing My Orders'
+      open_orders: 'Viewing My Orders',
+      checkout_open: detail ? `Opened UPI Pay (${detail})` : 'Opened UPI Checkout',
+      payment_verified: detail ? `Payment Verified (${detail})` : 'Payment Verified'
     };
     const label = actionLabels[type] || type;
     if (currentDeviceId) {
@@ -451,7 +455,7 @@
             </div>
             <div class="card-actions">
               <button type="button" class="btn btn-outline btn-sm" data-inspect-id="${esc(featured.id)}">Inspect</button>
-              <a href="${esc(buildWhatsAppUrl(featured))}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-wa-track="${esc(featured.code)}">Buy Now</a>
+              <button type="button" class="btn btn-primary btn-sm" data-pay-id="${esc(featured.id)}">Buy Now</button>
             </div>
           </div>
         </div>
@@ -581,7 +585,7 @@
                   ${
                     item.status === 'sold'
                       ? `<button type="button" class="btn btn-ghost btn-sm" disabled>Sold</button>`
-                      : `<a href="${esc(buildWhatsAppUrl(item))}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-wa-track="${esc(item.code)}">Buy</a>`
+                      : `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${esc(item.id)}">Buy</button>`
                   }
                 </div>
               </div>
@@ -762,8 +766,11 @@
               ${
                 item.status === 'sold'
                   ? `<button type="button" class="btn btn-ghost btn-full" disabled>This ID has already been sold</button>`
-                  : `<a href="${esc(buildWhatsAppUrl(item))}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="flex:1;" data-wa-track="${esc(item.code)}">
-                       Buy / Video Check on WhatsApp
+                  : `<button type="button" class="btn btn-primary" style="flex:1;" data-pay-id="${esc(item.id)}">
+                       Buy &amp; Pay via Paytm UPI QR
+                     </button>
+                     <a href="${esc(buildWhatsAppUrl(item))}" target="_blank" rel="noopener" class="btn btn-whatsapp" data-wa-track="${esc(item.code)}">
+                       WhatsApp
                      </a>
                      <button type="button" class="btn btn-outline" id="copyIdSummaryBtn">Copy ID Info</button>`
               }
@@ -1091,6 +1098,224 @@
     });
 
     dlg.showModal();
+  }
+
+  function stopPayVerifyPolling() {
+    if (payVerifyPollTimer) {
+      clearInterval(payVerifyPollTimer);
+      payVerifyPollTimer = null;
+    }
+  }
+
+  function renderDynamicUpiQr(upiUri) {
+    const qrBox = $('#upiQrBox');
+    if (!qrBox) return;
+    qrBox.innerHTML = '';
+    if (typeof global.QRCode === 'function') {
+      new global.QRCode(qrBox, {
+        text: upiUri,
+        width: 194,
+        height: 194,
+        colorDark: '#060911',
+        colorLight: '#ffffff',
+        correctLevel: global.QRCode.CorrectLevel.M
+      });
+    } else {
+      qrBox.innerHTML = `<div style="padding:12px;text-align:center;color:#060911;font-size:0.78rem;font-weight:700;">Tap "Pay via Paytm / UPI App" below to complete payment</div>`;
+    }
+  }
+
+  async function openUpiCheckout(itemId) {
+    const item = state.ids.find((x) => x.id === itemId);
+    if (!item || item.status === 'sold') return;
+
+    $('#idDetailDialog')?.close();
+    stopPayVerifyPolling();
+
+    const cfg = getCloudStatus().cfg || {};
+    const upiId = state.settings.upiId || cfg.upiId || 'paytmqr68l0hc@ptys';
+    const upiName = state.settings.upiName || cfg.upiName || 'GamerZone FF';
+    const amount = Number(item.price) || 0;
+    const orderCode = 'ORD-' + String(Date.now()).slice(-6);
+    const createdAt = Date.now();
+    const noteParam = `${orderCode} ${item.code}`;
+
+    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(noteParam)}&tr=${encodeURIComponent(orderCode)}`;
+
+    activeCheckoutOrder = {
+      id: 'ord-' + createdAt,
+      order_code: orderCode,
+      item_id: item.id,
+      item_code: item.code,
+      item_title: item.title,
+      price: amount,
+      upi_id: upiId,
+      upi_uri: upiUri,
+      created_at: createdAt,
+      verified: false
+    };
+
+    $('#checkoutItemTitle').textContent = `${item.code} — ${item.title}`;
+    $('#checkoutAmountLabel').textContent = formatINR(amount);
+    $('#checkoutUpiId').textContent = upiId;
+    $('#checkoutOrderCode').textContent = orderCode;
+    $('#upiDeepLinkBtn').href = upiUri;
+    $('#payBuyerName').value = currentCustomer?.displayName || '';
+    $('#payBuyerEmail').value = (currentCustomer?.email && !currentCustomer.email.endsWith('@customer.gamerzone'))
+      ? currentCustomer.email
+      : '';
+    $('#payUtrInput').value = '';
+
+    const waPhone = normalizeWhatsAppPhone(state.settings.whatsapp);
+    const waText = `Hi GamerZone FF! I am paying ₹${amount} via Paytm UPI (${upiId}) for ${item.code}: "${item.title}". Order Ref: ${orderCode}`;
+    $('#payWhatsappFallbackBtn').href = `https://wa.me/${waPhone}?text=${encodeURIComponent(waText)}`;
+
+    const statusBox = $('#payVerifyStatus');
+    statusBox.className = 'pay-status-box is-waiting';
+    statusBox.innerHTML = `<strong>Step 1:</strong> Scan Dynamic QR with Paytm / GPay / PhonePe (<strong>${formatINR(amount)}</strong> auto-filled).<br /><strong>Step 2:</strong> Tap <em>Check &amp; Confirm Payment</em> to auto-verify via Paytm Business Gmail!`;
+    if ($('#verifyPaymentBtn')) {
+      $('#verifyPaymentBtn').disabled = false;
+      $('#verifyPaymentBtn').textContent = 'Check & Confirm Payment';
+    }
+
+    renderDynamicUpiQr(upiUri);
+    trackEvent('checkout_open', `${item.code} (${formatINR(amount)})`);
+
+    upsertCustomerOrder({
+      id: activeCheckoutOrder.id,
+      order_code: orderCode,
+      customer_email: $('#payBuyerEmail').value.trim(),
+      customer_name: $('#payBuyerName').value.trim(),
+      device_id: currentDeviceId,
+      item_id: item.id,
+      item_code: item.code,
+      item_title: item.title,
+      price: amount,
+      status: 'pending',
+      note: `Awaiting Paytm UPI payment (${upiId})`,
+      created_at: createdAt
+    }).catch(() => {});
+
+    $('#upiCheckoutDialog').showModal();
+
+    const verifierUrl = (state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '').trim();
+    if (verifierUrl) {
+      payVerifyPollTimer = setInterval(() => {
+        if ($('#upiCheckoutDialog')?.open && activeCheckoutOrder && !activeCheckoutOrder.verified) {
+          verifyCurrentPaytmOrder(true);
+        }
+      }, 8000);
+    }
+  }
+
+  async function verifyCurrentPaytmOrder(silent = false) {
+    if (!activeCheckoutOrder || activeCheckoutOrder.verified) return;
+    const cfg = getCloudStatus().cfg || {};
+    const verifierUrl = (state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '').trim();
+    const statusBox = $('#payVerifyStatus');
+    const btn = $('#verifyPaymentBtn');
+
+    const buyerName = $('#payBuyerName')?.value.trim() || '';
+    const buyerEmail = $('#payBuyerEmail')?.value.trim() || '';
+    const utr = $('#payUtrInput')?.value.trim() || '';
+
+    // Save buyer email/name into order record first
+    await upsertCustomerOrder({
+      id: activeCheckoutOrder.id,
+      order_code: activeCheckoutOrder.order_code,
+      customer_email: buyerEmail,
+      customer_name: buyerName,
+      device_id: currentDeviceId,
+      item_id: activeCheckoutOrder.item_id,
+      item_code: activeCheckoutOrder.item_code,
+      item_title: activeCheckoutOrder.item_title,
+      price: activeCheckoutOrder.price,
+      status: 'pending',
+      note: utr ? `Awaiting verify • Buyer UTR: ${utr}` : `Awaiting Paytm UPI verify`,
+      created_at: activeCheckoutOrder.created_at
+    }).catch(() => {});
+
+    if (!verifierUrl) {
+      if (!silent) {
+        statusBox.className = 'pay-status-box is-waiting';
+        statusBox.innerHTML = `<strong>Order ${esc(activeCheckoutOrder.order_code)} Saved!</strong> Auto-Gmail verifier URL abhi Admin Settings mein connect nahi hai — apna UTR/screenshot <strong>WhatsApp Desk (+91 9211914305)</strong> par bhejein ya Admin Settings mein Verifier URL save karein.`;
+        showToast('Order created! Complete check on WhatsApp or connect Verifier URL.', 'info');
+      }
+      return;
+    }
+
+    if (!silent && btn) {
+      btn.disabled = true;
+      btn.textContent = 'Checking Paytm Business Gmail...';
+    }
+
+    try {
+      const res = await fetch(verifierUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          order_code: activeCheckoutOrder.order_code,
+          expected_amount: activeCheckoutOrder.price,
+          order_created_at: activeCheckoutOrder.created_at,
+          buyer_name: buyerName,
+          buyer_email: buyerEmail,
+          item_title: activeCheckoutOrder.item_title,
+          item_code: activeCheckoutOrder.item_code,
+          utr
+        })
+      });
+
+      const data = await res.json();
+      if (data && data.verified) {
+        activeCheckoutOrder.verified = true;
+        stopPayVerifyPolling();
+
+        await upsertCustomerOrder({
+          id: activeCheckoutOrder.id,
+          order_code: activeCheckoutOrder.order_code,
+          customer_email: buyerEmail,
+          customer_name: buyerName,
+          device_id: currentDeviceId,
+          item_id: activeCheckoutOrder.item_id,
+          item_code: activeCheckoutOrder.item_code,
+          item_title: activeCheckoutOrder.item_title,
+          price: activeCheckoutOrder.price,
+          status: 'paid',
+          note: `Verified via Paytm Gmail (Ref: ${data.utr || utr || 'Auto'})`,
+          created_at: activeCheckoutOrder.created_at
+        }).catch(() => {});
+
+        statusBox.className = 'pay-status-box is-verified';
+        statusBox.innerHTML = `
+          <strong>✅ PAYMENT SUCCESSFUL!</strong><br />
+          Paytm Business email verified for <strong>${formatINR(activeCheckoutOrder.price)}</strong> (Ref: <code>${esc(data.utr || utr || 'CONFIRMED')}</code>).<br />
+          ${data.emailSent ? `Confirmation email sent to <strong>${esc(buyerEmail || 'your inbox')}</strong>!` : 'Track anytime in My Orders.'}
+        `;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Payment Confirmed ✓';
+        }
+        const waPhone = normalizeWhatsAppPhone(state.settings.whatsapp);
+        const paidMsg = `Hi GamerZone FF! My Paytm payment of ${formatINR(activeCheckoutOrder.price)} is VERIFIED! Order: ${activeCheckoutOrder.order_code} (${activeCheckoutOrder.item_code}) | Ref: ${data.utr || utr || 'Confirmed'}. Please start handover.`;
+        $('#payWhatsappFallbackBtn').href = `https://wa.me/${waPhone}?text=${encodeURIComponent(paidMsg)}`;
+
+        trackEvent('payment_verified', activeCheckoutOrder.order_code);
+        showToast('Payment Successful! Verified via Paytm Gmail.', 'success');
+      } else if (!silent) {
+        statusBox.className = 'pay-status-box is-waiting';
+        statusBox.innerHTML = `<strong>Checking Inbox:</strong> ${esc(data?.message || 'Paytm email not arrived yet. Wait 10–15 seconds after paying & click Check again.')}`;
+      }
+    } catch (err) {
+      if (!silent) {
+        statusBox.className = 'pay-status-box is-waiting';
+        statusBox.innerHTML = `Verifier check error: ${esc(err.message || 'Could not reach verifier endpoint')}.`;
+      }
+    } finally {
+      if (btn && activeCheckoutOrder && !activeCheckoutOrder.verified) {
+        btn.disabled = false;
+        btn.textContent = 'Check & Confirm Payment';
+      }
+    }
   }
 
   async function openAuthOrDashboard() {
@@ -1554,9 +1779,12 @@
   }
 
   function hydrateSettingsForm() {
+    const cfg = getCloudStatus().cfg || {};
     $('#settingWhatsapp').value = state.settings.whatsapp || '919211914305';
     if ($('#settingEmail')) $('#settingEmail').value = state.settings.email || 'alokbarman135577@gmail.com';
     $('#settingInstagram').value = state.settings.instagram || '';
+    if ($('#settingUpiId')) $('#settingUpiId').value = state.settings.upiId || cfg.upiId || 'paytmqr68l0hc@ptys';
+    if ($('#settingVerifierUrl')) $('#settingVerifierUrl').value = state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '';
     $('#settingDealCount').value = state.settings.dealCount || '';
     $('#settingAnnouncement').value = state.settings.announcement || '';
     $('#settingTagline').value = state.settings.tagline || '';
@@ -1639,6 +1867,12 @@
         return;
       }
 
+      const payIdEl = e.target.closest('[data-pay-id]');
+      if (payIdEl) {
+        openUpiCheckout(payIdEl.dataset.payId);
+        return;
+      }
+
       const inspectProofEl = e.target.closest('[data-inspect-proof]');
       if (inspectProofEl) {
         openProofLightbox(inspectProofEl.dataset.inspectProof);
@@ -1691,11 +1925,24 @@
       }
     });
 
-    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog'].forEach((dialogId) => {
+    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog', 'upiCheckoutDialog'].forEach((dialogId) => {
       const dlg = document.getElementById(dialogId);
       dlg?.addEventListener('click', (e) => {
         if (e.target === dlg) dlg.close();
       });
+    });
+
+    $('#upiCheckoutDialog')?.addEventListener('close', stopPayVerifyPolling);
+
+    $('#copyUpiIdBtn')?.addEventListener('click', () => {
+      const upi = $('#checkoutUpiId')?.textContent || 'paytmqr68l0hc@ptys';
+      navigator.clipboard?.writeText(upi);
+      showToast(`UPI ID copied: ${upi}`, 'success');
+    });
+
+    $('#upiCheckoutForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      verifyCurrentPaytmOrder(false);
     });
 
     $('#openOrdersBtn')?.addEventListener('click', openCustomerOrdersModal);
@@ -2535,6 +2782,8 @@ $$;`;
       state.settings.whatsapp = normalizeWhatsAppPhone($('#settingWhatsapp').value.trim());
       if ($('#settingEmail')) state.settings.email = $('#settingEmail').value.trim();
       state.settings.instagram = $('#settingInstagram').value.trim();
+      if ($('#settingUpiId')) state.settings.upiId = $('#settingUpiId').value.trim() || 'paytmqr68l0hc@ptys';
+      if ($('#settingVerifierUrl')) state.settings.paytmVerifierUrl = $('#settingVerifierUrl').value.trim();
       state.settings.dealCount = $('#settingDealCount').value.trim();
       state.settings.announcement = $('#settingAnnouncement').value.trim();
       state.settings.tagline = $('#settingTagline').value.trim();

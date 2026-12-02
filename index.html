@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261202j" />
+  <link rel="stylesheet" href="./styles.css?v=20261202k" />
 </head>
 <body>
   <!-- Subtle Top Announcement Strip -->
@@ -897,6 +897,17 @@
                 </div>
               </div>
 
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="settingUpiId">Paytm Business UPI ID</label>
+                  <input type="text" id="settingUpiId" class="input-control" placeholder="paytmqr68l0hc@ptys" />
+                </div>
+                <div class="form-group">
+                  <label for="settingVerifierUrl">Paytm Gmail Auto-Verifier URL</label>
+                  <input type="url" id="settingVerifierUrl" class="input-control" placeholder="https://script.google.com/.../exec or https://.../verify-paytm-payment" />
+                </div>
+              </div>
+
               <div class="form-group">
                 <label for="settingAnnouncement">Top Announcement Bar</label>
                 <input type="text" id="settingAnnouncement" class="input-control" />
@@ -1109,6 +1120,64 @@
     <div class="modal-surface" id="customerOrdersContent"></div>
   </dialog>
 
+  <!-- MODAL 6: Paytm Business Dynamic UPI Checkout Dialog -->
+  <dialog id="upiCheckoutDialog" class="modal-dialog modal-md">
+    <div class="modal-surface" style="padding:20px;">
+      <div class="modal-head" style="padding:0 0 14px;border-bottom:1px solid var(--border-subtle);">
+        <div>
+          <span class="section-kicker">PAYTM BUSINESS VERIFIED CHECKOUT</span>
+          <h3 id="checkoutItemTitle" style="margin:4px 0 0;">Buy Free Fire ID</h3>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="upiCheckoutDialog" aria-label="Close">✕</button>
+      </div>
+
+      <div class="upi-checkout-grid">
+        <div class="upi-qr-panel">
+          <div class="upi-amount-badge">
+            <span>Pay Exact Amount</span>
+            <strong id="checkoutAmountLabel">₹0</strong>
+          </div>
+          <div class="upi-qr-frame" id="upiQrBox" aria-label="Dynamic UPI QR Code"></div>
+          <div class="upi-pill-row">
+            <code id="checkoutUpiId">paytmqr68l0hc@ptys</code>
+            <button type="button" class="btn btn-ghost btn-sm" id="copyUpiIdBtn">Copy UPI</button>
+          </div>
+          <a href="#" id="upiDeepLinkBtn" class="btn btn-primary btn-full btn-sm">Pay via Paytm / GPay / PhonePe</a>
+          <div class="muted-text" style="font-size:0.74rem;text-align:center;">
+            Order Ref: <strong id="checkoutOrderCode" style="color:var(--emerald);">ORD-00000</strong>
+          </div>
+        </div>
+
+        <form id="upiCheckoutForm" class="admin-form" style="gap:10px;">
+          <div class="form-group">
+            <label for="payBuyerName">Your Name / FF IGN *</label>
+            <input type="text" id="payBuyerName" class="input-control" placeholder="e.g. Rahul_FF" required />
+          </div>
+          <div class="form-group">
+            <label for="payBuyerEmail">Your Email (for Payment Confirmation) *</label>
+            <input type="email" id="payBuyerEmail" class="input-control" placeholder="you@gmail.com" required />
+          </div>
+          <div class="form-group">
+            <label for="payUtrInput">12-Digit UPI UTR / Ref No (Optional for faster match)</label>
+            <input type="text" id="payUtrInput" class="input-control" placeholder="e.g. 432189012345" />
+          </div>
+
+          <div class="pay-status-box is-waiting" id="payVerifyStatus">
+            <strong>Step 1:</strong> Scan QR with Paytm / GPay / PhonePe &amp; pay exact amount.<br />
+            <strong>Step 2:</strong> Click <em>Check &amp; Confirm Payment</em> below to auto-verify via Paytm Business Gmail!
+          </div>
+
+          <button type="submit" class="btn btn-batman btn-full" id="verifyPaymentBtn">
+            Check &amp; Confirm Payment
+          </button>
+          <a href="#" id="payWhatsappFallbackBtn" target="_blank" rel="noopener" class="btn btn-whatsapp btn-full btn-sm">
+            Confirm on WhatsApp (+91 9211914305)
+          </a>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
@@ -1116,9 +1185,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js?v=20261202j"></script>
-  <script src="./demo-assets.js?v=20261202j"></script>
-  <script src="./db.js?v=20261202j"></script>
-  <script src="./app.js?v=20261202j"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="./config.js?v=20261202k"></script>
+  <script src="./demo-assets.js?v=20261202k"></script>
+  <script src="./db.js?v=20261202k"></script>
+  <script src="./app.js?v=20261202k"></script>
 </body>
 </html>

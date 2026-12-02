@@ -3135,6 +3135,111 @@ code {
 .order-delivered { background: var(--emerald-soft); color: var(--emerald); }
 .order-cancelled { background: var(--danger-soft); color: #fca5a5; }
 
+/* Dynamic Paytm UPI Checkout Modal */
+.upi-checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+@media (min-width: 720px) {
+  .upi-checkout-grid {
+    grid-template-columns: 260px 1fr;
+    align-items: start;
+  }
+}
+
+.upi-qr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.upi-amount-badge {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 0.78rem;
+}
+
+.upi-amount-badge strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--emerald);
+}
+
+.upi-qr-frame {
+  width: 214px;
+  height: 214px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.upi-qr-frame img,
+.upi-qr-frame canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.upi-pill-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.upi-pill-row code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--gold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pay-status-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.pay-status-box.is-waiting {
+  border-color: rgba(245, 184, 46, 0.35);
+  background: rgba(245, 184, 46, 0.08);
+  color: #fde68a;
+}
+
+.pay-status-box.is-verified {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #a7f3d0;
+}
+
 /* Toast Notifications */
 .toast-stack {
   position: fixed;

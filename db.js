@@ -369,6 +369,9 @@
         whatsapp: '919211914305',
         email: 'alokbarman135577@gmail.com',
         instagram: 'https://instagram.com/gamerzoneff',
+        upiId: 'paytmqr68l0hc@ptys',
+        upiName: 'GamerZone FF',
+        paytmVerifierUrl: '',
         dealCount: '480+',
         announcement: '100% Verified Bind Accounts • Live Video Check Available Before Payment • Instant Handover',
         tagline: 'Buy clean, full-access Free Fire accounts — Evo Max vaults, OG Sakura & Criminal bundles, and Grandmaster IDs. Every account passes a live bind & recovery check before delivery.',
@@ -558,6 +561,9 @@
               whatsapp: (sRow.whatsapp && sRow.whatsapp !== '919876543210') ? sRow.whatsapp : defaults.settings.whatsapp,
               email: sRow.email || defaults.settings.email,
               instagram: sRow.instagram || defaults.settings.instagram,
+              upiId: getCloudStatus().cfg.upiId || 'paytmqr68l0hc@ptys',
+              upiName: getCloudStatus().cfg.upiName || 'GamerZone FF',
+              paytmVerifierUrl: getCloudStatus().cfg.paytmVerifierUrl || '',
               deal_count: sRow.deal_count,
               dealCount: sRow.deal_count || defaults.settings.dealCount,
               announcement: sRow.announcement || defaults.settings.announcement,
@@ -608,6 +614,14 @@
   }
 
   async function saveSiteSettings(settings) {
+    if (global.GZConfig && global.GZConfig.saveCloudConfigOverride) {
+      const curCfg = global.GZConfig.getCloudConfig();
+      global.GZConfig.saveCloudConfigOverride({
+        ...curCfg,
+        upiId: settings.upiId || curCfg.upiId || 'paytmqr68l0hc@ptys',
+        paytmVerifierUrl: settings.paytmVerifierUrl !== undefined ? settings.paytmVerifierUrl : curCfg.paytmVerifierUrl
+      });
+    }
     const sb = getSupabaseClient();
     if (!sb) return;
     const baseRow = {

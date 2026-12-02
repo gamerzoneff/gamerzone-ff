@@ -24,7 +24,10 @@
     supabaseUrl: 'https://zjxopjomwhsexgxrhxdp.supabase.co',
     supabaseAnonKey: 'sb_publishable_f1iDw6-4wPA35dm-lLACXw_iGXTiVhw',
     cloudinaryCloudName: 'o4hlbdhx',
-    cloudinaryUploadPreset: 'gamerzone_upload'
+    cloudinaryUploadPreset: 'gamerzone_upload',
+    upiId: 'paytmqr68l0hc@ptys',
+    upiName: 'GamerZone FF',
+    paytmVerifierUrl: ''
   };
 
   const OVERRIDE_KEY = 'gamerzone_cloud_config_override_v1';
@@ -38,7 +41,10 @@
           supabaseUrl: (parsed.supabaseUrl || DEFAULT_CLOUD_CONFIG.supabaseUrl || '').trim(),
           supabaseAnonKey: (parsed.supabaseAnonKey || DEFAULT_CLOUD_CONFIG.supabaseAnonKey || '').trim(),
           cloudinaryCloudName: (parsed.cloudinaryCloudName || DEFAULT_CLOUD_CONFIG.cloudinaryCloudName || '').trim(),
-          cloudinaryUploadPreset: (parsed.cloudinaryUploadPreset || DEFAULT_CLOUD_CONFIG.cloudinaryUploadPreset || '').trim()
+          cloudinaryUploadPreset: (parsed.cloudinaryUploadPreset || DEFAULT_CLOUD_CONFIG.cloudinaryUploadPreset || '').trim(),
+          upiId: (parsed.upiId || DEFAULT_CLOUD_CONFIG.upiId || '').trim(),
+          upiName: (parsed.upiName || DEFAULT_CLOUD_CONFIG.upiName || '').trim(),
+          paytmVerifierUrl: (parsed.paytmVerifierUrl || DEFAULT_CLOUD_CONFIG.paytmVerifierUrl || '').trim()
         };
       }
     } catch {
@@ -52,7 +58,10 @@
       supabaseUrl: (cfg.supabaseUrl || '').trim(),
       supabaseAnonKey: (cfg.supabaseAnonKey || '').trim(),
       cloudinaryCloudName: (cfg.cloudinaryCloudName || '').trim(),
-      cloudinaryUploadPreset: (cfg.cloudinaryUploadPreset || '').trim()
+      cloudinaryUploadPreset: (cfg.cloudinaryUploadPreset || '').trim(),
+      upiId: (cfg.upiId || DEFAULT_CLOUD_CONFIG.upiId || '').trim(),
+      upiName: (cfg.upiName || DEFAULT_CLOUD_CONFIG.upiName || '').trim(),
+      paytmVerifierUrl: (cfg.paytmVerifierUrl || '').trim()
     }));
   }
 
