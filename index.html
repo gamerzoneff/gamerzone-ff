@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261202e" />
+  <link rel="stylesheet" href="./styles.css?v=20261202f" />
 </head>
 <body>
   <!-- Subtle Top Announcement Strip -->
@@ -49,9 +49,9 @@
           <span class="live-dot"></span>
           <span><span id="headerAvailableCount">0</span> In Stock</span>
         </a>
-        <button type="button" class="btn btn-admin-glow btn-sm" id="openAdminBtn" aria-label="Open Admin Panel">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>Admin</span>
+        <button type="button" class="btn btn-admin-glow btn-sm" id="openAdminBtn" aria-label="Login or Account">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span id="headerAuthLabel">Login</span>
         </button>
       </div>
     </div>
@@ -377,7 +377,7 @@
           <a href="#" id="footerWaLink" target="_blank" rel="noopener">WhatsApp Deal Desk</a>
           <a href="#" id="footerTgLink" target="_blank" rel="noopener">Telegram Channel</a>
           <a href="#" id="footerIgLink" target="_blank" rel="noopener">Instagram Page</a>
-          <button type="button" class="footer-link-btn" id="footerAdminBtn">Owner Admin Panel</button>
+          <button type="button" class="footer-link-btn" id="footerAdminBtn">Account Login</button>
         </div>
       </div>
 
@@ -818,8 +818,8 @@
                   <input type="text" id="settingDealCount" class="input-control" placeholder="480+" />
                 </div>
                 <div class="form-group">
-                  <label for="settingNewPasscode">Change Local Admin Passcode</label>
-                  <input type="password" id="settingNewPasscode" class="input-control" placeholder="Leave blank to keep current" />
+                  <label for="settingNewPasscode">Batcave 2FA Security PIN (Extra Admin Lock)</label>
+                  <input type="password" id="settingNewPasscode" class="input-control" placeholder="Set 4–8 char PIN (blank to keep)" />
                 </div>
               </div>
 
@@ -903,8 +903,8 @@
       <span>Terms</span>
     </a>
     <button type="button" class="mobile-nav-item" id="mobileAdminBtn">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      <span>Admin</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="mobileAuthLabel">Login</span>
     </button>
   </nav>
 
@@ -961,38 +961,81 @@
           </svg>
         </div>
 
-        <h3 class="batman-title">DARK KNIGHT <span class="grad-gold-indigo">ACCESS</span></h3>
-        <p class="batman-subtitle">GamerZone FF • Authorized Gotham Command</p>
+        <h3 class="batman-title">GAMERZONE <span class="grad-gold-indigo">LOGIN</span></h3>
+        <p class="batman-subtitle" id="batmanSubtitle">Sign in as Customer or Authorized Admin</p>
       </div>
 
-      <form id="adminLoginForm" class="admin-form batman-form">
-        <div class="form-group hidden" id="supabaseEmailGroup">
-          <label for="adminEmailInput">Admin Email (Supabase Auth)</label>
-          <input type="email" id="adminEmailInput" class="input-control batman-input" placeholder="admin@gamerzoneff.com" autocomplete="email" />
+      <div class="batman-auth-body">
+        <div class="auth-mode-tabs" id="authModeTabs">
+          <button type="button" class="auth-mode-tab active" data-auth-mode="signin">Sign In</button>
+          <button type="button" class="auth-mode-tab" data-auth-mode="signup">Create Account</button>
         </div>
-        <div class="form-group">
-          <label for="adminPasscodeInput" id="adminPasscodeLabel">Enter Admin Passcode</label>
-          <input type="password" id="adminPasscodeInput" class="input-control batman-input" placeholder="Enter secret key..." required autocomplete="current-password" />
-        </div>
-        <p class="auth-hint" id="authHintText">Default starter passcode: <code>gamerzone123</code></p>
-        <p class="auth-error hidden" id="authErrorMsg">Incorrect credentials. Please try again.</p>
-        <button type="submit" class="btn btn-batman btn-full" id="adminLoginSubmitBtn">
-          <span>ENTER BATCAVE</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+
+        <button type="button" class="btn btn-google btn-full" id="googleSignInBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.3 0-.7-.1-1.4-.2-2.1H12z"/>
+            <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.9v2.6C4.6 19.7 8 22 12 22z"/>
+            <path fill="#4A90E2" d="M6.2 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H2.9C2.3 8.9 2 10.4 2 12s.3 3.1.9 4.4l3.3-2.6z"/>
+            <path fill="#FBBC05" d="M12 5.9c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8 2 4.6 4.3 2.9 7.6l3.3 2.6c.8-2.5 3.1-4.3 5.8-4.3z"/>
+          </svg>
+          <span>Continue with Google</span>
         </button>
-      </form>
+
+        <div class="auth-divider"><span>OR WITH EMAIL</span></div>
+
+        <form id="adminLoginForm" class="admin-form batman-form">
+          <div class="form-group hidden" id="authNameGroup">
+            <label for="authNameInput">Your Name / Free Fire IGN</label>
+            <input type="text" id="authNameInput" class="input-control batman-input" placeholder="e.g. Rahul_FF" autocomplete="name" />
+          </div>
+
+          <div class="form-group" id="supabaseEmailGroup">
+            <label for="adminEmailInput">Email Address</label>
+            <input type="email" id="adminEmailInput" class="input-control batman-input" placeholder="you@gmail.com" required autocomplete="email" />
+          </div>
+
+          <div class="form-group">
+            <label for="adminPasscodeInput" id="adminPasscodeLabel">Password</label>
+            <div class="pass-input-wrap">
+              <input type="password" id="adminPasscodeInput" class="input-control batman-input" placeholder="Enter password..." required autocomplete="current-password" />
+              <button type="button" class="pass-eye-btn" id="togglePassVisBtn" aria-label="Show or hide password">👁</button>
+            </div>
+          </div>
+
+          <!-- High-Security 2nd Factor Batcave PIN (Admin Only, if enabled) -->
+          <div class="form-group hidden" id="batmanPinGroup">
+            <label for="batmanPinInput">Step 2: Batcave Security PIN (Admin 2FA)</label>
+            <input type="password" id="batmanPinInput" class="input-control batman-input" placeholder="Enter your secret Batcave PIN..." autocomplete="off" />
+          </div>
+
+          <p class="auth-error hidden" id="authLockoutBanner"></p>
+          <p class="auth-error hidden" id="authErrorMsg">Incorrect credentials. Please try again.</p>
+          <p class="auth-hint" id="authHintText">Customers: Sign in or create a new account. Admin: Enter official Admin ID &amp; password.</p>
+
+          <button type="submit" class="btn btn-batman btn-full" id="adminLoginSubmitBtn">
+            <span id="authSubmitLabel">SIGN IN</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
     </div>
+  </dialog>
+
+  <!-- MODAL 4: Customer Account & Saved IDs Dialog -->
+  <dialog id="customerAccountDialog" class="modal-dialog modal-sm">
+    <div class="modal-surface" id="customerAccountContent"></div>
   </dialog>
 
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js?v=20261202e"></script>
-  <script src="./demo-assets.js?v=20261202e"></script>
-  <script src="./db.js?v=20261202e"></script>
-  <script src="./app.js?v=20261202e"></script>
+  <script src="./config.js?v=20261202f"></script>
+  <script src="./demo-assets.js?v=20261202f"></script>
+  <script src="./db.js?v=20261202f"></script>
+  <script src="./app.js?v=20261202f"></script>
 </body>
 </html>

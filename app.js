@@ -22,9 +22,17 @@
   const { makeIdBannerSvg, makeProofBannerSvg } = global.GZAssets;
 
   const SESSION_AUTH_KEY = 'gz_admin_unlocked_v1';
+  const SESSION_PIN_OK_KEY = 'gz_admin_pin_ok_v1';
+  const ADMIN_PIN_HASH_KEY = 'gz_admin_pin_hash_v1';
+  const AUTH_GUARD_KEY = 'gz_auth_guard_v1';
   const ANALYTICS_KEY = 'gz_analytics_v1';
 
   let state = null;
+  let authMode = 'signin';
+  let currentCustomer = null;
+  let pendingAdminStep2 = false;
+  let adminIdleTimer = null;
+  let lockoutTicker = null;
   let activeIdFilter = 'all';
   let activeProofFilter = 'all';
   let adminStatusFilter = 'all';
@@ -109,13 +117,131 @@
     return 'Buyer Review';
   }
 
+  async function sha256Hex(str) {
+    const buf = new TextEncoder().encode(str);
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  function getAuthGuard() {
+    try {
+      const raw = localStorage.getItem(AUTH_GUARD_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      // Ignore storage error
+    }
+    return { fails: 0, lockedUntil: 0, lockLevel: 0 };
+  }
+
+  function saveAuthGuard(g) {
+    try {
+      localStorage.setItem(AUTH_GUARD_KEY, JSON.stringify(g));
+    } catch {
+      // Ignore storage error
+    }
+  }
+
+  function clearAuthFailures() {
+    saveAuthGuard({ fails: 0, lockedUntil: 0, lockLevel: 0 });
+    $('#authLockoutBanner')?.classList.add('hidden');
+    if ($('#adminLoginSubmitBtn')) $('#adminLoginSubmitBtn').disabled = false;
+    if (lockoutTicker) {
+      clearInterval(lockoutTicker);
+      lockoutTicker = null;
+    }
+  }
+
+  function refreshLockoutUI() {
+    const g = getAuthGuard();
+    const banner = $('#authLockoutBanner');
+    const submitBtn = $('#adminLoginSubmitBtn');
+    const now = Date.now();
+
+    if (g.lockedUntil && g.lockedUntil > now) {
+      const secs = Math.ceil((g.lockedUntil - now) / 1000);
+      if (banner) {
+        banner.textContent = `Security Lockout: Too many failed attempts. Retry in ${secs}s.`;
+        banner.classList.remove('hidden');
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      if (!lockoutTicker) {
+        lockoutTicker = setInterval(refreshLockoutUI, 1000);
+      }
+      return true;
+    }
+
+    if (lockoutTicker) {
+      clearInterval(lockoutTicker);
+      lockoutTicker = null;
+    }
+    banner?.classList.add('hidden');
+    if (submitBtn) submitBtn.disabled = false;
+    return false;
+  }
+
+  function recordFailedAttempt() {
+    const g = getAuthGuard();
+    g.fails = (Number(g.fails) || 0) + 1;
+    if (g.fails >= 5) {
+      g.lockLevel = (Number(g.lockLevel) || 0) + 1;
+      const lockMs = g.lockLevel >= 2 ? 300000 : 60000;
+      g.lockedUntil = Date.now() + lockMs;
+      g.fails = 0;
+    }
+    saveAuthGuard(g);
+    refreshLockoutUI();
+  }
+
   async function isAdminAuthorized() {
     const { hasSupabase } = getCloudStatus();
     if (hasSupabase) {
       const session = await getSupabaseSession();
-      return Boolean(session);
+      if (!session) return false;
+      const pinHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
+      if (pinHash && sessionStorage.getItem(SESSION_PIN_OK_KEY) !== '1') {
+        return false;
+      }
+      return true;
     }
     return sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
+  }
+
+  function resetAdminIdleTimer() {
+    if (adminIdleTimer) clearTimeout(adminIdleTimer);
+    if ($('#adminView')?.classList.contains('hidden')) return;
+    adminIdleTimer = setTimeout(async () => {
+      sessionStorage.removeItem(SESSION_AUTH_KEY);
+      sessionStorage.removeItem(SESSION_PIN_OK_KEY);
+      await signOutAdminSupabase();
+      closeAdminConsole();
+      await updateAuthUI();
+      showToast('Admin session auto-locked after 15 min inactivity.', 'info');
+    }, 15 * 60 * 1000);
+  }
+
+  async function updateAuthUI() {
+    const headerLabel = $('#headerAuthLabel');
+    const mobileLabel = $('#mobileAuthLabel');
+    const adminAuthed = await isAdminAuthorized();
+
+    if (adminAuthed) {
+      if (headerLabel) headerLabel.textContent = 'Admin Panel';
+      if (mobileLabel) mobileLabel.textContent = 'Admin';
+      return;
+    }
+
+    if (currentCustomer) {
+      const rawName = currentCustomer.displayName || (currentCustomer.email || '').split('@')[0] || 'Account';
+      const shortName = rawName.length > 12 ? rawName.slice(0, 12) + '…' : rawName;
+      if (headerLabel) headerLabel.textContent = shortName;
+      if (mobileLabel) mobileLabel.textContent = 'Account';
+      return;
+    }
+
+    if (headerLabel) headerLabel.textContent = 'Login';
+    if (mobileLabel) mobileLabel.textContent = 'Login';
   }
 
   /* ===================== STOREFRONT RENDERING ===================== */
@@ -675,27 +801,120 @@
     }
   }
 
+  function setAuthModalMode(mode) {
+    authMode = mode;
+    pendingAdminStep2 = false;
+    $$('#authModeTabs .auth-mode-tab').forEach((t) => t.classList.toggle('active', t.dataset.authMode === mode));
+
+    const isSignup = mode === 'signup';
+    $('#authNameGroup')?.classList.toggle('hidden', !isSignup);
+    if ($('#authNameInput')) $('#authNameInput').required = isSignup;
+    $('#batmanPinGroup')?.classList.add('hidden');
+    if ($('#batmanPinInput')) {
+      $('#batmanPinInput').required = false;
+      $('#batmanPinInput').value = '';
+    }
+    $('#supabaseEmailGroup')?.classList.remove('hidden');
+    if ($('#adminEmailInput')) $('#adminEmailInput').required = true;
+    $('#adminPasscodeInput')?.closest('.form-group')?.classList.remove('hidden');
+    if ($('#adminPasscodeInput')) {
+      $('#adminPasscodeInput').required = true;
+      $('#adminPasscodeInput').placeholder = isSignup ? 'Min 6 characters...' : 'Enter password...';
+    }
+    if ($('#authSubmitLabel')) $('#authSubmitLabel').textContent = isSignup ? 'CREATE ACCOUNT' : 'SIGN IN';
+    if ($('#batmanSubtitle')) {
+      $('#batmanSubtitle').textContent = isSignup
+        ? 'Create your free GamerZone FF buyer/seller account'
+        : 'Sign in as Customer or Authorized Admin';
+    }
+    if ($('#authHintText')) {
+      $('#authHintText').textContent = isSignup
+        ? 'Instant free account via Firebase Auth. Never share your password.'
+        : 'Customers: Sign in with your account or Google. Admin: Enter official Admin ID & password.';
+    }
+    $('#authErrorMsg')?.classList.add('hidden');
+    refreshLockoutUI();
+  }
+
+  function openCustomerAccountModal() {
+    if (!currentCustomer) return;
+    const name = currentCustomer.displayName || 'GamerZone Member';
+    const email = currentCustomer.email || '';
+    const photo = currentCustomer.photoURL || '';
+    const initial = (name[0] || 'G').toUpperCase();
+    const waPersonal = `https://wa.me/${String(state.settings.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GamerZone FF! I'm ${name} (${email}). I want to inquire about buying/selling a Free Fire ID.`)}`;
+
+    $('#customerAccountContent').innerHTML = `
+      <div class="customer-card-head">
+        <div class="customer-avatar">
+          ${photo ? `<img src="${esc(photo)}" alt="${esc(name)}" />` : esc(initial)}
+        </div>
+        <div style="flex:1;min-width:0;">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:1.1rem;">${esc(name)}</h3>
+          <p class="muted-text" style="margin:2px 0 0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;">${esc(email)}</p>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="customerAccountDialog" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body-scroll" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="trust-pill" style="margin:0;">
+          <span class="trust-icon">🛡️</span>
+          <div>
+            <strong>Verified Customer Session</strong>
+            <span>Protected by Firebase Authentication</span>
+          </div>
+        </div>
+        <a href="${esc(waPersonal)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-full">
+          Chat with Official Seller Desk
+        </a>
+        <button type="button" class="btn btn-outline btn-full" id="customerBrowseIdsBtn">
+          Browse Available FF IDs
+        </button>
+        <button type="button" class="btn btn-danger btn-full" id="customerSignOutBtn">
+          Sign Out
+        </button>
+      </div>
+    `;
+
+    $('#customerBrowseIdsBtn')?.addEventListener('click', () => {
+      $('#customerAccountDialog').close();
+      document.getElementById('ids')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    $('#customerSignOutBtn')?.addEventListener('click', async () => {
+      try {
+        await global.firebase?.auth?.().signOut();
+      } catch {
+        // Ignore
+      }
+      currentCustomer = null;
+      $('#customerAccountDialog').close();
+      await updateAuthUI();
+      showToast('Signed out successfully.', 'info');
+    });
+
+    $('#customerAccountDialog').showModal();
+  }
+
+  async function openAuthOrDashboard() {
+    const authed = await isAdminAuthorized();
+    if (authed) {
+      await openAdminConsole();
+      return;
+    }
+    if (currentCustomer) {
+      openCustomerAccountModal();
+      return;
+    }
+    $('#adminPasscodeInput').value = '';
+    setAuthModalMode('signin');
+    $('#adminAuthDialog').showModal();
+  }
+
   async function openAdminConsole() {
     const authed = await isAdminAuthorized();
     if (!authed) {
-      const { hasSupabase } = getCloudStatus();
-      $('#authErrorMsg').classList.add('hidden');
       $('#adminPasscodeInput').value = '';
-
-      if (hasSupabase) {
-        $('#supabaseEmailGroup').classList.remove('hidden');
-        $('#adminEmailInput').required = true;
-        $('#adminPasscodeLabel').textContent = 'Admin Password (Supabase Auth)';
-        $('#adminPasscodeInput').placeholder = 'Enter Supabase password...';
-        $('#authHintText').innerHTML = 'Sign in with the Admin account you created in Supabase Authentication.';
-      } else {
-        $('#supabaseEmailGroup').classList.add('hidden');
-        $('#adminEmailInput').required = false;
-        $('#adminPasscodeLabel').textContent = 'Enter Admin Passcode';
-        $('#adminPasscodeInput').placeholder = 'Enter passcode...';
-        $('#authHintText').innerHTML = 'Default starter passcode: <code>gamerzone123</code> (change anytime in Settings)';
-      }
-
+      setAuthModalMode('signin');
       $('#adminAuthDialog').showModal();
       return;
     }
@@ -705,10 +924,13 @@
     $('#adminView').classList.remove('hidden');
     $('#adminMobileNav')?.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    resetAdminIdleTimer();
     renderAdminDashboard();
+    await updateAuthUI();
   }
 
   function closeAdminConsole() {
+    if (adminIdleTimer) clearTimeout(adminIdleTimer);
     $('#adminView').classList.add('hidden');
     $('#adminMobileNav')?.classList.add('hidden');
     $('#storeView').classList.remove('hidden');
@@ -1207,9 +1429,9 @@
       }
     });
 
-    ['idDetailDialog', 'proofDialog', 'adminAuthDialog'].forEach((dialogId) => {
+    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog'].forEach((dialogId) => {
       const dlg = document.getElementById(dialogId);
-      dlg.addEventListener('click', (e) => {
+      dlg?.addEventListener('click', (e) => {
         if (e.target === dlg) dlg.close();
       });
     });
@@ -1304,16 +1526,57 @@
     });
 
     ['openAdminBtn', 'footerAdminBtn', 'mobileAdminBtn'].forEach((id) => {
-      document.getElementById(id).addEventListener('click', openAdminConsole);
+      document.getElementById(id).addEventListener('click', openAuthOrDashboard);
+    });
+
+    $('#authModeTabs')?.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-auth-mode]');
+      if (tab) setAuthModalMode(tab.dataset.authMode);
+    });
+
+    $('#togglePassVisBtn')?.addEventListener('click', () => {
+      const inp = $('#adminPasscodeInput');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    $('#googleSignInBtn')?.addEventListener('click', async () => {
+      if (refreshLockoutUI()) return;
+      try {
+        if (!global.firebase || !global.firebase.auth) {
+          throw new Error('Firebase Auth is loading. Please try again in a second.');
+        }
+        const provider = new global.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const cred = await global.firebase.auth().signInWithPopup(provider);
+        currentCustomer = cred.user;
+        clearAuthFailures();
+        $('#adminAuthDialog').close();
+        await updateAuthUI();
+        showToast(`Welcome, ${currentCustomer.displayName || currentCustomer.email}!`, 'success');
+      } catch (err) {
+        const msg =
+          err.code === 'auth/operation-not-allowed' || err.code === 'auth/configuration-not-found'
+            ? 'Enable Google Sign-In in Firebase Console -> Authentication -> Sign-in method.'
+            : err.message || 'Google login failed.';
+        $('#authErrorMsg').textContent = msg;
+        $('#authErrorMsg').classList.remove('hidden');
+      }
     });
 
     $('#backToStoreBtn').addEventListener('click', closeAdminConsole);
 
     $('#adminLogoutBtn').addEventListener('click', async () => {
       sessionStorage.removeItem(SESSION_AUTH_KEY);
+      sessionStorage.removeItem(SESSION_PIN_OK_KEY);
       await signOutAdminSupabase();
       closeAdminConsole();
+      await updateAuthUI();
       showToast('Admin panel locked.', 'info');
+    });
+
+    ['click', 'keydown', 'touchstart'].forEach((evt) => {
+      $('#adminView')?.addEventListener(evt, resetAdminIdleTimer, { passive: true });
     });
 
     const triggerBatError = () => {
@@ -1325,32 +1588,129 @@
 
     $('#adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const { hasSupabase } = getCloudStatus();
-      const pass = $('#adminPasscodeInput').value.trim();
+      if (refreshLockoutUI()) return;
+      $('#authErrorMsg').classList.add('hidden');
 
-      if (hasSupabase) {
-        const email = $('#adminEmailInput').value.trim();
-        try {
-          await signInAdminSupabase(email, pass);
+      const { hasSupabase } = getCloudStatus();
+      const email = ($('#adminEmailInput')?.value || '').trim();
+      const pass = ($('#adminPasscodeInput')?.value || '').trim();
+
+      // Step 2 High-Security Batcave PIN Verification (Admin Only)
+      if (pendingAdminStep2) {
+        const pinVal = ($('#batmanPinInput')?.value || '').trim();
+        const savedHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
+        const enteredHash = await sha256Hex('GZ_BATCAVE_' + pinVal);
+        if (enteredHash === savedHash) {
+          clearAuthFailures();
+          sessionStorage.setItem(SESSION_PIN_OK_KEY, '1');
+          pendingAdminStep2 = false;
           $('#adminAuthDialog').close();
           await openAdminConsole();
-          showToast('Welcome to the Batcave, Admin!', 'success');
-        } catch (err) {
+          showToast('Batcave 2FA Verified! Welcome, Admin.', 'success');
+        } else {
+          recordFailedAttempt();
           triggerBatError();
-          $('#authErrorMsg').textContent = err.message || 'Invalid Supabase login.';
+          $('#authErrorMsg').textContent = 'Invalid Batcave Security PIN.';
           $('#authErrorMsg').classList.remove('hidden');
         }
         return;
       }
 
-      if (pass === (state.settings.passcode || 'gamerzone123')) {
+      // Customer Create Account Mode (Firebase Auth Only — Never Supabase!)
+      if (authMode === 'signup') {
+        const name = ($('#authNameInput')?.value || '').trim();
+        if (pass.length < 6) {
+          triggerBatError();
+          $('#authErrorMsg').textContent = 'Password must be at least 6 characters.';
+          $('#authErrorMsg').classList.remove('hidden');
+          return;
+        }
+        try {
+          if (!global.firebase || !global.firebase.auth) {
+            throw new Error('Firebase Auth is not available.');
+          }
+          const cred = await global.firebase.auth().createUserWithEmailAndPassword(email, pass);
+          if (name) {
+            await cred.user.updateProfile({ displayName: name });
+          }
+          currentCustomer = cred.user;
+          clearAuthFailures();
+          $('#adminAuthDialog').close();
+          await updateAuthUI();
+          showToast(`Account created! Welcome, ${name || email}`, 'success');
+        } catch (err) {
+          triggerBatError();
+          const msg =
+            err.code === 'auth/operation-not-allowed' || err.code === 'auth/configuration-not-found'
+              ? 'Enable Email/Password sign-in in Firebase Console -> Authentication -> Sign-in method.'
+              : err.message || 'Could not create account.';
+          $('#authErrorMsg').textContent = msg;
+          $('#authErrorMsg').classList.remove('hidden');
+        }
+        return;
+      }
+
+      // Unified Sign-In Mode:
+      // 1) Try Official Admin Auth (Supabase Auth — strictly separated from Customer Auth)
+      if (hasSupabase && email) {
+        try {
+          await signInAdminSupabase(email, pass);
+          // Sign out any active Firebase customer session so roles never overlap
+          try { await global.firebase?.auth?.().signOut(); } catch {}
+          currentCustomer = null;
+
+          const pinHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
+          if (pinHash) {
+            pendingAdminStep2 = true;
+            $('#supabaseEmailGroup')?.classList.add('hidden');
+            $('#adminPasscodeInput')?.closest('.form-group')?.classList.add('hidden');
+            $('#batmanPinGroup')?.classList.remove('hidden');
+            if ($('#batmanPinInput')) {
+              $('#batmanPinInput').required = true;
+              $('#batmanPinInput').focus();
+            }
+            if ($('#authSubmitLabel')) $('#authSubmitLabel').textContent = 'VERIFY BATCAVE PIN';
+            if ($('#batmanSubtitle')) $('#batmanSubtitle').textContent = 'Admin Identity Verified • Enter 2FA Security PIN';
+            if (batStatus) batStatus.textContent = 'STEP 2: BATCAVE 2FA';
+            return;
+          }
+
+          clearAuthFailures();
+          $('#adminAuthDialog').close();
+          await openAdminConsole();
+          showToast('Welcome to the Batcave, Admin!', 'success');
+          return;
+        } catch {
+          // Not an admin account on Supabase — proceed to verify as Customer on Firebase Auth
+        }
+      } else if (!hasSupabase && pass === (state.settings.passcode || 'gamerzone123')) {
+        clearAuthFailures();
         sessionStorage.setItem(SESSION_AUTH_KEY, '1');
         $('#adminAuthDialog').close();
         await openAdminConsole();
         showToast('Welcome to the Batcave, Admin!', 'success');
-      } else {
+        return;
+      }
+
+      // 2) Customer Sign-In via Firebase Auth
+      try {
+        if (!global.firebase || !global.firebase.auth) {
+          throw new Error('Invalid email or password.');
+        }
+        const cred = await global.firebase.auth().signInWithEmailAndPassword(email, pass);
+        currentCustomer = cred.user;
+        clearAuthFailures();
+        $('#adminAuthDialog').close();
+        await updateAuthUI();
+        showToast(`Welcome back, ${currentCustomer.displayName || currentCustomer.email}!`, 'success');
+      } catch (err) {
+        recordFailedAttempt();
         triggerBatError();
-        $('#authErrorMsg').textContent = 'Incorrect passcode. Please try again.';
+        const msg =
+          err.code === 'auth/operation-not-allowed' || err.code === 'auth/configuration-not-found'
+            ? 'Email/Password customer login requires enabling Email/Password in Firebase Console (or use Google Sign-In).'
+            : 'Invalid email or password. New customers can tap "Create Account" or "Continue with Google".';
+        $('#authErrorMsg').textContent = msg;
         $('#authErrorMsg').classList.remove('hidden');
       }
     });
@@ -1704,9 +2064,20 @@
       state.settings.announcement = $('#settingAnnouncement').value.trim();
       state.settings.tagline = $('#settingTagline').value.trim();
 
-      const newPass = $('#settingNewPasscode').value.trim();
-      if (newPass) {
-        state.settings.passcode = newPass;
+      const newPin = $('#settingNewPasscode').value.trim();
+      if (newPin) {
+        if (newPin.length < 4) {
+          showToast('Security PIN must be at least 4 characters.', 'error');
+          return;
+        }
+        const { hasSupabase } = getCloudStatus();
+        if (hasSupabase) {
+          const pinHash = await sha256Hex('GZ_BATCAVE_' + newPin);
+          localStorage.setItem(ADMIN_PIN_HASH_KEY, pinHash);
+          sessionStorage.setItem(SESSION_PIN_OK_KEY, '1');
+        } else {
+          state.settings.passcode = newPin;
+        }
         $('#settingNewPasscode').value = '';
       }
 
@@ -1768,8 +2139,14 @@
           global.firebase.analytics();
         }
       }
+      if (global.firebase && global.firebase.auth) {
+        global.firebase.auth().onAuthStateChanged((user) => {
+          currentCustomer = user || null;
+          updateAuthUI();
+        });
+      }
     } catch {
-      // Analytics is optional; never block app startup
+      // Analytics/Auth optional; never block app startup
     }
   }
 
@@ -1800,6 +2177,7 @@
     renderAllStorefront();
     bindEvents();
     initScrollReveals();
+    await updateAuthUI();
 
     if (window.location.hash === '#admin') {
       openAdminConsole();
