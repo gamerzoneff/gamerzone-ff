@@ -23,8 +23,8 @@
   const DEFAULT_CLOUD_CONFIG = {
     supabaseUrl: 'https://zjxopjomwhsexgxrhxdp.supabase.co',
     supabaseAnonKey: 'sb_publishable_f1iDw6-4wPA35dm-lLACXw_iGXTiVhw',
-    cloudinaryCloudName: '',  // e.g. 'dxyz123abc'
-    cloudinaryUploadPreset: '' // Unsigned preset name, e.g. 'gamerzone_unsigned'
+    cloudinaryCloudName: 'o4hlbdhx',
+    cloudinaryUploadPreset: 'gamerzone_upload'
   };
 
   const OVERRIDE_KEY = 'gamerzone_cloud_config_override_v1';
