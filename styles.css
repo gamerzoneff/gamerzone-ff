@@ -1783,7 +1783,8 @@ code {
 }
 
 .form-grid-2,
-.form-grid-4 {
+.form-grid-4,
+.form-grid-title-price {
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px;
@@ -1795,6 +1796,9 @@ code {
   }
   .form-grid-4 {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .form-grid-title-price {
+    grid-template-columns: 2fr 1fr 1fr;
   }
 }
 
@@ -1946,6 +1950,15 @@ code {
 .upload-dropzone.dragover {
   border-color: var(--ember);
   background: var(--ember-soft);
+}
+
+.clickable-zone {
+  cursor: pointer;
+}
+
+.clickable-zone:hover {
+  border-color: var(--ember);
+  background: rgba(255, 85, 26, 0.05);
 }
 
 .upload-dropzone.compact {

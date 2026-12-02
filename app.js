@@ -204,8 +204,7 @@
           <h3 class="spotlight-title">${esc(featured.title)}</h3>
           <div class="inline-specs" style="margin-bottom:12px;">
             <span>LVL ${esc(featured.level)}</span>
-            <span class="dot-sep">•</span>
-            <span>${esc(featured.likes || '—')} Likes</span>
+            ${featured.likes ? `<span class="dot-sep">•</span><span>${esc(featured.likes)} Likes</span>` : ''}
             <span class="dot-sep">•</span>
             <span>${esc(featured.rank || 'Heroic')}</span>
           </div>
@@ -330,8 +329,7 @@
               <h3 class="id-card-title" data-inspect-id="${esc(item.id)}">${esc(item.title)}</h3>
               <div class="inline-specs">
                 <span>LVL ${esc(item.level)}</span>
-                <span class="dot-sep">•</span>
-                <span>${esc(item.likes || '—')} Likes</span>
+                ${item.likes ? `<span class="dot-sep">•</span><span>${esc(item.likes)} Likes</span>` : ''}
                 <span class="dot-sep">•</span>
                 <span>${esc(item.rank || 'Heroic')}</span>
               </div>
@@ -885,11 +883,8 @@
     $('#idStatus').value = item.status || 'available';
     $('#idBind').value = item.bind || 'Facebook';
     $('#idLevel').value = item.level || '';
-    $('#idLikes').value = item.likes || '';
-    $('#idRank').value = item.rank || '';
-    $('#idUid').value = item.uid || '';
-    $('#idEvoGuns').value = (item.evoGuns || []).join(', ');
-    $('#idBundles').value = (item.bundles || []).join(', ');
+    $('#idRank').value = [item.rank, item.likes ? `${item.likes} Likes` : ''].filter(Boolean).join(' • ');
+    $('#idHighlights').value = [...(item.evoGuns || []), ...(item.bundles || [])].join(', ');
     $('#idCategory').value = item.category || 'pro';
     $('#idFeatured').checked = Boolean(item.featured);
     $('#idNotes').value = item.notes || '';
@@ -1231,20 +1226,13 @@
       }
     });
 
-    // Cover Thumbnail Uploader
+    // Cover Thumbnail Uploader (tap anywhere on dropzone or button)
     const coverZone = $('#idCoverZone');
     const coverInput = $('#idCoverInput');
-    $('#triggerCoverFileBtn')?.addEventListener('click', () => coverInput.click());
-    $('#changeCoverBtn')?.addEventListener('click', () => coverInput.click());
-    $('#removeCoverBtn')?.addEventListener('click', () => {
-      pendingCoverImage = '';
-      renderCoverPreview();
-    });
-    coverInput?.addEventListener('change', (e) => {
-      if (e.target.files[0]) handleCoverFile(e.target.files[0]);
-      coverInput.value = '';
-    });
-    if (coverZone) {
+    if (coverZone && coverInput) {
+      coverZone.addEventListener('click', (e) => {
+        if (e.target !== coverInput) coverInput.click();
+      });
       coverZone.addEventListener('dragover', (e) => {
         e.preventDefault();
         coverZone.classList.add('dragover');
@@ -1256,45 +1244,37 @@
         if (e.dataTransfer.files[0]) handleCoverFile(e.dataTransfer.files[0]);
       });
     }
-    $('#setCoverUrlBtn')?.addEventListener('click', () => {
-      const url = $('#idCoverUrlInput').value.trim();
-      if (!url) return;
-      pendingCoverImage = url;
-      $('#idCoverUrlInput').value = '';
+    $('#changeCoverBtn')?.addEventListener('click', () => coverInput?.click());
+    $('#removeCoverBtn')?.addEventListener('click', () => {
+      pendingCoverImage = '';
       renderCoverPreview();
-      showToast('Cover thumbnail URL set!', 'success');
+    });
+    coverInput?.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleCoverFile(e.target.files[0]);
+      coverInput.value = '';
     });
 
-    // Multiple Gallery Screenshots Uploader
+    // Multiple Gallery Screenshots Uploader (tap anywhere on dropzone or button)
     const idZone = $('#idUploadZone');
     const idInput = $('#idImagesInput');
-    $('#triggerIdFileBtn').addEventListener('click', () => idInput.click());
-    idInput.addEventListener('change', (e) => {
+    if (idZone && idInput) {
+      idZone.addEventListener('click', (e) => {
+        if (e.target !== idInput) idInput.click();
+      });
+      idZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        idZone.classList.add('dragover');
+      });
+      idZone.addEventListener('dragleave', () => idZone.classList.remove('dragover'));
+      idZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        idZone.classList.remove('dragover');
+        handleIdFiles(e.dataTransfer.files);
+      });
+    }
+    idInput?.addEventListener('change', (e) => {
       handleIdFiles(e.target.files);
       idInput.value = '';
-    });
-
-    idZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      idZone.classList.add('dragover');
-    });
-    idZone.addEventListener('dragleave', () => idZone.classList.remove('dragover'));
-    idZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      idZone.classList.remove('dragover');
-      handleIdFiles(e.dataTransfer.files);
-    });
-
-    $('#addIdUrlBtn').addEventListener('click', () => {
-      const url = $('#idImageUrlInput').value.trim();
-      if (!url) return;
-      if (pendingGalleryImages.length >= 10) {
-        showToast('Max 10 gallery screenshots per listing.', 'error');
-        return;
-      }
-      pendingGalleryImages.push(url);
-      $('#idImageUrlInput').value = '';
-      renderIdPreviewStrip();
     });
 
     $('#idImagePreviewStrip').addEventListener('click', (e) => {
@@ -1322,21 +1302,28 @@
     $('#idForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editKey = $('#editIdKey').value;
-      const nextNum = 101 + state.ids.length;
-      const code = ($('#idCode').value || '').trim() || `GZ-${nextNum}`;
+      const maxCodeNum = state.ids.reduce((max, x) => {
+        const m = String(x.code || '').match(/(\d+)$/);
+        return m ? Math.max(max, Number(m[1])) : max;
+      }, 100);
+      const code = ($('#idCode').value || '').trim() || `GZ-${maxCodeNum + 1}`;
       const title = $('#idTitle').value.trim();
       const price = Number($('#idPrice').value) || 0;
       const originalPrice = Number($('#idOriginalPrice').value) || 0;
       const status = $('#idStatus').value;
       const bind = $('#idBind').value;
       const level = Number($('#idLevel').value) || 60;
-      const likes = $('#idLikes').value.trim() || '10K';
-      const rank = $('#idRank').value.trim() || 'Heroic';
-      const uid = $('#idUid').value.trim() || 'Protected';
+      const rawRank = $('#idRank').value.trim();
+      const rank = rawRank.split('•')[0].trim() || 'Heroic';
+      const likesMatch = rawRank.match(/([\d.]+k?)\s*likes/i);
+      const likes = likesMatch ? likesMatch[1].toUpperCase() : '';
+      const uid = 'Protected';
       const category = $('#idCategory').value;
       const featured = $('#idFeatured').checked;
-      const evoGuns = $('#idEvoGuns').value.split(',').map((s) => s.trim()).filter(Boolean);
-      const bundles = $('#idBundles').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const highlights = $('#idHighlights').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const evoRegex = /evo|ak|mp40|scar|m1014|m1887|ump|famas|xm8|groza|thompson|woodpecker|lv\.?\s*\d|max/i;
+      const evoGuns = highlights.filter((h) => evoRegex.test(h));
+      const bundles = highlights.filter((h) => !evoRegex.test(h));
       const notes = $('#idNotes').value.trim();
 
       const fallbackImg = makeIdBannerSvg({
@@ -1346,7 +1333,7 @@
         level: String(level),
         rank,
         highlightA: evoGuns[0] || bundles[0] || 'Verified Account',
-        highlightB: `${bind} Bind • ${likes} Likes • Verified by GamerZone FF`
+        highlightB: `${bind} Bind • Verified by GamerZone FF`
       });
 
       const combined = [pendingCoverImage, ...pendingGalleryImages].filter(Boolean);
@@ -1447,8 +1434,13 @@
     });
 
     // Proof Upload & Delete
+    const proofZone = $('#proofUploadZone');
     const proofInput = $('#proofImageInput');
-    $('#triggerProofFileBtn').addEventListener('click', () => proofInput.click());
+    if (proofZone && proofInput) {
+      proofZone.addEventListener('click', (e) => {
+        if (e.target !== proofInput) proofInput.click();
+      });
+    }
     proofInput.addEventListener('change', (e) => {
       if (e.target.files[0]) handleProofFile(e.target.files[0]);
       proofInput.value = '';
