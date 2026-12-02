@@ -68,6 +68,35 @@
     return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
   }
 
+  function buildSellWhatsAppUrl() {
+    const phone = String(state.settings.whatsapp || '').replace(/\D/g, '');
+    const msg = 'Hi GamerZone FF! I want to SELL my Free Fire ID. Please share valuation & deal process.';
+    return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function extractYouTubeId(input) {
+    const raw = String(input || '').trim();
+    if (!raw) return '';
+    const patterns = [
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+      /[?&]v=([a-zA-Z0-9_-]{11})/
+    ];
+    for (const re of patterns) {
+      const m = raw.match(re);
+      if (m && m[1]) return m[1];
+    }
+    return '';
+  }
+
+  function extractYouTubeThumbId(imgUrl) {
+    const m = String(imgUrl || '').match(/i\.ytimg\.com\/vi\/([a-zA-Z0-9_-]{11})\//);
+    return m ? m[1] : '';
+  }
+
+  function getYouTubeThumbUrl(videoId, quality = 'maxresdefault') {
+    return `https://i.ytimg.com/vi/${videoId}/${quality}.jpg`;
+  }
+
   function getStatusMeta(status) {
     if (status === 'sold') return { label: 'SOLD', cls: 'status-sold' };
     if (status === 'reserved') return { label: 'RESERVED', cls: 'status-reserved' };
@@ -100,6 +129,7 @@
     $('#heroTagline').textContent = state.settings.tagline;
 
     const waHref = buildWhatsAppUrl(null);
+    const sellHref = buildSellWhatsAppUrl();
     const footerWa = $('#footerWaLink');
     footerWa.href = waHref;
     footerWa.dataset.waTrack = 'GENERAL';
@@ -108,9 +138,29 @@
       floatWa.href = waHref;
       floatWa.dataset.waTrack = 'GENERAL';
     }
+    const sellHero = $('#sellHeroWaBtn');
+    if (sellHero) {
+      sellHero.href = sellHref;
+      sellHero.dataset.waTrack = 'SELL_ID';
+    }
+    const sellBanner = $('#sellBannerWaBtn');
+    if (sellBanner) {
+      sellBanner.href = sellHref;
+      sellBanner.dataset.waTrack = 'SELL_ID';
+    }
     $('#footerTgLink').href = state.settings.telegram || '#';
     $('#footerIgLink').href = state.settings.instagram || '#';
     $('#currentYear').textContent = new Date().getFullYear();
+
+    // Update Category Quick Card Counts
+    const evoCnt = state.ids.filter((x) => x.category === 'evo' || (x.evoGuns || []).some((g) => /max/i.test(g))).length;
+    const rareCnt = state.ids.filter((x) => x.category === 'rare').length;
+    const proCnt = state.ids.filter((x) => x.category === 'pro').length;
+    const budgetCnt = state.ids.filter((x) => x.price < 2000).length;
+    if ($('#catCountEvo')) $('#catCountEvo').textContent = evoCnt;
+    if ($('#catCountRare')) $('#catCountRare').textContent = rareCnt;
+    if ($('#catCountPro')) $('#catCountPro').textContent = proCnt;
+    if ($('#catCountBudget')) $('#catCountBudget').textContent = budgetCnt;
   }
 
   function loadAnalytics() {
@@ -233,6 +283,7 @@
       if (activeIdFilter === 'available' && item.status !== 'available') return false;
       if (activeIdFilter === 'evo' && item.category !== 'evo' && !(item.evoGuns || []).some((g) => /max/i.test(g))) return false;
       if (activeIdFilter === 'rare' && item.category !== 'rare') return false;
+      if (activeIdFilter === 'pro' && item.category !== 'pro') return false;
       if (activeIdFilter === 'budget' && item.price >= 2000) return false;
       if (activeIdFilter === 'mid' && (item.price < 2000 || item.price > 5000)) return false;
       if (activeIdFilter === 'god' && item.price < 5000) return false;
@@ -361,7 +412,11 @@
   function renderProofsGrid() {
     const grid = $('#proofsGrid');
     const empty = $('#proofsEmptyState');
-    const filtered = state.proofs.filter((p) => activeProofFilter === 'all' || p.type === activeProofFilter);
+    const filtered = state.proofs.filter((p) => {
+      if (activeProofFilter === 'all') return true;
+      if (activeProofFilter === 'video') return Boolean(extractYouTubeThumbId(p.image));
+      return p.type === activeProofFilter;
+    });
 
     if (!filtered.length) {
       grid.innerHTML = '';
@@ -372,6 +427,7 @@
     empty.classList.add('hidden');
     grid.innerHTML = filtered
       .map((proof) => {
+        const ytId = extractYouTubeThumbId(proof.image);
         const imgSrc = proof.image || makeProofBannerSvg({
           badge: getProofTypeLabel(proof.type).toUpperCase(),
           title: proof.title,
@@ -379,11 +435,24 @@
           buyer: proof.buyer,
           refNo: proof.id.toUpperCase()
         });
+        const ytFallback = ytId ? getYouTubeThumbUrl(ytId, 'hqdefault') : '';
         return `
           <article class="proof-card" data-inspect-proof="${esc(proof.id)}">
             <div class="proof-media">
-              <img src="${esc(imgSrc)}" alt="${esc(proof.title)}" loading="lazy" />
+              <img
+                src="${esc(imgSrc)}"
+                alt="${esc(proof.title)}"
+                loading="lazy"
+                ${ytId ? `onload="if(this.naturalWidth<=120 && !this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}"` : ''}
+              />
               <span class="proof-type-badge">${esc(getProofTypeLabel(proof.type))}</span>
+              ${ytId ? `
+                <span class="proof-video-badge">▶ HD VIDEO</span>
+                <div class="proof-play-overlay">
+                  <span class="proof-play-btn" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  </span>
+                </div>` : ''}
             </div>
             <div class="proof-body">
               <h3>${esc(proof.title)}</h3>
@@ -538,6 +607,7 @@
     if (!proof) return;
     trackEvent('proof_view', proof.id);
 
+    const ytId = extractYouTubeThumbId(proof.image);
     const imgSrc = proof.image || makeProofBannerSvg({
       badge: getProofTypeLabel(proof.type).toUpperCase(),
       title: proof.title,
@@ -546,18 +616,32 @@
       refNo: proof.id.toUpperCase()
     });
 
+    const mediaMarkup = ytId
+      ? `<div class="yt-player-wrap">
+           <iframe
+             src="https://www.youtube.com/embed/${esc(ytId)}?autoplay=1&rel=0&modestbranding=1&vq=hd1080"
+             title="${esc(proof.title)}"
+             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+             allowfullscreen
+           ></iframe>
+         </div>`
+      : `<img src="${esc(imgSrc)}" alt="${esc(proof.title)}" style="width:100%;border-radius:10px;border:1px solid var(--border-subtle);margin-bottom:12px;" />`;
+
     const dialog = $('#proofDialog');
     $('#proofDialogContent').innerHTML = `
       <div class="modal-head">
         <div>
-          <span class="section-kicker">${esc(getProofTypeLabel(proof.type))} • ${esc(proof.date || '')}</span>
+          <span class="section-kicker">${ytId ? '▶ HD VIDEO PROOF • ' : ''}${esc(getProofTypeLabel(proof.type))} • ${esc(proof.date || '')}</span>
           <h3>${esc(proof.title)}</h3>
         </div>
         <button type="button" class="icon-close" data-close-dialog="proofDialog" aria-label="Close">✕</button>
       </div>
       <div class="modal-body-scroll">
-        <img src="${esc(imgSrc)}" alt="${esc(proof.title)}" style="width:100%;border-radius:10px;border:1px solid var(--border-subtle);margin-bottom:12px;" />
-        <p style="margin:0 0 8px;"><strong>Buyer:</strong> ${esc(proof.buyer)} ${proof.amount ? `• <strong>${formatINR(proof.amount)}</strong>` : ''}</p>
+        ${mediaMarkup}
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+          <p style="margin:0;"><strong>Buyer:</strong> ${esc(proof.buyer)} ${proof.amount ? `• <strong>${formatINR(proof.amount)}</strong>` : ''}</p>
+          ${ytId ? `<a href="https://www.youtube.com/watch?v=${esc(ytId)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Watch HD on YouTube ↗</a>` : ''}
+        </div>
         <p class="muted-text" style="margin:0;">${esc(proof.note || '')}</p>
       </div>
     `;
@@ -851,10 +935,17 @@
       strip.innerHTML = '';
       return;
     }
+    const ytId = extractYouTubeThumbId(pendingProofImage);
+    const ytFallback = ytId ? getYouTubeThumbUrl(ytId, 'hqdefault') : '';
     strip.innerHTML = `
-      <div class="preview-thumb">
-        <img src="${esc(pendingProofImage)}" alt="Proof preview" />
-        <button type="button" class="preview-remove" id="removeProofImgBtn" aria-label="Remove proof image">✕</button>
+      <div class="preview-thumb" style="width:160px;">
+        <img
+          src="${esc(pendingProofImage)}"
+          alt="Proof preview"
+          ${ytId ? `onload="if(this.naturalWidth<=120 && !this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}"` : ''}
+        />
+        ${ytId ? `<span class="preview-order-badge" style="background:rgba(220,38,38,0.92);">▶ YOUTUBE</span>` : ''}
+        <button type="button" class="preview-remove" id="removeProofImgBtn" aria-label="Remove proof media">✕</button>
       </div>
     `;
   }
@@ -1118,6 +1209,25 @@
       });
     });
 
+    $('#heroQuickSearchForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = ($('#heroSearchInput')?.value || '').trim();
+      searchQuery = val;
+      $('#idSearchInput').value = val;
+      renderIdsGrid();
+      document.getElementById('ids')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    $('#categoryQuickGrid')?.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-quick-cat]');
+      if (!card) return;
+      const cat = card.dataset.quickCat;
+      activeIdFilter = activeIdFilter === cat ? 'all' : cat;
+      $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.toggle('active', c.dataset.quickCat === activeIdFilter));
+      $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === activeIdFilter));
+      renderIdsGrid();
+    });
+
     $('#idSearchInput').addEventListener('input', (e) => {
       searchQuery = e.target.value;
       renderIdsGrid();
@@ -1133,6 +1243,7 @@
       if (!btn) return;
       activeIdFilter = btn.dataset.filter;
       $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c === btn));
+      $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.toggle('active', c.dataset.quickCat === activeIdFilter));
       renderIdsGrid();
     });
 
@@ -1140,7 +1251,9 @@
       activeIdFilter = 'all';
       searchQuery = '';
       $('#idSearchInput').value = '';
+      if ($('#heroSearchInput')) $('#heroSearchInput').value = '';
       $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === 'all'));
+      $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.remove('active'));
       renderIdsGrid();
     });
 
@@ -1433,7 +1546,19 @@
       }
     });
 
-    // Proof Upload & Delete
+    // Proof Upload & YouTube Video Link
+    const proofYtInput = $('#proofYoutubeUrl');
+    proofYtInput?.addEventListener('input', () => {
+      const ytId = extractYouTubeId(proofYtInput.value);
+      if (ytId) {
+        pendingProofImage = getYouTubeThumbUrl(ytId, 'maxresdefault');
+        renderProofPreviewStrip();
+      } else if (extractYouTubeThumbId(pendingProofImage)) {
+        pendingProofImage = '';
+        renderProofPreviewStrip();
+      }
+    });
+
     const proofZone = $('#proofUploadZone');
     const proofInput = $('#proofImageInput');
     if (proofZone && proofInput) {
@@ -1442,13 +1567,17 @@
       });
     }
     proofInput.addEventListener('change', (e) => {
-      if (e.target.files[0]) handleProofFile(e.target.files[0]);
+      if (e.target.files[0]) {
+        if (proofYtInput) proofYtInput.value = '';
+        handleProofFile(e.target.files[0]);
+      }
       proofInput.value = '';
     });
 
     $('#proofPreviewStrip').addEventListener('click', (e) => {
       if (e.target.id === 'removeProofImgBtn') {
         pendingProofImage = '';
+        if (proofYtInput) proofYtInput.value = '';
         renderProofPreviewStrip();
       }
     });
@@ -1465,7 +1594,8 @@
       const note = $('#proofNote').value.trim();
       const refId = 'proof-' + Date.now();
 
-      const image = pendingProofImage || makeProofBannerSvg({
+      const ytId = proofYtInput ? extractYouTubeId(proofYtInput.value) : '';
+      const image = (ytId ? getYouTubeThumbUrl(ytId, 'maxresdefault') : '') || pendingProofImage || makeProofBannerSvg({
         badge: getProofTypeLabel(type).toUpperCase(),
         title,
         amount: amount ? formatINR(amount) : 'VERIFIED',
