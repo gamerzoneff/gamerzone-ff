@@ -22,13 +22,16 @@
   const { makeIdBannerSvg, makeProofBannerSvg } = global.GZAssets;
 
   const SESSION_AUTH_KEY = 'gz_admin_unlocked_v1';
+  const ANALYTICS_KEY = 'gz_analytics_v1';
 
   let state = null;
   let activeIdFilter = 'all';
   let activeProofFilter = 'all';
+  let adminStatusFilter = 'all';
   let searchQuery = '';
   let sortMode = 'featured';
-  let pendingIdImages = [];
+  let pendingCoverImage = '';
+  let pendingGalleryImages = [];
   let pendingProofImage = '';
 
   const $ = (sel) => document.querySelector(sel);
@@ -97,12 +100,60 @@
     $('#heroTagline').textContent = state.settings.tagline;
 
     const waHref = buildWhatsAppUrl(null);
-    $('#footerWaLink').href = waHref;
+    const footerWa = $('#footerWaLink');
+    footerWa.href = waHref;
+    footerWa.dataset.waTrack = 'GENERAL';
     const floatWa = $('#floatingWaBtn');
-    if (floatWa) floatWa.href = waHref;
+    if (floatWa) {
+      floatWa.href = waHref;
+      floatWa.dataset.waTrack = 'GENERAL';
+    }
     $('#footerTgLink').href = state.settings.telegram || '#';
     $('#footerIgLink').href = state.settings.instagram || '#';
     $('#currentYear').textContent = new Date().getFullYear();
+  }
+
+  function loadAnalytics() {
+    try {
+      const raw = localStorage.getItem(ANALYTICS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          pageViews: Number(parsed.pageViews) || 0,
+          proofViews: Number(parsed.proofViews) || 0,
+          idViews: parsed.idViews && typeof parsed.idViews === 'object' ? parsed.idViews : {},
+          waClicks: parsed.waClicks && typeof parsed.waClicks === 'object' ? parsed.waClicks : {}
+        };
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return { pageViews: 0, proofViews: 0, idViews: {}, waClicks: {} };
+  }
+
+  function saveAnalytics(data) {
+    try {
+      localStorage.setItem(ANALYTICS_KEY, JSON.stringify(data));
+    } catch {
+      // Ignore quota error
+    }
+  }
+
+  function trackEvent(type, code) {
+    const an = loadAnalytics();
+    if (type === 'page_view') an.pageViews += 1;
+    if (type === 'proof_view') an.proofViews += 1;
+    if (type === 'id_view' && code) an.idViews[code] = (an.idViews[code] || 0) + 1;
+    if (type === 'wa_click' && code) an.waClicks[code] = (an.waClicks[code] || 0) + 1;
+    saveAnalytics(an);
+
+    try {
+      if (global.firebase && global.firebase.apps && global.firebase.apps.length && global.firebase.analytics) {
+        global.firebase.analytics().logEvent(type, code ? { item_id: code } : {});
+      }
+    } catch {
+      // Ignore optional Firebase analytics errors
+    }
   }
 
   function calcDiscountPct(price, originalPrice) {
@@ -168,7 +219,7 @@
             </div>
             <div class="card-actions">
               <button type="button" class="btn btn-outline btn-sm" data-inspect-id="${esc(featured.id)}">Inspect</button>
-              <a href="${esc(buildWhatsAppUrl(featured))}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Buy Now</a>
+              <a href="${esc(buildWhatsAppUrl(featured))}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-wa-track="${esc(featured.code)}">Buy Now</a>
             </div>
           </div>
         </div>
@@ -298,7 +349,7 @@
                   ${
                     item.status === 'sold'
                       ? `<button type="button" class="btn btn-ghost btn-sm" disabled>Sold</button>`
-                      : `<a href="${esc(buildWhatsAppUrl(item))}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Buy</a>`
+                      : `<a href="${esc(buildWhatsAppUrl(item))}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-wa-track="${esc(item.code)}">Buy</a>`
                   }
                 </div>
               </div>
@@ -376,6 +427,7 @@
   function openIdInspector(idKey) {
     const item = state.ids.find((x) => x.id === idKey);
     if (!item) return;
+    trackEvent('id_view', item.code);
 
     const statusMeta = getStatusMeta(item.status);
     const images = item.images && item.images.length ? item.images : [
@@ -460,7 +512,7 @@
               ${
                 item.status === 'sold'
                   ? `<button type="button" class="btn btn-ghost btn-full" disabled>This ID has already been sold</button>`
-                  : `<a href="${esc(buildWhatsAppUrl(item))}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="flex:1;">
+                  : `<a href="${esc(buildWhatsAppUrl(item))}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="flex:1;" data-wa-track="${esc(item.code)}">
                        Buy / Video Check on WhatsApp
                      </a>
                      <button type="button" class="btn btn-outline" id="copyIdSummaryBtn">Copy ID Info</button>`
@@ -486,6 +538,7 @@
   function openProofLightbox(proofId) {
     const proof = state.proofs.find((p) => p.id === proofId);
     if (!proof) return;
+    trackEvent('proof_view', proof.id);
 
     const imgSrc = proof.image || makeProofBannerSvg({
       badge: getProofTypeLabel(proof.type).toUpperCase(),
@@ -513,37 +566,26 @@
     dialog.showModal();
   }
 
-  /* ===================== ADMIN PANEL & CLOUD SETUP ===================== */
+  /* ===================== ADMIN PANEL & ANALYTICS ===================== */
 
   function renderCloudStatusUI() {
-    const { cfg, hasSupabase, hasCloudinary } = getCloudStatus();
+    const { hasSupabase, hasCloudinary } = getCloudStatus();
     const badge = $('#cloudStatusBadge');
+    if (!badge) return;
 
     if (hasSupabase && hasCloudinary) {
       badge.textContent = 'CLOUD LIVE: SUPABASE + CLOUDINARY';
       badge.classList.add('online');
     } else if (hasSupabase) {
-      badge.textContent = 'CLOUD DB: SUPABASE (LOCAL IMG)';
+      badge.textContent = 'CLOUD DB: SUPABASE';
       badge.classList.add('online');
     } else if (hasCloudinary) {
-      badge.textContent = 'MEDIA: CLOUDINARY (LOCAL DB)';
+      badge.textContent = 'MEDIA: CLOUDINARY';
       badge.classList.remove('online');
     } else {
-      badge.textContent = 'LOCAL DEMO MODE';
+      badge.textContent = 'LOCAL MODE';
       badge.classList.remove('online');
     }
-
-    $('#cfgSupabaseUrl').value = cfg.supabaseUrl || '';
-    $('#cfgSupabaseAnonKey').value = cfg.supabaseAnonKey || '';
-    $('#cfgCloudName').value = cfg.cloudinaryCloudName || '';
-    $('#cfgUploadPreset').value = cfg.cloudinaryUploadPreset || '';
-
-    $('#configJsPreview').textContent = `const DEFAULT_CLOUD_CONFIG = {
-  supabaseUrl: '${cfg.supabaseUrl || ''}',
-  supabaseAnonKey: '${cfg.supabaseAnonKey || ''}',
-  cloudinaryCloudName: '${cfg.cloudinaryCloudName || ''}',
-  cloudinaryUploadPreset: '${cfg.cloudinaryUploadPreset || ''}'
-};`;
   }
 
   async function openAdminConsole() {
@@ -574,12 +616,14 @@
     $('#storeView').classList.add('hidden');
     $('#mobileBottomNav').classList.add('hidden');
     $('#adminView').classList.remove('hidden');
+    $('#adminMobileNav')?.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderAdminDashboard();
   }
 
   function closeAdminConsole() {
     $('#adminView').classList.add('hidden');
+    $('#adminMobileNav')?.classList.add('hidden');
     $('#storeView').classList.remove('hidden');
     $('#mobileBottomNav').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -587,13 +631,14 @@
 
   function switchAdminTab(tabName) {
     $$('.admin-tab').forEach((btn) => btn.classList.toggle('active', btn.dataset.adminTab === tabName));
+    $$('#adminMobileNav .mobile-nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.adminTab === tabName));
     $$('.admin-panel').forEach((panel) => panel.classList.toggle('active', panel.id === `tab-${tabName}`));
 
     if (tabName === 'dashboard') renderAdminDashboard();
     if (tabName === 'manage-ids') renderAdminIdsList();
     if (tabName === 'manage-proofs') renderAdminProofsList();
+    if (tabName === 'analytics') renderAnalyticsPanel();
     if (tabName === 'settings') hydrateSettingsForm();
-    if (tabName === 'cloud') renderCloudStatusUI();
   }
 
   function renderAdminDashboard() {
@@ -606,20 +651,197 @@
     $('#kpiProofs').textContent = state.proofs.length;
     $('#kpiStockValue').textContent = formatINR(stockVal);
 
+    const seedBox = $('#emptyCloudSeedBox');
+    if (seedBox) {
+      seedBox.classList.toggle('hidden', state.ids.length > 0);
+    }
+
+    const recentEl = $('#overviewRecentList');
+    if (recentEl) {
+      const recent = state.ids.slice(0, 4);
+      if (!recent.length) {
+        recentEl.innerHTML = `<p class="muted-text">No IDs uploaded yet. Tap "+ Upload New FF ID" to publish your first account.</p>`;
+      } else {
+        recentEl.innerHTML = recent
+          .map((item) => {
+            const statusMeta = getStatusMeta(item.status);
+            const thumb = (item.images && item.images[0]) || makeIdBannerSvg({
+              code: item.code,
+              tierLabel: 'FF ID',
+              headline: item.code,
+              level: String(item.level || 60),
+              rank: item.rank || 'Heroic',
+              highlightA: item.bind,
+              highlightB: formatINR(item.price)
+            });
+            return `
+              <div class="admin-row">
+                <div class="admin-row-main">
+                  <img class="admin-row-thumb" src="${esc(thumb)}" alt="${esc(item.code)}" />
+                  <div class="admin-row-info">
+                    <h4>${esc(item.title)}</h4>
+                    <div class="admin-row-sub">
+                      ${esc(item.code)} • ${formatINR(item.price)} •
+                      <span class="status-badge ${statusMeta.cls}" style="padding:1px 6px;">${statusMeta.label}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="admin-row-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" data-overview-edit="${esc(item.id)}">Edit</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
     renderCloudStatusUI();
     renderAdminIdsList();
     renderAdminProofsList();
     hydrateSettingsForm();
   }
 
+  function renderAnalyticsBars(containerId, rows, barClass = '') {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const maxVal = Math.max(1, ...rows.map((r) => r.count));
+    el.innerHTML = rows
+      .map((r) => {
+        const pct = Math.round((r.count / maxVal) * 100);
+        return `
+          <div class="an-bar-row">
+            <div class="an-bar-head">
+              <strong>${esc(r.label)}</strong>
+              <span>${esc(r.meta)}</span>
+            </div>
+            <div class="an-bar-track">
+              <div class="an-bar-fill ${barClass}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function renderAnalyticsPanel() {
+    const total = state.ids.length;
+    const sold = state.ids.filter((x) => x.status === 'sold');
+    const soldRev = sold.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
+    const totalVal = state.ids.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
+    const avgPrice = total ? Math.round(totalVal / total) : 0;
+    const sellRate = total ? Math.round((sold.length / total) * 100) : 0;
+
+    const an = loadAnalytics();
+    const totalWaClicks = Object.values(an.waClicks).reduce((s, n) => s + (Number(n) || 0), 0);
+    const totalIdViews = Object.values(an.idViews).reduce((s, n) => s + (Number(n) || 0), 0);
+
+    $('#anSoldRevenue').textContent = formatINR(soldRev);
+    $('#anAvgPrice').textContent = formatINR(avgPrice);
+    $('#anSellRate').textContent = `${sellRate}%`;
+    $('#anWaClicks').textContent = totalWaClicks;
+
+    const cats = [
+      { key: 'rare', label: 'OG / Rare Vault' },
+      { key: 'evo', label: 'Evo Max Account' },
+      { key: 'pro', label: 'Ranked / Pro' },
+      { key: 'budget', label: 'Budget Starter' }
+    ].map((c) => {
+      const items = state.ids.filter((x) => x.category === c.key);
+      const val = items.reduce((s, x) => s + (Number(x.price) || 0), 0);
+      return { label: c.label, count: items.length, meta: `${items.length} IDs • ${formatINR(val)}` };
+    });
+    renderAnalyticsBars('anCategoryBars', cats);
+
+    const binds = ['Facebook', 'Google', 'VK', 'X / Twitter'].map((b) => {
+      const count = state.ids.filter((x) => x.bind === b).length;
+      const share = total ? Math.round((count / total) * 100) : 0;
+      return { label: b, count, meta: `${count} IDs (${share}%)` };
+    });
+    renderAnalyticsBars('anBindBars', binds, 'emerald');
+
+    const priceBuckets = [
+      { label: 'Under ₹2,000 (Budget)', items: state.ids.filter((x) => x.price < 2000) },
+      { label: '₹2,000 – ₹5,000 (Mid)', items: state.ids.filter((x) => x.price >= 2000 && x.price <= 5000) },
+      { label: '₹5,000+ (God Tier)', items: state.ids.filter((x) => x.price > 5000) }
+    ].map((b) => ({
+      label: b.label,
+      count: b.items.length,
+      meta: `${b.items.length} IDs`
+    }));
+    renderAnalyticsBars('anPriceBars', priceBuckets, 'gold');
+
+    const engBox = $('#anEngagementBox');
+    if (engBox) {
+      engBox.innerHTML = `
+        <div class="eng-stat-box"><span>Store Page Views</span><strong>${an.pageViews}</strong></div>
+        <div class="eng-stat-box"><span>ID Card Opens</span><strong>${totalIdViews}</strong></div>
+        <div class="eng-stat-box"><span>Proof Views</span><strong>${an.proofViews}</strong></div>
+        <div class="eng-stat-box"><span>WhatsApp Inquiries</span><strong>${totalWaClicks}</strong></div>
+      `;
+    }
+
+    const topEl = $('#anTopIdsList');
+    if (topEl) {
+      if (!state.ids.length) {
+        topEl.innerHTML = `<p class="muted-text">Upload IDs to see per-listing click &amp; view breakdown.</p>`;
+      } else {
+        const ranked = [...state.ids]
+          .map((item) => ({
+            item,
+            views: an.idViews[item.code] || 0,
+            wa: an.waClicks[item.code] || 0
+          }))
+          .sort((a, b) => (b.wa * 3 + b.views) - (a.wa * 3 + a.views) || b.item.price - a.item.price)
+          .slice(0, 4);
+
+        topEl.innerHTML = ranked
+          .map(
+            ({ item, views, wa }) => `
+            <div class="admin-row">
+              <div class="admin-row-info" style="flex:1;min-width:0;">
+                <h4>${esc(item.code)} — ${esc(item.title)}</h4>
+                <div class="admin-row-sub">${formatINR(item.price)} • ${views} views • ${wa} WA clicks</div>
+              </div>
+              <span class="status-badge ${getStatusMeta(item.status).cls}">${getStatusMeta(item.status).label}</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+  }
+
+  function renderCoverPreview() {
+    const box = $('#coverPreviewBox');
+    const img = $('#coverPreviewImg');
+    const zone = $('#idCoverZone');
+    if (!box || !img || !zone) return;
+
+    if (pendingCoverImage) {
+      img.src = pendingCoverImage;
+      box.classList.remove('hidden');
+      zone.classList.add('hidden');
+    } else {
+      img.src = '';
+      box.classList.add('hidden');
+      zone.classList.remove('hidden');
+    }
+  }
+
   function renderIdPreviewStrip() {
     const strip = $('#idImagePreviewStrip');
-    strip.innerHTML = pendingIdImages
+    const label = $('#galleryCountLabel');
+    if (label) label.textContent = pendingGalleryImages.length;
+
+    strip.innerHTML = pendingGalleryImages
       .map(
         (src, idx) => `
         <div class="preview-thumb">
-          <img src="${esc(src)}" alt="Preview ${idx + 1}" />
+          <img src="${esc(src)}" alt="Screenshot ${idx + 1}" />
+          <span class="preview-order-badge">#${idx + 1}</span>
           <button type="button" class="preview-remove" data-remove-id-img="${idx}" aria-label="Remove image">✕</button>
+          <button type="button" class="preview-set-cover" data-set-cover-img="${idx}">Set Cover</button>
         </div>`
       )
       .join('');
@@ -645,7 +867,9 @@
     $('#idFormHeading').textContent = 'Upload New Free Fire ID';
     $('#saveIdBtn').textContent = 'Publish ID to Storefront';
     $('#cancelEditIdBtn').classList.add('hidden');
-    pendingIdImages = [];
+    pendingCoverImage = '';
+    pendingGalleryImages = [];
+    renderCoverPreview();
     renderIdPreviewStrip();
   }
 
@@ -670,7 +894,10 @@
     $('#idFeatured').checked = Boolean(item.featured);
     $('#idNotes').value = item.notes || '';
 
-    pendingIdImages = [...(item.images || [])];
+    const imgs = Array.isArray(item.images) ? item.images : [];
+    pendingCoverImage = imgs[0] || '';
+    pendingGalleryImages = imgs.slice(1);
+    renderCoverPreview();
     renderIdPreviewStrip();
 
     $('#idFormHeading').textContent = `Editing ${item.code}`;
@@ -682,7 +909,11 @@
   function renderAdminIdsList() {
     const q = ($('#adminIdSearch').value || '').trim().toLowerCase();
     const listEl = $('#adminIdsList');
-    const items = state.ids.filter((x) => !q || x.title.toLowerCase().includes(q) || x.code.toLowerCase().includes(q));
+    const items = state.ids.filter((x) => {
+      if (adminStatusFilter !== 'all' && x.status !== adminStatusFilter) return false;
+      if (!q) return true;
+      return x.title.toLowerCase().includes(q) || x.code.toLowerCase().includes(q);
+    });
 
     if (!items.length) {
       listEl.innerHTML = `<p class="muted-text">No IDs match this filter.</p>`;
@@ -701,6 +932,7 @@
           highlightA: item.bind,
           highlightB: formatINR(item.price)
         });
+        const imgCount = (item.images || []).length;
         return `
           <div class="admin-row">
             <div class="admin-row-main">
@@ -708,7 +940,7 @@
               <div class="admin-row-info">
                 <h4>${esc(item.title)}</h4>
                 <div class="admin-row-sub">
-                  ${esc(item.code)} • ${formatINR(item.price)} • LVL ${esc(item.level)} • ${esc(item.bind)} •
+                  ${esc(item.code)} • ${formatINR(item.price)} • LVL ${esc(item.level)} • ${imgCount} img •
                   <span class="status-badge ${statusMeta.cls}" style="padding:1px 6px;">${statusMeta.label}</span>
                 </div>
               </div>
@@ -788,28 +1020,41 @@
 
   /* ===================== FILE UPLOAD HANDLERS ===================== */
 
+  async function handleCoverFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const { hasCloudinary } = getCloudStatus();
+    if (hasCloudinary) showToast('Uploading cover thumbnail to Cloudinary...', 'info');
+    try {
+      pendingCoverImage = await uploadMediaImage(file, 1200);
+      renderCoverPreview();
+      showToast(hasCloudinary ? 'Cover thumbnail uploaded!' : 'Cover thumbnail ready!', 'success');
+    } catch (err) {
+      showToast(err.message || `Could not upload ${file.name}`, 'error');
+    }
+  }
+
   async function handleIdFiles(fileList) {
     const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
     if (!files.length) return;
-    const remaining = Math.max(0, 6 - pendingIdImages.length);
+    const remaining = Math.max(0, 10 - pendingGalleryImages.length);
     const slice = files.slice(0, remaining);
     if (files.length > remaining) {
-      showToast('Max 6 screenshots per ID listing.', 'info');
+      showToast('Max 10 gallery screenshots per ID listing.', 'info');
     }
 
     const { hasCloudinary } = getCloudStatus();
-    if (hasCloudinary) showToast('Uploading screenshots to Cloudinary CDN...', 'info');
+    if (hasCloudinary && slice.length) showToast(`Uploading ${slice.length} screenshot(s) to Cloudinary...`, 'info');
 
     for (const file of slice) {
       try {
         const urlOrData = await uploadMediaImage(file, 1200);
-        pendingIdImages.push(urlOrData);
+        pendingGalleryImages.push(urlOrData);
       } catch (err) {
         showToast(err.message || `Could not process ${file.name}`, 'error');
       }
     }
     renderIdPreviewStrip();
-    if (hasCloudinary && slice.length) showToast('Images uploaded to Cloudinary!', 'success');
+    if (hasCloudinary && slice.length) showToast('Gallery screenshots uploaded!', 'success');
   }
 
   async function handleProofFile(file) {
@@ -854,6 +1099,11 @@
         $$('.gallery-thumb').forEach((t) => t.classList.remove('active'));
         galleryThumb.classList.add('active');
         return;
+      }
+
+      const waTrackEl = e.target.closest('[data-wa-track]');
+      if (waTrackEl) {
+        trackEvent('wa_click', waTrackEl.dataset.waTrack);
       }
 
       const navTarget = e.target.closest('[data-section]');
@@ -954,12 +1204,68 @@
       tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab));
     });
 
+    $$('#adminMobileNav [data-admin-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab));
+    });
+
     document.addEventListener('click', (e) => {
       const jump = e.target.closest('[data-jump-tab]');
       if (jump) switchAdminTab(jump.dataset.jumpTab);
     });
 
-    // ID Uploader
+    $('#overviewRecentList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-overview-edit]');
+      if (btn) loadIdIntoForm(btn.dataset.overviewEdit);
+    });
+
+    $('#seedStarterDataBtn')?.addEventListener('click', async () => {
+      try {
+        const seed = getDefaultState();
+        await syncStateToSupabase(seed);
+        state = await loadStoreState();
+        renderAllStorefront();
+        renderAdminDashboard();
+        showToast('6 starter IDs & 4 proofs loaded to Supabase!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not seed starter data.', 'error');
+      }
+    });
+
+    // Cover Thumbnail Uploader
+    const coverZone = $('#idCoverZone');
+    const coverInput = $('#idCoverInput');
+    $('#triggerCoverFileBtn')?.addEventListener('click', () => coverInput.click());
+    $('#changeCoverBtn')?.addEventListener('click', () => coverInput.click());
+    $('#removeCoverBtn')?.addEventListener('click', () => {
+      pendingCoverImage = '';
+      renderCoverPreview();
+    });
+    coverInput?.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleCoverFile(e.target.files[0]);
+      coverInput.value = '';
+    });
+    if (coverZone) {
+      coverZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        coverZone.classList.add('dragover');
+      });
+      coverZone.addEventListener('dragleave', () => coverZone.classList.remove('dragover'));
+      coverZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        coverZone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) handleCoverFile(e.dataTransfer.files[0]);
+      });
+    }
+    $('#setCoverUrlBtn')?.addEventListener('click', () => {
+      const url = $('#idCoverUrlInput').value.trim();
+      if (!url) return;
+      pendingCoverImage = url;
+      $('#idCoverUrlInput').value = '';
+      renderCoverPreview();
+      showToast('Cover thumbnail URL set!', 'success');
+    });
+
+    // Multiple Gallery Screenshots Uploader
     const idZone = $('#idUploadZone');
     const idInput = $('#idImagesInput');
     $('#triggerIdFileBtn').addEventListener('click', () => idInput.click());
@@ -982,19 +1288,32 @@
     $('#addIdUrlBtn').addEventListener('click', () => {
       const url = $('#idImageUrlInput').value.trim();
       if (!url) return;
-      if (pendingIdImages.length >= 6) {
-        showToast('Max 6 photos per listing.', 'error');
+      if (pendingGalleryImages.length >= 10) {
+        showToast('Max 10 gallery screenshots per listing.', 'error');
         return;
       }
-      pendingIdImages.push(url);
+      pendingGalleryImages.push(url);
       $('#idImageUrlInput').value = '';
       renderIdPreviewStrip();
     });
 
     $('#idImagePreviewStrip').addEventListener('click', (e) => {
+      const setCov = e.target.closest('[data-set-cover-img]');
+      if (setCov) {
+        const idx = Number(setCov.dataset.setCoverImg);
+        const chosen = pendingGalleryImages[idx];
+        if (!chosen) return;
+        pendingGalleryImages.splice(idx, 1);
+        if (pendingCoverImage) pendingGalleryImages.unshift(pendingCoverImage);
+        pendingCoverImage = chosen;
+        renderCoverPreview();
+        renderIdPreviewStrip();
+        showToast('Moved screenshot to Cover Thumbnail!', 'success');
+        return;
+      }
       const rem = e.target.closest('[data-remove-id-img]');
       if (!rem) return;
-      pendingIdImages.splice(Number(rem.dataset.removeIdImg), 1);
+      pendingGalleryImages.splice(Number(rem.dataset.removeIdImg), 1);
       renderIdPreviewStrip();
     });
 
@@ -1030,7 +1349,8 @@
         highlightB: `${bind} Bind • ${likes} Likes • Verified by GamerZone FF`
       });
 
-      const images = pendingIdImages.length ? [...pendingIdImages] : [fallbackImg];
+      const combined = [pendingCoverImage, ...pendingGalleryImages].filter(Boolean);
+      const images = combined.length ? combined : [fallbackImg];
 
       if (featured) {
         state.ids.forEach((x) => {
@@ -1071,6 +1391,20 @@
     });
 
     $('#adminIdSearch').addEventListener('input', renderAdminIdsList);
+
+    $('#adminStatusChips')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-admin-status]');
+      if (!btn) return;
+      adminStatusFilter = btn.dataset.adminStatus;
+      $$('#adminStatusChips .chip').forEach((c) => c.classList.toggle('active', c === btn));
+      renderAdminIdsList();
+    });
+
+    $('#resetLocalAnalyticsBtn')?.addEventListener('click', () => {
+      localStorage.removeItem(ANALYTICS_KEY);
+      renderAnalyticsPanel();
+      showToast('Browser engagement counters reset.', 'info');
+    });
 
     $('#adminIdsList').addEventListener('click', async (e) => {
       const toggleBtn = e.target.closest('[data-toggle-status]');
@@ -1253,90 +1587,7 @@
       }
     });
 
-    // Cloud Setup Form
-    $('#cloudConfigForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      global.GZConfig.saveCloudConfigOverride({
-        supabaseUrl: $('#cfgSupabaseUrl').value,
-        supabaseAnonKey: $('#cfgSupabaseAnonKey').value,
-        cloudinaryCloudName: $('#cfgCloudName').value,
-        cloudinaryUploadPreset: $('#cfgUploadPreset').value
-      });
-      renderCloudStatusUI();
-      state = await loadStoreState();
-      renderAllStorefront();
-      renderAdminDashboard();
-      showToast('Cloud config saved! If Supabase is active, re-login with Supabase Auth when prompted.', 'success');
-    });
-
-    $('#syncLocalToCloudBtn').addEventListener('click', async () => {
-      try {
-        const localSeed = state.ids.length ? state : getDefaultState();
-        await syncStateToSupabase(localSeed);
-        state = await loadStoreState();
-        renderAllStorefront();
-        renderAdminDashboard();
-        showToast('All local IDs, proofs & terms synced to Supabase!', 'success');
-      } catch (err) {
-        showToast(err.message || 'Make sure Supabase URL/Key are saved & you are logged in.', 'error');
-      }
-    });
-
-    $('#clearCloudConfigBtn').addEventListener('click', async () => {
-      global.GZConfig.clearCloudConfigOverride();
-      renderCloudStatusUI();
-      state = await loadStoreState();
-      renderAllStorefront();
-      renderAdminDashboard();
-      showToast('Switched back to Local Demo Mode.', 'info');
-    });
-
-    $('#copyConfigJsBtn').addEventListener('click', () => {
-      navigator.clipboard?.writeText($('#configJsPreview').textContent);
-      showToast('config.js snippet copied!', 'success');
-    });
-
-    // Backup Export / Import / Reset
-    $('#exportDataBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `gamerzone-ff-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON downloaded!', 'success');
-    });
-
-    const importInput = $('#importDataInput');
-    $('#triggerImportBtn').addEventListener('click', () => importInput.click());
-    importInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!parsed || !Array.isArray(parsed.ids) || !Array.isArray(parsed.proofs)) {
-          throw new Error('Invalid backup structure');
-        }
-        state = parsed;
-        await saveStoreState(state);
-        renderAllStorefront();
-        renderAdminDashboard();
-        showToast('Store restored from backup!', 'success');
-      } catch {
-        showToast('Invalid backup file.', 'error');
-      }
-      importInput.value = '';
-    });
-
-    $('#resetDemoBtn').addEventListener('click', async () => {
-      state = getDefaultState();
-      await saveStoreState(state);
-      renderAllStorefront();
-      renderAdminDashboard();
-      showToast('Demo data restored.', 'success');
-    });
+    // Cloud/Backup tabs removed; keep init clean
   }
 
   function initFirebaseApp() {
@@ -1355,6 +1606,7 @@
 
   async function init() {
     initFirebaseApp();
+    trackEvent('page_view');
     state = await loadStoreState();
     renderAllStorefront();
     bindEvents();
