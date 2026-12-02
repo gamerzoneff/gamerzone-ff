@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GamerZone FF — Verified Free Fire ID Marketplace</title>
+  <meta name="description" content="GamerZone FF: India's trusted Free Fire ID marketplace. Buy verified old, Evo Max, and Grandmaster Free Fire accounts with live proof and instant bind handover." />
+  <meta name="theme-color" content="#090B0F" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090B0F'/%3E%3Cpath d='M32 8L52 18V34C52 46 43 54 32 58C21 54 12 46 12 34V18L32 8Z' fill='%23141821' stroke='%23FF551A' stroke-width='3'/%3E%3Cpath d='M34 18L22 35H32L29 48L42 30H32L34 18Z' fill='%23FF551A'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle Top Announcement Strip -->
+  <div class="top-banner" id="topBanner">
+    <div class="container top-banner-inner">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <p id="announcementText">100% Verified Bind Accounts • Live Video Check Available Before Payment • Instant Handover</p>
+    </div>
+  </div>
+
+  <!-- Minimal Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" data-nav="store">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 2L32 9V19C32 27.2 26 32.6 18 35C10 32.6 4 27.2 4 19V9L18 2Z" fill="#141821" stroke="#FF551A" stroke-width="2.2"/>
+            <path d="M19.5 8.5L11.5 20H18L16 28.5L25 16.5H18.5L19.5 8.5Z" fill="#FF551A"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">GAMERZONE <span class="accent-text">FF</span></span>
+          <span class="brand-sub">VERIFIED ID STORE</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#ids" class="nav-link" data-section="ids">Available IDs</a>
+        <a href="#proofs" class="nav-link" data-section="proofs">Deal Proofs</a>
+        <a href="#process" class="nav-link" data-section="process">How It Works</a>
+        <a href="#terms" class="nav-link" data-section="terms">Terms</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#ids" class="live-pill" data-section="ids" title="View available IDs">
+          <span class="live-dot"></span>
+          <span><span id="headerAvailableCount">0</span> In Stock</span>
+        </a>
+        <button type="button" class="btn btn-ghost btn-sm" id="openAdminBtn" aria-label="Open Admin Panel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STOREFRONT VIEW -->
+  <main id="storeView">
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            <span>INDIA'S TRUSTED FF ID MARKETPLACE</span>
+          </div>
+          <h1 class="hero-title">
+            Verified Free Fire IDs.<br />
+            <span class="hero-highlight">Zero Scam. Instant Handover.</span>
+          </h1>
+          <p class="hero-desc" id="heroTagline">
+            Buy clean, full-access Free Fire accounts — Evo Max vaults, OG Sakura &amp; Criminal bundles, and Grandmaster IDs. Every account passes a live bind &amp; recovery check before delivery.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#ids" class="btn btn-primary btn-lg" data-section="ids">
+              <span>Browse Available IDs</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#proofs" class="btn btn-outline btn-lg" data-section="proofs">
+              <span>View Deal Proofs</span>
+            </a>
+          </div>
+
+          <div class="hero-metrics-bar">
+            <div class="metric-item">
+              <strong id="statTotalDeals">480+</strong>
+              <span>Verified Deals</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong id="statAvailableNow">0</strong>
+              <span>IDs Available</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>&lt; 15 min</strong>
+              <span>Bind Transfer</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>100%</strong>
+              <span>Live Video Check</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spotlight Featured ID Card -->
+        <div class="hero-spotlight" id="heroSpotlight">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Available IDs Catalog (Primary Action First!) -->
+    <section class="section catalog-section" id="ids">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">LIVE INVENTORY</span>
+            <h2 class="section-title">Available Free Fire IDs</h2>
+          </div>
+          <div class="catalog-counter">
+            <strong id="filteredIdCount">0</strong> accounts shown
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              type="search"
+              id="idSearchInput"
+              class="input-control search-input"
+              placeholder="Search Sakura, Cobra MP40, Level, or #GZ-101..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="select-wrap">
+            <select id="idSortSelect" class="input-control select-control" aria-label="Sort IDs">
+              <option value="featured">Sort: Featured First</option>
+              <option value="newest">Sort: Newest Added</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="level-desc">Level: Highest First</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-chips" id="idFilterChips" role="tablist" aria-label="Filter IDs">
+          <button type="button" class="chip active" data-filter="all">All IDs</button>
+          <button type="button" class="chip" data-filter="available">Available Only</button>
+          <button type="button" class="chip" data-filter="evo">Evo Max</button>
+          <button type="button" class="chip" data-filter="rare">OG / Rare Vault</button>
+          <button type="button" class="chip" data-filter="budget">Under ₹2,000</button>
+          <button type="button" class="chip" data-filter="mid">₹2,000 – ₹5,000</button>
+          <button type="button" class="chip" data-filter="god">God Tier ₹5,000+</button>
+        </div>
+
+        <div class="ids-grid" id="idsGrid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="empty-state hidden" id="idsEmptyState">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <h3>No matching Free Fire IDs found</h3>
+          <p>Try clearing your search or switching back to "All IDs".</p>
+          <button type="button" class="btn btn-outline btn-sm" id="resetFiltersBtn">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Deal Proofs Section -->
+    <section class="section proofs-section" id="proofs">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">BUYER TRUST &amp; RECEIPTS</span>
+            <h2 class="section-title">Verified Deal Proofs</h2>
+          </div>
+          <p class="section-sub">Tap any proof screenshot to inspect the full handover &amp; payment confirmation.</p>
+        </div>
+
+        <div class="filter-chips" id="proofFilterChips" role="tablist" aria-label="Filter Proofs">
+          <button type="button" class="chip active" data-proof-filter="all">All Proofs</button>
+          <button type="button" class="chip" data-proof-filter="payment">Payment Proofs</button>
+          <button type="button" class="chip" data-proof-filter="handover">Account Handover</button>
+          <button type="button" class="chip" data-proof-filter="review">Buyer Reviews</button>
+        </div>
+
+        <div class="proofs-grid" id="proofsGrid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="empty-state hidden" id="proofsEmptyState">
+          <h3>No proofs in this category yet</h3>
+          <p>Admins can upload new deal screenshots anytime from the Admin Panel.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works / Trust Protocol -->
+    <section class="section process-section" id="process">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">SAFE BUYING PROTOCOL</span>
+            <h2 class="section-title">How GamerZone FF Works</h2>
+          </div>
+          <p class="section-sub">Clean 4-step account transfer so every buyer stays 100% protected.</p>
+        </div>
+
+        <div class="process-grid">
+          <article class="process-card">
+            <div class="process-step">01</div>
+            <h3>Pick &amp; Inspect ID</h3>
+            <p>Browse available stock, check Evo guns, rare bundles, level, and login bind type.</p>
+          </article>
+          <article class="process-card">
+            <div class="process-step">02</div>
+            <h3>Live Screen Check</h3>
+            <p>Get a real-time vault video or lobby verification with current date/time on WhatsApp.</p>
+          </article>
+          <article class="process-card">
+            <div class="process-step">03</div>
+            <h3>Verified UPI Payment</h3>
+            <p>Pay strictly to the official GamerZone FF UPI/QR shared from our verified desk only.</p>
+          </article>
+          <article class="process-card">
+            <div class="process-step">04</div>
+            <h3>Full Bind Handover</h3>
+            <p>We assist live on call while you change password, bind recovery, and lock 2FA.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terms & Conditions Section -->
+    <section class="section terms-section" id="terms">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">TRANSPARENT RULES</span>
+            <h2 class="section-title">Terms &amp; Conditions</h2>
+          </div>
+          <p class="section-sub">Please read these simple terms before booking or purchasing an account.</p>
+        </div>
+
+        <div class="terms-shell">
+          <div class="terms-warning-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div>
+              <strong>Impersonator Alert:</strong> GamerZone FF only deals through the official WhatsApp &amp; Telegram links listed on this website. Never pay unknown numbers or Telegram clones.
+            </div>
+          </div>
+
+          <div class="terms-list" id="termsList">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <div class="brand">
+            <span class="brand-emblem" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 2L32 9V19C32 27.2 26 32.6 18 35C10 32.6 4 27.2 4 19V9L18 2Z" fill="#141821" stroke="#FF551A" stroke-width="2.2"/>
+                <path d="M19.5 8.5L11.5 20H18L16 28.5L25 16.5H18.5L19.5 8.5Z" fill="#FF551A"/>
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">GAMERZONE <span class="accent-text">FF</span></span>
+              <span class="brand-sub">TRUSTED ACCOUNT STORE</span>
+            </span>
+          </div>
+          <p class="footer-note">
+            India's dedicated marketplace for verified Free Fire accounts. Every ID listed is checked for clean bind &amp; full ownership transfer.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Marketplace</h4>
+          <a href="#ids" data-section="ids">Available IDs</a>
+          <a href="#proofs" data-section="proofs">Deal Proofs</a>
+          <a href="#process" data-section="process">How It Works</a>
+          <a href="#terms" data-section="terms">Terms &amp; Conditions</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Official Desk</h4>
+          <a href="#" id="footerWaLink" target="_blank" rel="noopener">WhatsApp Deal Desk</a>
+          <a href="#" id="footerTgLink" target="_blank" rel="noopener">Telegram Channel</a>
+          <a href="#" id="footerIgLink" target="_blank" rel="noopener">Instagram Page</a>
+          <button type="button" class="footer-link-btn" id="footerAdminBtn">Owner Admin Panel</button>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <span>© <span id="currentYear"></span> GamerZone FF. All rights reserved.</span>
+        <span class="disclaimer">Not affiliated with Garena International. Independent verified account trading desk.</span>
+      </div>
+    </footer>
+
+    <!-- Floating Quick WhatsApp Support Button -->
+    <a href="#" id="floatingWaBtn" target="_blank" rel="noopener" class="floating-wa" aria-label="Chat on WhatsApp">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.98L0 24l6.24-1.64a11.9 11.9 0 0 0 5.82 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.41ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.22-3.7.97.99-3.61-.24-.37a9.87 9.87 0 0 1-1.51-5.23c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.9-9.93 9.84Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+      <span>WhatsApp Desk</span>
+    </a>
+  </main>
+
+  <!-- ADMIN PANEL VIEW -->
+  <section id="adminView" class="admin-view hidden" aria-label="Admin Panel">
+    <div class="container admin-shell">
+      <div class="admin-topbar">
+        <div class="admin-topbar-left">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span class="admin-badge" style="margin-bottom:0;">ADMIN CONSOLE</span>
+            <span class="cloud-badge" id="cloudStatusBadge">LOCAL MODE</span>
+          </div>
+          <h1>GamerZone FF Manager</h1>
+        </div>
+        <div class="admin-topbar-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="backToStoreBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>Live Store</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="adminLogoutBtn">Lock Panel</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-admin-tab="dashboard">Overview</button>
+        <button type="button" class="admin-tab" data-admin-tab="upload-id">+ Upload ID</button>
+        <button type="button" class="admin-tab" data-admin-tab="manage-ids">Manage IDs</button>
+        <button type="button" class="admin-tab" data-admin-tab="manage-proofs">Deal Proofs</button>
+        <button type="button" class="admin-tab" data-admin-tab="settings">Store &amp; Terms</button>
+        <button type="button" class="admin-tab" data-admin-tab="cloud">Cloud Setup</button>
+        <button type="button" class="admin-tab" data-admin-tab="backup">Backup / Export</button>
+      </div>
+
+      <!-- TAB 1: Dashboard Overview -->
+      <div class="admin-panel active" id="tab-dashboard">
+        <div class="admin-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Available IDs</span>
+            <strong class="kpi-value text-emerald" id="kpiAvailable">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Sold IDs</span>
+            <strong class="kpi-value text-amber" id="kpiSold">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Uploaded Proofs</span>
+            <strong class="kpi-value" id="kpiProofs">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active Stock Value</span>
+            <strong class="kpi-value text-ember" id="kpiStockValue">₹0</strong>
+          </div>
+        </div>
+
+        <div class="admin-quick-grid">
+          <div class="admin-card">
+            <h3>Quick Actions</h3>
+            <p class="muted-text">Add new Free Fire IDs with compressed screenshots or upload buyer deal proofs directly from mobile or desktop.</p>
+            <div class="quick-btn-group">
+              <button type="button" class="btn btn-primary" data-jump-tab="upload-id">+ Upload New FF ID</button>
+              <button type="button" class="btn btn-outline" data-jump-tab="manage-proofs">+ Add Deal Proof</button>
+              <button type="button" class="btn btn-ghost" data-jump-tab="cloud">Connect Cloud (Go Live)</button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Go-Live Checklist</h3>
+            <ul class="checklist">
+              <li>Set your real <strong>WhatsApp Number</strong> in Store &amp; Terms.</li>
+              <li>Connect <strong>Supabase + Cloudinary</strong> in the Cloud Setup tab (100% free tier).</li>
+              <li>Update <code>config.js</code> &amp; <code>.firebaserc</code> and run <code>firebase deploy --only hosting</code>.</li>
+              <li>Optionally point a custom domain through <strong>Cloudflare Free DNS</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Upload / Edit ID -->
+      <div class="admin-panel" id="tab-upload-id">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <div>
+              <h2 id="idFormHeading">Upload New Free Fire ID</h2>
+              <p class="muted-text">Fill account specs and attach lobby/vault screenshots.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="cancelEditIdBtn">Cancel Edit</button>
+          </div>
+
+          <form id="idForm" class="admin-form">
+            <input type="hidden" id="editIdKey" value="" />
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="idTitle">Listing Title *</label>
+                <input type="text" id="idTitle" class="input-control" placeholder="e.g. Sakura + 4 Max Evo Guns | Level 78" required />
+              </div>
+              <div class="form-group">
+                <label for="idCode">ID Code</label>
+                <input type="text" id="idCode" class="input-control" placeholder="Auto e.g. GZ-107" />
+              </div>
+            </div>
+
+            <div class="form-grid-4">
+              <div class="form-group">
+                <label for="idPrice">Selling Price (₹) *</label>
+                <input type="number" id="idPrice" class="input-control" min="50" step="1" placeholder="3999" required />
+              </div>
+              <div class="form-group">
+                <label for="idOriginalPrice">Old / Market Price (₹)</label>
+                <input type="number" id="idOriginalPrice" class="input-control" min="0" step="1" placeholder="5500" />
+              </div>
+              <div class="form-group">
+                <label for="idStatus">Status *</label>
+                <select id="idStatus" class="input-control">
+                  <option value="available">Available</option>
+                  <option value="reserved">Reserved</option>
+                  <option value="sold">Sold</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="idBind">Login Bind *</label>
+                <select id="idBind" class="input-control">
+                  <option value="Facebook">Facebook</option>
+                  <option value="Google">Google</option>
+                  <option value="VK">VK</option>
+                  <option value="X / Twitter">X / Twitter</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-4">
+              <div class="form-group">
+                <label for="idLevel">Account Level *</label>
+                <input type="number" id="idLevel" class="input-control" min="1" max="100" placeholder="76" required />
+              </div>
+              <div class="form-group">
+                <label for="idLikes">Profile Likes</label>
+                <input type="text" id="idLikes" class="input-control" placeholder="18.4K" />
+              </div>
+              <div class="form-group">
+                <label for="idRank">BR / CS Rank</label>
+                <input type="text" id="idRank" class="input-control" placeholder="Grandmaster / Heroic" />
+              </div>
+              <div class="form-group">
+                <label for="idUid">UID (Masked recommended)</label>
+                <input type="text" id="idUid" class="input-control" placeholder="1842****91" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="idEvoGuns">Evo Guns (comma separated)</label>
+                <input type="text" id="idEvoGuns" class="input-control" placeholder="Cobra MP40 Max, Draco AK Max, Blue Flame M1014 Lv6" />
+              </div>
+              <div class="form-group">
+                <label for="idBundles">Rare Bundles / Highlights (comma separated)</label>
+                <input type="text" id="idBundles" class="input-control" placeholder="Sakura, Hip-Hop, Red Criminal, Bunny Warrior" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="idCategory">Primary Category Tag</label>
+                <select id="idCategory" class="input-control">
+                  <option value="evo">Evo Max Account</option>
+                  <option value="rare">OG / Rare Bundle</option>
+                  <option value="pro">Ranked / Pro Account</option>
+                  <option value="budget">Budget Starter</option>
+                </select>
+              </div>
+              <div class="form-group checkbox-align">
+                <label class="toggle-check">
+                  <input type="checkbox" id="idFeatured" />
+                  <span>Pin as Featured / Hero Spotlight ID</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="idNotes">Detailed Description &amp; Vault Notes</label>
+              <textarea id="idNotes" class="input-control" rows="3" placeholder="Mention gun skins, emotes, diamond passes, recovery mail status, and bind clean status..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Account Screenshots (Lobby / Vault / Evo Guns)</label>
+              <div class="upload-dropzone" id="idUploadZone">
+                <input type="file" id="idImagesInput" accept="image/*" multiple class="file-input-hidden" />
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <p><strong>Tap to select screenshots</strong> or drag &amp; drop (Max 6 images, auto-optimized)</p>
+                <button type="button" class="btn btn-outline btn-sm" id="triggerIdFileBtn">Choose Photos</button>
+              </div>
+
+              <div class="url-add-row">
+                <input type="url" id="idImageUrlInput" class="input-control" placeholder="Or paste an external image URL (https://...)" />
+                <button type="button" class="btn btn-ghost btn-sm" id="addIdUrlBtn">Add URL</button>
+              </div>
+
+              <div class="preview-strip" id="idImagePreviewStrip"></div>
+            </div>
+
+            <div class="form-submit-bar">
+              <button type="submit" class="btn btn-primary btn-lg" id="saveIdBtn">Publish ID to Storefront</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: Manage IDs -->
+      <div class="admin-panel" id="tab-manage-ids">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <div>
+              <h2>Inventory Management</h2>
+              <p class="muted-text">Toggle Sold/Available in one tap, edit specs, or delete listings.</p>
+            </div>
+            <div class="manage-toolbar">
+              <input type="search" id="adminIdSearch" class="input-control input-sm" placeholder="Filter by title or code..." />
+              <button type="button" class="btn btn-primary btn-sm" data-jump-tab="upload-id">+ New ID</button>
+            </div>
+          </div>
+
+          <div class="admin-list" id="adminIdsList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Manage Proofs -->
+      <div class="admin-panel" id="tab-manage-proofs">
+        <div class="admin-two-col">
+          <div class="admin-card">
+            <h2>Upload Deal Proof</h2>
+            <p class="muted-text">Showcase payment receipts, WhatsApp handover chats, and buyer reviews.</p>
+
+            <form id="proofForm" class="admin-form">
+              <div class="form-group">
+                <label for="proofTitle">Proof Headline *</label>
+                <input type="text" id="proofTitle" class="input-control" placeholder="e.g. Sold #GZ-102 Sakura Vault via UPI" required />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="proofType">Proof Category *</label>
+                  <select id="proofType" class="input-control">
+                    <option value="payment">Payment Proof</option>
+                    <option value="handover">Account Handover</option>
+                    <option value="review">Buyer Review</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="proofAmount">Deal Amount (₹)</label>
+                  <input type="number" id="proofAmount" class="input-control" min="0" placeholder="4500" />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="proofBuyer">Buyer Name / City *</label>
+                  <input type="text" id="proofBuyer" class="input-control" placeholder="e.g. Aryan_FF • Pune" required />
+                </div>
+                <div class="form-group">
+                  <label for="proofDate">Deal Date</label>
+                  <input type="date" id="proofDate" class="input-control" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="proofNote">Short Note / Feedback</label>
+                <textarea id="proofNote" class="input-control" rows="2" placeholder="Instant Google bind transfer completed in 10 minutes."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Proof Screenshot</label>
+                <div class="upload-dropzone compact" id="proofUploadZone">
+                  <input type="file" id="proofImageInput" accept="image/*" class="file-input-hidden" />
+                  <p>Upload screenshot (UPI receipt / chat / lobby)</p>
+                  <button type="button" class="btn btn-outline btn-sm" id="triggerProofFileBtn">Select Screenshot</button>
+                </div>
+                <div class="preview-strip" id="proofPreviewStrip"></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Upload Proof to Storefront</button>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <h2>Uploaded Proofs (<span id="adminProofsCount">0</span>)</h2>
+            <div class="admin-list" id="adminProofsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Store Settings & Terms Editor -->
+      <div class="admin-panel" id="tab-settings">
+        <div class="admin-two-col">
+          <div class="admin-card">
+            <h2>Store &amp; Contact Settings</h2>
+            <p class="muted-text">Configure your WhatsApp desk, social links, banner, and Admin passcode.</p>
+
+            <form id="settingsForm" class="admin-form">
+              <div class="form-group">
+                <label for="settingWhatsapp">WhatsApp Number (with country code, no +) *</label>
+                <input type="text" id="settingWhatsapp" class="input-control" placeholder="919876543210" required />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="settingTelegram">Telegram Link</label>
+                  <input type="url" id="settingTelegram" class="input-control" placeholder="https://t.me/gamerzoneff" />
+                </div>
+                <div class="form-group">
+                  <label for="settingInstagram">Instagram Link</label>
+                  <input type="url" id="settingInstagram" class="input-control" placeholder="https://instagram.com/gamerzoneff" />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="settingDealCount">Verified Deals Counter</label>
+                  <input type="text" id="settingDealCount" class="input-control" placeholder="480+" />
+                </div>
+                <div class="form-group">
+                  <label for="settingNewPasscode">Change Local Admin Passcode</label>
+                  <input type="password" id="settingNewPasscode" class="input-control" placeholder="Leave blank to keep current" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="settingAnnouncement">Top Announcement Bar</label>
+                <input type="text" id="settingAnnouncement" class="input-control" />
+              </div>
+
+              <div class="form-group">
+                <label for="settingTagline">Hero Description</label>
+                <textarea id="settingTagline" class="input-control" rows="3"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Save Store Settings</button>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <h2>Terms &amp; Conditions Editor</h2>
+            <p class="muted-text">Customize the rules displayed to buyers on the homepage.</p>
+
+            <form id="addTermForm" class="admin-form term-add-form">
+              <div class="form-group">
+                <label for="newTermTitle">Clause Title *</label>
+                <input type="text" id="newTermTitle" class="input-control" placeholder="e.g. 7. Official Contact Verification" required />
+              </div>
+              <div class="form-group">
+                <label for="newTermBody">Clause Details *</label>
+                <textarea id="newTermBody" class="input-control" rows="2" placeholder="Write clear policy rule..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-outline btn-sm">+ Add Policy Rule</button>
+            </form>
+
+            <div class="admin-list" id="adminTermsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: Cloud Setup -->
+      <div class="admin-panel" id="tab-cloud">
+        <div class="admin-two-col">
+          <div class="admin-card">
+            <h2>Free-Tier High-Limit Cloud Stack</h2>
+            <p class="muted-text">Connect your free accounts to go live globally with high free limits and zero monthly bills.</p>
+
+            <div class="stack-pills-grid">
+              <div class="stack-pill">
+                <span class="stack-name">Firebase Hosting</span>
+                <strong>10 GB CDN • Free SSL</strong>
+                <small>Deploy via <code>firebase deploy</code></small>
+              </div>
+              <div class="stack-pill">
+                <span class="stack-name">Supabase Postgres</span>
+                <strong>500 MB DB • Unlimited API</strong>
+                <small>50,000 MAU Auth + RLS security</small>
+              </div>
+              <div class="stack-pill">
+                <span class="stack-name">Cloudinary Media</span>
+                <strong>25 Credits/Mo (~25 GB)</strong>
+                <small>Auto WebP/AVIF + Unsigned Upload</small>
+              </div>
+              <div class="stack-pill">
+                <span class="stack-name">Cloudflare DNS</span>
+                <strong>Unlimited Bandwidth CDN</strong>
+                <small>Optional custom domain proxy</small>
+              </div>
+            </div>
+
+            <form id="cloudConfigForm" class="admin-form" style="margin-top:18px;">
+              <div class="form-group">
+                <label for="cfgSupabaseUrl">Supabase Project URL</label>
+                <input type="url" id="cfgSupabaseUrl" class="input-control" placeholder="https://your-project.supabase.co" />
+              </div>
+              <div class="form-group">
+                <label for="cfgSupabaseAnonKey">Supabase Publishable / Anon Key</label>
+                <input type="text" id="cfgSupabaseAnonKey" class="input-control" placeholder="sb_publishable_... or eyJ..." />
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="cfgCloudName">Cloudinary Cloud Name</label>
+                  <input type="text" id="cfgCloudName" class="input-control" placeholder="dxyz123abc" />
+                </div>
+                <div class="form-group">
+                  <label for="cfgUploadPreset">Cloudinary Unsigned Preset</label>
+                  <input type="text" id="cfgUploadPreset" class="input-control" placeholder="gamerzone_unsigned" />
+                </div>
+              </div>
+
+              <div class="quick-btn-group">
+                <button type="submit" class="btn btn-primary">Save &amp; Connect Cloud</button>
+                <button type="button" class="btn btn-outline" id="syncLocalToCloudBtn">Push Local Data to Supabase</button>
+                <button type="button" class="btn btn-ghost" id="clearCloudConfigBtn">Use Local Mode</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <h2>Ready-to-Deploy <code>config.js</code></h2>
+            <p class="muted-text">Before running <code>firebase deploy</code>, paste this into your <code>config.js</code> file so every visitor loads your live Supabase database automatically.</p>
+            <pre class="code-preview-box" id="configJsPreview"></pre>
+            <div class="quick-btn-group">
+              <button type="button" class="btn btn-outline btn-sm" id="copyConfigJsBtn">Copy config.js Snippet</button>
+            </div>
+            <ul class="checklist" style="margin-top:16px;">
+              <li>Run <code>supabase-schema.sql</code> once in Supabase SQL Editor.</li>
+              <li>Create your Admin user in Supabase -&gt; Authentication -&gt; Users.</li>
+              <li>Create an <strong>Unsigned</strong> Upload Preset in Cloudinary -&gt; Settings -&gt; Upload.</li>
+              <li>Deploy hosting with <code>firebase deploy --only hosting</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 7: Backup & Restore -->
+      <div class="admin-panel" id="tab-backup">
+        <div class="admin-card">
+          <h2>Backup, Restore &amp; Reset</h2>
+          <p class="muted-text">
+            Export a single <code>.json</code> snapshot of all your IDs, screenshots, deal proofs, and store settings anytime.
+          </p>
+
+          <div class="backup-actions-grid">
+            <div class="backup-box">
+              <h3>Export Store Data</h3>
+              <p>Download a backup file containing all IDs, images, proofs, and settings.</p>
+              <button type="button" class="btn btn-primary" id="exportDataBtn">Download Backup (.json)</button>
+            </div>
+
+            <div class="backup-box">
+              <h3>Restore From Backup</h3>
+              <p>Import a previously exported <code>gamerzone-ff-backup.json</code> file.</p>
+              <input type="file" id="importDataInput" accept=".json,application/json" class="file-input-hidden" />
+              <button type="button" class="btn btn-outline" id="triggerImportBtn">Select Backup File</button>
+            </div>
+
+            <div class="backup-box danger-box">
+              <h3>Reset Demo Data</h3>
+              <p>Restore the original starter Free Fire IDs, sample proofs, and default Terms &amp; Conditions.</p>
+              <button type="button" class="btn btn-danger" id="resetDemoBtn">Reset to Default Demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
+    <a href="#home" class="mobile-nav-item active" data-section="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#ids" class="mobile-nav-item" data-section="ids">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+      <span>IDs</span>
+    </a>
+    <a href="#proofs" class="mobile-nav-item" data-section="proofs">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+      <span>Proofs</span>
+    </a>
+    <a href="#terms" class="mobile-nav-item" data-section="terms">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+      <span>Terms</span>
+    </a>
+    <button type="button" class="mobile-nav-item" id="mobileAdminBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Admin</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: ID Inspector Dialog -->
+  <dialog id="idDetailDialog" class="modal-dialog modal-lg">
+    <div class="modal-surface" id="idDetailContent"></div>
+  </dialog>
+
+  <!-- MODAL 2: Proof Lightbox Dialog -->
+  <dialog id="proofDialog" class="modal-dialog modal-md">
+    <div class="modal-surface" id="proofDialogContent"></div>
+  </dialog>
+
+  <!-- MODAL 3: Admin Login Dialog -->
+  <dialog id="adminAuthDialog" class="modal-dialog modal-sm">
+    <div class="modal-surface auth-modal-body">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">OWNER ACCESS</span>
+          <h3>Unlock Admin Panel</h3>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="adminAuthDialog" aria-label="Close">✕</button>
+      </div>
+      <form id="adminLoginForm" class="admin-form">
+        <div class="form-group hidden" id="supabaseEmailGroup">
+          <label for="adminEmailInput">Admin Email (Supabase Auth)</label>
+          <input type="email" id="adminEmailInput" class="input-control" placeholder="admin@gamerzoneff.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="adminPasscodeInput" id="adminPasscodeLabel">Enter Admin Passcode</label>
+          <input type="password" id="adminPasscodeInput" class="input-control" placeholder="Enter passcode..." required autocomplete="current-password" />
+        </div>
+        <p class="auth-hint" id="authHintText">Default starter passcode: <code>gamerzone123</code> (change anytime in Settings)</p>
+        <p class="auth-error hidden" id="authErrorMsg">Incorrect credentials. Please try again.</p>
+        <button type="submit" class="btn btn-primary btn-full" id="adminLoginSubmitBtn">Unlock Console</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./demo-assets.js"></script>
+  <script src="./db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
