@@ -130,6 +130,11 @@
 
     const waHref = buildWhatsAppUrl(null);
     const sellHref = buildSellWhatsAppUrl();
+    const heroWa = $('#heroContactWaBtn');
+    if (heroWa) {
+      heroWa.href = waHref;
+      heroWa.dataset.waTrack = 'HERO_CONTACT';
+    }
     const footerWa = $('#footerWaLink');
     footerWa.href = waHref;
     footerWa.dataset.waTrack = 'GENERAL';
@@ -335,7 +340,7 @@
 
     empty.classList.add('hidden');
     grid.innerHTML = list
-      .map((item) => {
+      .map((item, idx) => {
         const statusMeta = getStatusMeta(item.status);
         const images = item.images && item.images.length ? item.images : [
           makeIdBannerSvg({
@@ -363,7 +368,7 @@
         const discount = calcDiscountPct(item.price, item.originalPrice);
 
         return `
-          <article class="id-card ${item.status === 'sold' ? 'is-sold' : ''}">
+          <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 8) * 55}ms">
             <div class="id-thumb" data-inspect-id="${esc(item.id)}">
               <img src="${esc(images[0])}" alt="${esc(item.title)}" loading="lazy" />
               <div class="thumb-scrim"></div>
@@ -426,7 +431,7 @@
 
     empty.classList.add('hidden');
     grid.innerHTML = filtered
-      .map((proof) => {
+      .map((proof, idx) => {
         const ytId = extractYouTubeThumbId(proof.image);
         const imgSrc = proof.image || makeProofBannerSvg({
           badge: getProofTypeLabel(proof.type).toUpperCase(),
@@ -437,7 +442,7 @@
         });
         const ytFallback = ytId ? getYouTubeThumbUrl(ytId, 'hqdefault') : '';
         return `
-          <article class="proof-card" data-inspect-proof="${esc(proof.id)}">
+          <article class="proof-card reveal-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-inspect-proof="${esc(proof.id)}">
             <div class="proof-media">
               <img
                 src="${esc(imgSrc)}"
@@ -458,8 +463,8 @@
               <h3>${esc(proof.title)}</h3>
               <p>${esc(proof.note || 'Verified deal completed via GamerZone FF.')}</p>
               <div class="proof-meta">
-                <span>${esc(proof.buyer)}</span>
-                <span>${proof.amount ? formatINR(proof.amount) : esc(proof.date || '')}</span>
+                <span>✓ ${esc(proof.buyer)}</span>
+                <span class="proof-stars" aria-label="5 stars">★★★★★</span>
               </div>
             </div>
           </article>
@@ -1265,6 +1270,39 @@
       renderProofsGrid();
     });
 
+    $('#proofPrevBtn')?.addEventListener('click', () => {
+      $('#proofsGrid')?.scrollBy({ left: -330, behavior: 'smooth' });
+    });
+    $('#proofNextBtn')?.addEventListener('click', () => {
+      $('#proofsGrid')?.scrollBy({ left: 330, behavior: 'smooth' });
+    });
+
+    // Batman Dark Knight Login Interactive Cowl
+    const batCard = $('#batmanLoginCard');
+    const batEyes = $('#batmanEyes');
+    const batStatus = $('#batmanStatusText');
+    const emailInput = $('#adminEmailInput');
+    const passInput = $('#adminPasscodeInput');
+
+    emailInput?.addEventListener('focus', () => {
+      batCard?.classList.remove('is-stealth');
+      if (batStatus) batStatus.textContent = 'SCANNING IDENTITY...';
+    });
+    emailInput?.addEventListener('input', () => {
+      if (!batEyes) return;
+      const offset = Math.max(-4, Math.min(4, (emailInput.value.length - 10) * 0.35));
+      batEyes.style.transform = `translateX(${offset}px)`;
+    });
+    passInput?.addEventListener('focus', () => {
+      batCard?.classList.add('is-stealth');
+      if (batEyes) batEyes.style.transform = 'translateX(0)';
+      if (batStatus) batStatus.textContent = 'STEALTH CIPHER MODE';
+    });
+    passInput?.addEventListener('blur', () => {
+      batCard?.classList.remove('is-stealth');
+      if (batStatus) batStatus.textContent = 'BATCAVE WATCHING';
+    });
+
     ['openAdminBtn', 'footerAdminBtn', 'mobileAdminBtn'].forEach((id) => {
       document.getElementById(id).addEventListener('click', openAdminConsole);
     });
@@ -1278,6 +1316,13 @@
       showToast('Admin panel locked.', 'info');
     });
 
+    const triggerBatError = () => {
+      if (!batCard) return;
+      batCard.classList.remove('is-error');
+      void batCard.offsetWidth;
+      batCard.classList.add('is-error');
+    };
+
     $('#adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const { hasSupabase } = getCloudStatus();
@@ -1289,8 +1334,9 @@
           await signInAdminSupabase(email, pass);
           $('#adminAuthDialog').close();
           await openAdminConsole();
-          showToast('Signed in via Supabase Auth!', 'success');
+          showToast('Welcome to the Batcave, Admin!', 'success');
         } catch (err) {
+          triggerBatError();
           $('#authErrorMsg').textContent = err.message || 'Invalid Supabase login.';
           $('#authErrorMsg').classList.remove('hidden');
         }
@@ -1301,8 +1347,9 @@
         sessionStorage.setItem(SESSION_AUTH_KEY, '1');
         $('#adminAuthDialog').close();
         await openAdminConsole();
-        showToast('Welcome to GamerZone FF Admin!', 'success');
+        showToast('Welcome to the Batcave, Admin!', 'success');
       } else {
+        triggerBatError();
         $('#authErrorMsg').textContent = 'Incorrect passcode. Please try again.';
         $('#authErrorMsg').classList.remove('hidden');
       }
@@ -1726,12 +1773,33 @@
     }
   }
 
+  function initScrollReveals() {
+    const sections = $$('.reveal-section');
+    if (!('IntersectionObserver' in window)) {
+      sections.forEach((s) => s.classList.add('is-visible'));
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+    sections.forEach((s) => obs.observe(s));
+  }
+
   async function init() {
     initFirebaseApp();
     trackEvent('page_view');
     state = await loadStoreState();
     renderAllStorefront();
     bindEvents();
+    initScrollReveals();
 
     if (window.location.hash === '#admin') {
       openAdminConsole();

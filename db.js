@@ -324,33 +324,43 @@
     const defaultTerms = [
       {
         id: 'term-1',
-        title: '1. Pre-Purchase Live Verification',
-        body: 'Before making any payment, buyers can request a live screen-recording or WhatsApp video check showing the account lobby, UID, Evo guns, and vault with current date/time.'
+        title: '1. 100% Escrow Protection & Official Desk Rule',
+        body: 'All deals on GamerZone FF are processed strictly through our official WhatsApp & Telegram desk listed on this website. Never pay unknown numbers, fake clones, or direct DMs. Buyer payment is verified in escrow before credential handover.'
       },
       {
         id: 'term-2',
-        title: '2. Official Payment & Anti-Scam Rule',
-        body: 'Only pay on the official UPI ID or QR sent from the verified GamerZone FF WhatsApp number listed on this site. We are not responsible for payments sent to fake clones or impersonators.'
+        title: '2. Pre-Purchase Live Video Proof & UID Audit',
+        body: 'Before sending payment, buyers can inspect the account via unedited video walkthrough or live screen-check showing the UID, lobby, Evo guns, bundles, and clean bind status with current date and time.'
       },
       {
         id: 'term-3',
-        title: '3. Full Bind & Security Transfer',
-        body: 'During handover, our team guides you live to change the password, remove previous logged-in devices, and link your personal recovery email/phone & 2FA.'
+        title: '3. Instant OTP & Full Recovery Bind Handover',
+        body: 'Once UPI payment is confirmed, login credentials and OTP verification are delivered immediately. Our desk guides you live to change passwords, remove old sessions, and secure 2FA on your personal email/phone.'
       },
       {
         id: 'term-4',
-        title: '4. No-Refund After Credential Handover',
-        body: 'Once the login ID/password is shared and verified by the buyer, deals are final and non-refundable. Account safety after handover depends on keeping your 2FA and credentials private.'
+        title: '4. 15-Day Recovery Fortification & Security Rule',
+        body: 'Buyers must complete recovery email, phone, and 2FA binding cleanly within the 15-day handover window without rapid multi-IP switching or suspicious login storms that trigger Google/Meta security locks.'
       },
       {
         id: 'term-5',
-        title: '5. Token Booking / Hold Policy',
-        body: 'If you want to reserve an ID, a small booking token locks the account for up to 24 hours. Token amounts are non-refundable if the buyer cancels after the hold window.'
+        title: '5. Finality of Sale & Strict No-Refund After Delivery',
+        body: 'Because digital login credentials cannot be un-seen once delivered, all completed handovers are final and non-refundable once the buyer has logged in and verified the account vault matches the listing.'
       },
       {
         id: 'term-6',
-        title: '6. Fair Use & Age Responsibility',
-        body: 'Buyers must follow in-game fair play rules after purchase. Any future ban caused by third-party hacks, scripts, or panel usage after handover is solely the buyer’s responsibility.'
+        title: '6. Publisher Compliance & Zero Third-Party Hacks',
+        body: 'All accounts are audited for clean history before listing. After handover, any ban or suspension caused by hacks, config files, scripts, multi-device sharing, or publisher policy violations is solely the buyer’s responsibility.'
+      },
+      {
+        id: 'term-7',
+        title: '7. Token Booking / Hold & Direct Deal Terms',
+        body: 'Booking tokens hold an account exclusively for 24 hours. Direct Deal purchases require 100% upfront UPI settlement for instant credential delivery; token amounts are non-refundable if cancelled after the hold window.'
+      },
+      {
+        id: 'term-8',
+        title: '8. Right to Modify Terms & Anti-Fraud Enforcement',
+        body: 'GamerZone FF reserves the right to update escrow policies, verification checks, or pricing rules at any time. Any chargeback attempt, fake payment screenshot, or impersonation results in permanent blacklisting.'
       }
     ];
 
