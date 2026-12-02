@@ -82,8 +82,14 @@
     setTimeout(() => toast.remove(), 3400);
   }
 
+  function normalizeWhatsAppPhone(raw) {
+    const digits = String(raw || '919211914305').replace(/\D/g, '');
+    if (digits.length === 10) return '91' + digits;
+    return digits || '919211914305';
+  }
+
   function buildWhatsAppUrl(item) {
-    const phone = String(state.settings.whatsapp || '').replace(/\D/g, '');
+    const phone = normalizeWhatsAppPhone(state.settings.whatsapp);
     const msg = item
       ? `Hi GamerZone FF! I want to buy/inspect ID ${item.code}: "${item.title}" (${formatINR(item.price)}). Is it available?`
       : 'Hi GamerZone FF! I want to inquire about buying a Free Fire ID.';
@@ -91,7 +97,7 @@
   }
 
   function buildSellWhatsAppUrl() {
-    const phone = String(state.settings.whatsapp || '').replace(/\D/g, '');
+    const phone = normalizeWhatsAppPhone(state.settings.whatsapp);
     const msg = 'Hi GamerZone FF! I want to SELL my Free Fire ID. Please share valuation & deal process.';
     return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
   }
@@ -276,7 +282,9 @@
       heroWa.dataset.waTrack = 'HERO_CONTACT';
     }
     const footerWa = $('#footerWaLink');
+    const waPhone = normalizeWhatsAppPhone(state.settings.whatsapp);
     footerWa.href = waHref;
+    footerWa.textContent = `WhatsApp Desk (+${waPhone})`;
     footerWa.dataset.waTrack = 'GENERAL';
     const floatWa = $('#floatingWaBtn');
     if (floatWa) {
@@ -293,7 +301,12 @@
       sellBanner.href = sellHref;
       sellBanner.dataset.waTrack = 'SELL_ID';
     }
-    $('#footerTgLink').href = state.settings.telegram || '#';
+    const emailEl = $('#footerEmailLink');
+    if (emailEl) {
+      const supportEmail = state.settings.email || 'alokbarman135577@gmail.com';
+      emailEl.href = `mailto:${supportEmail}`;
+      emailEl.textContent = `Email: ${supportEmail}`;
+    }
     $('#footerIgLink').href = state.settings.instagram || '#';
     $('#currentYear').textContent = new Date().getFullYear();
 
@@ -1541,8 +1554,8 @@
   }
 
   function hydrateSettingsForm() {
-    $('#settingWhatsapp').value = state.settings.whatsapp || '';
-    $('#settingTelegram').value = state.settings.telegram || '';
+    $('#settingWhatsapp').value = state.settings.whatsapp || '919211914305';
+    if ($('#settingEmail')) $('#settingEmail').value = state.settings.email || 'alokbarman135577@gmail.com';
     $('#settingInstagram').value = state.settings.instagram || '';
     $('#settingDealCount').value = state.settings.dealCount || '';
     $('#settingAnnouncement').value = state.settings.announcement || '';
@@ -2519,8 +2532,8 @@ $$;`;
     // Settings & Terms
     $('#settingsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      state.settings.whatsapp = $('#settingWhatsapp').value.trim();
-      state.settings.telegram = $('#settingTelegram').value.trim();
+      state.settings.whatsapp = normalizeWhatsAppPhone($('#settingWhatsapp').value.trim());
+      if ($('#settingEmail')) state.settings.email = $('#settingEmail').value.trim();
       state.settings.instagram = $('#settingInstagram').value.trim();
       state.settings.dealCount = $('#settingDealCount').value.trim();
       state.settings.announcement = $('#settingAnnouncement').value.trim();

@@ -325,7 +325,7 @@
       {
         id: 'term-1',
         title: '1. 100% Escrow Protection & Official Desk Rule',
-        body: 'All deals on GamerZone FF are processed strictly through our official WhatsApp & Telegram desk listed on this website. Never pay unknown numbers, fake clones, or direct DMs. Buyer payment is verified in escrow before credential handover.'
+        body: 'All deals on GamerZone FF are processed strictly through our official WhatsApp (+91 9211914305) & Support Email (alokbarman135577@gmail.com) listed on this website. Never pay unknown numbers, fake clones, or direct DMs. Buyer payment is verified in escrow before credential handover.'
       },
       {
         id: 'term-2',
@@ -366,8 +366,8 @@
 
     return {
       settings: {
-        whatsapp: '919876543210',
-        telegram: 'https://t.me/gamerzoneff',
+        whatsapp: '919211914305',
+        email: 'alokbarman135577@gmail.com',
         instagram: 'https://instagram.com/gamerzoneff',
         dealCount: '480+',
         announcement: '100% Verified Bind Accounts • Live Video Check Available Before Payment • Instant Handover',
@@ -555,9 +555,10 @@
           : defaults.terms,
         settings: sRow
           ? {
-              whatsapp: sRow.whatsapp || defaults.settings.whatsapp,
-              telegram: sRow.telegram || defaults.settings.telegram,
+              whatsapp: (sRow.whatsapp && sRow.whatsapp !== '919876543210') ? sRow.whatsapp : defaults.settings.whatsapp,
+              email: sRow.email || defaults.settings.email,
               instagram: sRow.instagram || defaults.settings.instagram,
+              deal_count: sRow.deal_count,
               dealCount: sRow.deal_count || defaults.settings.dealCount,
               announcement: sRow.announcement || defaults.settings.announcement,
               tagline: sRow.tagline || defaults.settings.tagline,
@@ -609,16 +610,23 @@
   async function saveSiteSettings(settings) {
     const sb = getSupabaseClient();
     if (!sb) return;
-    const { error } = await sb.from('site_settings').upsert({
+    const baseRow = {
       id: 1,
       whatsapp: settings.whatsapp,
-      telegram: settings.telegram,
       instagram: settings.instagram,
       deal_count: settings.dealCount,
       announcement: settings.announcement,
       tagline: settings.tagline
-    });
-    if (error) throw error;
+    };
+    const { error } = await sb.from('site_settings').upsert({ ...baseRow, email: settings.email || '' });
+    if (error) {
+      if (String(error.message || '').toLowerCase().includes('email')) {
+        const { error: fallbackErr } = await sb.from('site_settings').upsert(baseRow);
+        if (fallbackErr) throw fallbackErr;
+        return;
+      }
+      throw error;
+    }
   }
 
   async function addTermRule(term, sortOrder) {

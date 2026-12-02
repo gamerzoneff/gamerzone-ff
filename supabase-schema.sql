@@ -50,8 +50,8 @@ create table if not exists public.terms_rules (
 -- 4. Site Settings Singleton Table
 create table if not exists public.site_settings (
   id integer primary key default 1 check (id = 1),
-  whatsapp text not null default '919876543210',
-  telegram text default 'https://t.me/gamerzoneff',
+  whatsapp text not null default '919211914305',
+  email text default 'alokbarman135577@gmail.com',
   instagram text default 'https://instagram.com/gamerzoneff',
   deal_count text default '480+',
   announcement text default '100% Verified Bind Accounts • Live Video Check Available Before Payment • Instant Handover',
