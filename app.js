@@ -1542,18 +1542,27 @@
 
     $('#googleSignInBtn')?.addEventListener('click', async () => {
       if (refreshLockoutUI()) return;
+      $('#authErrorMsg')?.classList.add('hidden');
       try {
         if (!global.firebase || !global.firebase.auth) {
           throw new Error('Firebase Auth is loading. Please try again in a second.');
         }
         const provider = new global.firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-        const cred = await global.firebase.auth().signInWithPopup(provider);
-        currentCustomer = cred.user;
-        clearAuthFailures();
-        $('#adminAuthDialog').close();
-        await updateAuthUI();
-        showToast(`Welcome, ${currentCustomer.displayName || currentCustomer.email}!`, 'success');
+        try {
+          const cred = await global.firebase.auth().signInWithPopup(provider);
+          currentCustomer = cred.user;
+          clearAuthFailures();
+          $('#adminAuthDialog').close();
+          await updateAuthUI();
+          showToast(`Welcome, ${currentCustomer.displayName || currentCustomer.email}!`, 'success');
+        } catch (popupErr) {
+          if (popupErr.code === 'auth/popup-blocked') {
+            await global.firebase.auth().signInWithRedirect(provider);
+            return;
+          }
+          throw popupErr;
+        }
       } catch (err) {
         const msg =
           err.code === 'auth/operation-not-allowed' || err.code === 'auth/configuration-not-found'
@@ -2140,6 +2149,12 @@
         }
       }
       if (global.firebase && global.firebase.auth) {
+        global.firebase.auth().getRedirectResult().then((res) => {
+          if (res && res.user) {
+            currentCustomer = res.user;
+            updateAuthUI();
+          }
+        }).catch(() => {});
         global.firebase.auth().onAuthStateChanged((user) => {
           currentCustomer = user || null;
           updateAuthUI();
