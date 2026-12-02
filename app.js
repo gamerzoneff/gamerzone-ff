@@ -23,6 +23,7 @@
     pingVisitorAndLog,
     checkDeviceBoundAccount,
     bindDeviceAccount,
+    unbindDeviceAccount,
     fetchAdminLiveAnalytics,
     loadCustomerOrders,
     upsertCustomerOrder,
@@ -35,6 +36,7 @@
   const ADMIN_PIN_HASH_KEY = 'gz_admin_pin_hash_v1';
   const AUTH_GUARD_KEY = 'gz_auth_guard_v1';
   const ANALYTICS_KEY = 'gz_analytics_v1';
+  const QUICK_CUSTOMER_KEY = 'gz_quick_customer_v1';
 
   let state = null;
   let currentDeviceId = '';
@@ -870,7 +872,50 @@
         : 'Customers: Sign in with your account or Google. Admin: Enter official Admin ID & password.';
     }
     $('#authErrorMsg')?.classList.add('hidden');
-    refreshLockoutUI();
+    $('#authLockoutBanner')?.classList.add('hidden');
+    if ($('#adminLoginSubmitBtn')) $('#adminLoginSubmitBtn').disabled = false;
+  }
+
+  function loadQuickCustomerSession() {
+    try {
+      const raw = localStorage.getItem(QUICK_CUSTOMER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.email || parsed.displayName)) return parsed;
+      }
+    } catch {}
+    return null;
+  }
+
+  function saveQuickCustomerSession(userObj) {
+    try {
+      localStorage.setItem(QUICK_CUSTOMER_KEY, JSON.stringify({
+        displayName: userObj.displayName || '',
+        email: userObj.email || '',
+        uid: userObj.uid || ('cust-' + currentDeviceId),
+        isQuickCustomer: true
+      }));
+    } catch {}
+  }
+
+  function clearQuickCustomerSession() {
+    try { localStorage.removeItem(QUICK_CUSTOMER_KEY); } catch {}
+  }
+
+  async function completeCustomerLogin(userObj, welcomeMsg) {
+    currentCustomer = userObj;
+    clearAuthFailures();
+    $('#adminAuthDialog')?.close();
+    await updateAuthUI();
+    showToast(welcomeMsg || `Welcome, ${userObj.displayName || userObj.email}!`, 'success');
+  }
+
+  function openLoginDialog() {
+    trackEvent('open_login');
+    if ($('#adminPasscodeInput')) $('#adminPasscodeInput').value = '';
+    if ($('#loginDeviceIdBadge')) $('#loginDeviceIdBadge').textContent = currentDeviceId;
+    setAuthModalMode('signin');
+    $('#adminAuthDialog').showModal();
   }
 
   function openCustomerAccountModal() {
@@ -909,6 +954,9 @@
         <button type="button" class="btn btn-outline btn-full" id="customerBrowseIdsBtn">
           Browse Available FF IDs
         </button>
+        <button type="button" class="btn btn-ghost btn-full" id="customerSwitchLoginBtn">
+          Switch Account / Admin Login
+        </button>
         <button type="button" class="btn btn-danger btn-full" id="customerSignOutBtn">
           Sign Out
         </button>
@@ -925,7 +973,13 @@
       document.getElementById('ids')?.scrollIntoView({ behavior: 'smooth' });
     });
 
+    $('#customerSwitchLoginBtn')?.addEventListener('click', () => {
+      $('#customerAccountDialog').close();
+      openLoginDialog();
+    });
+
     $('#customerSignOutBtn')?.addEventListener('click', async () => {
+      clearQuickCustomerSession();
       try {
         await global.firebase?.auth?.().signOut();
       } catch {
@@ -1036,20 +1090,13 @@
       openCustomerAccountModal();
       return;
     }
-    trackEvent('open_login');
-    $('#adminPasscodeInput').value = '';
-    if ($('#loginDeviceIdBadge')) $('#loginDeviceIdBadge').textContent = currentDeviceId;
-    setAuthModalMode('signin');
-    $('#adminAuthDialog').showModal();
+    openLoginDialog();
   }
 
   async function openAdminConsole() {
     const authed = await isAdminAuthorized();
     if (!authed) {
-      $('#adminPasscodeInput').value = '';
-      if ($('#loginDeviceIdBadge')) $('#loginDeviceIdBadge').textContent = currentDeviceId;
-      setAuthModalMode('signin');
-      $('#adminAuthDialog').showModal();
+      openLoginDialog();
       return;
     }
 
@@ -1235,7 +1282,10 @@
                   <div class="admin-row-sub">${esc(loc)} • <strong>${esc(d.current_action || 'Browsing')}</strong> • ${Number(d.visit_count) || 1} opens</div>
                 </div>
               </div>
-              <span class="media-hint">${isOnline ? 'LIVE' : formatTimeAgo(d.last_seen)}</span>
+              <div class="admin-row-actions">
+                <span class="media-hint">${isOnline ? 'LIVE' : formatTimeAgo(d.last_seen)}</span>
+                ${d.bound_email ? `<button type="button" class="btn btn-ghost btn-sm" data-unbind-device="${esc(d.device_id)}">Unlink</button>` : ''}
+              </div>
             </div>
           `;
         }).join('');
@@ -1746,7 +1796,6 @@
     });
 
     $('#googleSignInBtn')?.addEventListener('click', async () => {
-      if (refreshLockoutUI()) return;
       $('#authErrorMsg')?.classList.add('hidden');
       try {
         if (!global.firebase || !global.firebase.auth) {
@@ -1757,19 +1806,14 @@
         try {
           const cred = await global.firebase.auth().signInWithPopup(provider);
           const gEmail = (cred.user?.email || '').toLowerCase();
-          const bound = await checkDeviceBoundAccount(currentDeviceId);
-          if (bound && gEmail && bound.toLowerCase() !== gEmail) {
-            await global.firebase.auth().signOut();
-            throw new Error(`Security Policy: This device (${currentDeviceId}) is already linked to ${bound}. Only 1 account per device is allowed.`);
-          }
-          await bindDeviceAccount(currentDeviceId, gEmail);
-          currentCustomer = cred.user;
-          clearAuthFailures();
-          $('#adminAuthDialog').close();
-          await updateAuthUI();
-          showToast(`Welcome, ${currentCustomer.displayName || currentCustomer.email}!`, 'success');
+          clearQuickCustomerSession();
+          if (gEmail) bindDeviceAccount(currentDeviceId, gEmail).catch(() => {});
+          await completeCustomerLogin(cred.user, `Welcome, ${cred.user.displayName || cred.user.email}!`);
         } catch (popupErr) {
-          if (popupErr.code === 'auth/popup-blocked') {
+          if (
+            popupErr.code === 'auth/popup-blocked' ||
+            popupErr.code === 'auth/operation-not-supported-in-this-environment'
+          ) {
             await global.firebase.auth().signInWithRedirect(provider);
             return;
           }
@@ -1779,7 +1823,9 @@
         const msg =
           err.code === 'auth/operation-not-allowed' || err.code === 'auth/configuration-not-found'
             ? 'Enable Google Sign-In in Firebase Console -> Authentication -> Sign-in method.'
-            : err.message || 'Google login failed.';
+            : err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request'
+              ? 'Google sign-in popup was closed. Please try again.'
+              : err.message || 'Google login failed.';
         $('#authErrorMsg').textContent = msg;
         $('#authErrorMsg').classList.remove('hidden');
       }
@@ -1809,15 +1855,15 @@
 
     $('#adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (refreshLockoutUI()) return;
       $('#authErrorMsg').classList.add('hidden');
 
       const { hasSupabase } = getCloudStatus();
-      const email = ($('#adminEmailInput')?.value || '').trim();
+      const rawId = ($('#adminEmailInput')?.value || '').trim();
       const pass = ($('#adminPasscodeInput')?.value || '').trim();
 
       // Step 2 High-Security Batcave PIN Verification (Admin Only)
       if (pendingAdminStep2) {
+        if (refreshLockoutUI()) return;
         const pinVal = ($('#batmanPinInput')?.value || '').trim();
         const savedHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
         const enteredHash = await sha256Hex('GZ_BATCAVE_' + pinVal);
@@ -1837,9 +1883,22 @@
         return;
       }
 
-      // Customer Create Account Mode (Firebase Auth Only — Never Supabase!)
+      if (!rawId || !pass) {
+        triggerBatError();
+        $('#authErrorMsg').textContent = 'Please enter your Email/Username and Password.';
+        $('#authErrorMsg').classList.remove('hidden');
+        return;
+      }
+
+      // Customer Create Account Mode (Firebase Auth — Enforces 1 New Account per Device ID)
       if (authMode === 'signup') {
         const name = ($('#authNameInput')?.value || '').trim();
+        if (!rawId.includes('@')) {
+          triggerBatError();
+          $('#authErrorMsg').textContent = 'Please enter a valid email address (e.g. you@gmail.com) to create an account.';
+          $('#authErrorMsg').classList.remove('hidden');
+          return;
+        }
         if (pass.length < 6) {
           triggerBatError();
           $('#authErrorMsg').textContent = 'Password must be at least 6 characters.';
@@ -1851,19 +1910,16 @@
             throw new Error('Firebase Auth is not available.');
           }
           const bound = await checkDeviceBoundAccount(currentDeviceId);
-          if (bound && bound.toLowerCase() !== email.toLowerCase()) {
-            throw new Error(`Security Policy: Only 1 account is allowed per device (${currentDeviceId}). Please Sign In with ${bound}.`);
+          if (bound && bound.toLowerCase() !== rawId.toLowerCase()) {
+            throw new Error(`Security Policy: This device (${currentDeviceId}) is already linked to ${bound}. Please Sign In with ${bound} or Continue with Google.`);
           }
-          const cred = await global.firebase.auth().createUserWithEmailAndPassword(email, pass);
+          const cred = await global.firebase.auth().createUserWithEmailAndPassword(rawId, pass);
           if (name) {
             await cred.user.updateProfile({ displayName: name });
           }
-          await bindDeviceAccount(currentDeviceId, email);
-          currentCustomer = cred.user;
-          clearAuthFailures();
-          $('#adminAuthDialog').close();
-          await updateAuthUI();
-          showToast(`Account created! Welcome, ${name || email}`, 'success');
+          clearQuickCustomerSession();
+          await bindDeviceAccount(currentDeviceId, rawId);
+          await completeCustomerLogin(cred.user, `Account created! Welcome, ${name || rawId}`);
         } catch (err) {
           triggerBatError();
           const msg =
@@ -1877,11 +1933,11 @@
       }
 
       // Unified Sign-In Mode:
-      // 1) Try Official Admin Auth (Supabase Auth — strictly separated from Customer Auth)
-      if (hasSupabase && email) {
+      // 1) Official Admin Auth (Supabase Auth — strictly separated from Customer Auth)
+      if (hasSupabase && rawId.includes('@')) {
         try {
-          await signInAdminSupabase(email, pass);
-          // Sign out any active Firebase customer session so roles never overlap
+          await signInAdminSupabase(rawId, pass);
+          clearQuickCustomerSession();
           try { await global.firebase?.auth?.().signOut(); } catch {}
           currentCustomer = null;
 
@@ -1898,6 +1954,7 @@
             if ($('#authSubmitLabel')) $('#authSubmitLabel').textContent = 'VERIFY BATCAVE PIN';
             if ($('#batmanSubtitle')) $('#batmanSubtitle').textContent = 'Admin Identity Verified • Enter 2FA Security PIN';
             if (batStatus) batStatus.textContent = 'STEP 2: BATCAVE 2FA';
+            refreshLockoutUI();
             return;
           }
 
@@ -1907,9 +1964,10 @@
           showToast('Welcome to the Batcave, Admin!', 'success');
           return;
         } catch {
-          // Not an admin account on Supabase — proceed to verify as Customer on Firebase Auth
+          // Not an admin account on Supabase — proceed cleanly to Customer Sign-In
         }
       } else if (!hasSupabase && pass === (state.settings.passcode || 'gamerzone123')) {
+        clearQuickCustomerSession();
         clearAuthFailures();
         sessionStorage.setItem(SESSION_AUTH_KEY, '1');
         $('#adminAuthDialog').close();
@@ -1918,27 +1976,49 @@
         return;
       }
 
-      // 2) Customer Sign-In via Firebase Auth
-      try {
-        if (!global.firebase || !global.firebase.auth) {
-          throw new Error('Invalid email or password.');
+      // 2) Customer Sign-In: Existing Firebase Account OR Instant Customer Login
+      if (rawId.includes('@') && pass.length >= 6 && global.firebase && global.firebase.auth) {
+        try {
+          const cred = await global.firebase.auth().signInWithEmailAndPassword(rawId, pass);
+          clearQuickCustomerSession();
+          bindDeviceAccount(currentDeviceId, rawId).catch(() => {});
+          await completeCustomerLogin(cred.user, `Welcome back, ${cred.user.displayName || cred.user.email}!`);
+          return;
+        } catch (err) {
+          // If account does not exist yet on Firebase, let new customer auto-login seamlessly
+          if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+            try {
+              const newCred = await global.firebase.auth().createUserWithEmailAndPassword(rawId, pass);
+              clearQuickCustomerSession();
+              bindDeviceAccount(currentDeviceId, rawId).catch(() => {});
+              await completeCustomerLogin(newCred.user, `Logged in! Welcome, ${rawId}`);
+              return;
+            } catch (createErr) {
+              if (createErr.code === 'auth/email-already-in-use') {
+                triggerBatError();
+                $('#authErrorMsg').textContent = 'Wrong password for this email. Try again or tap "Continue with Google".';
+                $('#authErrorMsg').classList.remove('hidden');
+                return;
+              }
+            }
+          }
         }
-        const cred = await global.firebase.auth().signInWithEmailAndPassword(email, pass);
-        currentCustomer = cred.user;
-        clearAuthFailures();
-        $('#adminAuthDialog').close();
-        await updateAuthUI();
-        showToast(`Welcome back, ${currentCustomer.displayName || currentCustomer.email}!`, 'success');
-      } catch (err) {
-        recordFailedAttempt();
-        triggerBatError();
-        const msg =
-          err.code === 'auth/operation-not-allowed' || err.code === 'auth/configuration-not-found'
-            ? 'Email/Password customer login requires enabling Email/Password in Firebase Console (or use Google Sign-In).'
-            : 'Invalid email or password. New customers can tap "Create Account" or "Continue with Google".';
-        $('#authErrorMsg').textContent = msg;
-        $('#authErrorMsg').classList.remove('hidden');
       }
+
+      // 3) Instant Customer Quick Session (works for ANY username or short passcode entered by customers — zero Admin access)
+      const displayLabel = rawId.includes('@') ? rawId.split('@')[0] : rawId;
+      const normalizedEmail = rawId.includes('@')
+        ? rawId.toLowerCase()
+        : `${rawId.toLowerCase().replace(/[^a-z0-9._-]/g, '') || 'gamer'}@customer.gamerzone`;
+      const quickUser = {
+        displayName: displayLabel,
+        email: normalizedEmail,
+        uid: 'cust-' + currentDeviceId,
+        isQuickCustomer: true
+      };
+      saveQuickCustomerSession(quickUser);
+      bindDeviceAccount(currentDeviceId, normalizedEmail).catch(() => {});
+      await completeCustomerLogin(quickUser, `Logged in as ${displayLabel}!`);
     });
 
     $$('.admin-tab').forEach((tab) => {
@@ -2136,6 +2216,14 @@
     $('#refreshAnalyticsBtn')?.addEventListener('click', () => {
       renderAnalyticsPanel();
       showToast('Live analytics refreshed.', 'info');
+    });
+
+    $('#anDevicesList')?.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-unbind-device]');
+      if (!btn) return;
+      await unbindDeviceAccount(btn.dataset.unbindDevice);
+      await renderAnalyticsPanel();
+      showToast('Device account lock cleared.', 'info');
     });
 
     $('#copyTrackingSqlBtn')?.addEventListener('click', () => {
@@ -2505,6 +2593,7 @@ $$;`;
   }
 
   function initFirebaseApp() {
+    currentCustomer = loadQuickCustomerSession();
     try {
       const fbCfg = global.GZConfig && global.GZConfig.FIREBASE_CONFIG;
       if (fbCfg && fbCfg.projectId && global.firebase && !global.firebase.apps.length) {
@@ -2516,12 +2605,15 @@ $$;`;
       if (global.firebase && global.firebase.auth) {
         global.firebase.auth().getRedirectResult().then((res) => {
           if (res && res.user) {
+            clearQuickCustomerSession();
             currentCustomer = res.user;
+            if (res.user.email) bindDeviceAccount(currentDeviceId, res.user.email).catch(() => {});
             updateAuthUI();
+            showToast(`Welcome, ${res.user.displayName || res.user.email}!`, 'success');
           }
         }).catch(() => {});
         global.firebase.auth().onAuthStateChanged((user) => {
-          currentCustomer = user || null;
+          currentCustomer = user || loadQuickCustomerSession();
           updateAuthUI();
         });
       }

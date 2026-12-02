@@ -982,6 +982,25 @@
     return clean;
   }
 
+  async function unbindDeviceAccount(deviceId) {
+    const currentId = getOrCreateDeviceId();
+    if (deviceId === currentId) {
+      try { localStorage.removeItem(DEVICE_BOUND_KEY); } catch {}
+      setCookieVal(DEVICE_BOUND_KEY, '');
+    }
+    const local = loadLocalLive();
+    const d = local.devices.find((x) => x.device_id === deviceId);
+    if (d) {
+      d.bound_email = '';
+      saveLocalLive(local);
+    }
+    const sb = getSupabaseClient();
+    if (!sb || !trackingSchemaReady) return;
+    try {
+      await sb.from('visitor_devices').update({ bound_email: '' }).eq('device_id', deviceId);
+    } catch {}
+  }
+
   async function fetchAdminLiveAnalytics() {
     const local = loadLocalLive();
     const sb = getSupabaseClient();
@@ -1138,6 +1157,7 @@
     pingVisitorAndLog,
     checkDeviceBoundAccount,
     bindDeviceAccount,
+    unbindDeviceAccount,
     fetchAdminLiveAnalytics,
     loadCustomerOrders,
     upsertCustomerOrder,
