@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261202g" />
+  <link rel="stylesheet" href="./styles.css?v=20261202h" />
 </head>
 <body>
   <!-- Subtle Top Announcement Strip -->
@@ -49,6 +49,9 @@
           <span class="live-dot"></span>
           <span><span id="headerAvailableCount">0</span> In Stock</span>
         </a>
+        <button type="button" class="btn btn-ghost btn-sm" id="openOrdersBtn" aria-label="My Orders">
+          <span>My Orders</span>
+        </button>
         <button type="button" class="btn btn-admin-glow btn-sm" id="openAdminBtn" aria-label="Login or Account">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
           <span id="headerAuthLabel">Login</span>
@@ -418,8 +421,9 @@
         <button type="button" class="admin-tab active" data-admin-tab="dashboard">Overview</button>
         <button type="button" class="admin-tab" data-admin-tab="upload-id">+ Upload ID</button>
         <button type="button" class="admin-tab" data-admin-tab="manage-ids">Manage IDs</button>
+        <button type="button" class="admin-tab" data-admin-tab="orders">Orders</button>
         <button type="button" class="admin-tab" data-admin-tab="manage-proofs">Deal Proofs</button>
-        <button type="button" class="admin-tab" data-admin-tab="analytics">Analytics</button>
+        <button type="button" class="admin-tab" data-admin-tab="analytics">Live Analytics</button>
         <button type="button" class="admin-tab" data-admin-tab="settings">Store &amp; Terms</button>
       </div>
 
@@ -720,71 +724,141 @@
         </div>
       </div>
 
-      <!-- TAB 5: Store & Sales Analytics -->
-      <div class="admin-panel" id="tab-analytics">
-        <div class="analytics-header-banner">
-          <div>
-            <span class="section-kicker">LIVE INSIGHTS</span>
-            <h2 style="margin:2px 0 4px;">Storefront &amp; Sales Analytics</h2>
-            <p class="muted-text" style="margin:0;">Real-time inventory value, revenue breakdown, category demand &amp; visitor clicks.</p>
-          </div>
-          <a href="https://console.firebase.google.com/project/gamerzone-ff/analytics" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-            <span>Firebase Analytics (Live Traffic)</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
-        </div>
-
-        <div class="admin-kpi-grid" style="margin-top:16px;">
-          <div class="kpi-card">
-            <span class="kpi-label">Sold Revenue</span>
-            <strong class="kpi-value text-emerald" id="anSoldRevenue">₹0</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Avg. ID Price</span>
-            <strong class="kpi-value" id="anAvgPrice">₹0</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Sell-Through Rate</span>
-            <strong class="kpi-value text-amber" id="anSellRate">0%</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">WhatsApp Clicks (Device)</span>
-            <strong class="kpi-value text-ember" id="anWaClicks">0</strong>
-          </div>
-        </div>
-
+      <!-- TAB 3B: Customer Orders Management -->
+      <div class="admin-panel" id="tab-orders">
         <div class="admin-two-col">
           <div class="admin-card">
-            <h3>Stock by Category</h3>
-            <p class="muted-text">Available vs Sold distribution across account tiers.</p>
-            <div class="analytics-bars" id="anCategoryBars"></div>
-          </div>
+            <h2>Add / Update Customer Order</h2>
+            <p class="muted-text">Create an order for a customer so they can track live status inside "My Orders".</p>
 
-          <div class="admin-card">
-            <h3>Login Bind Breakdown</h3>
-            <p class="muted-text">Which login binds are most stocked in your store.</p>
-            <div class="analytics-bars" id="anBindBars"></div>
-          </div>
-        </div>
+            <form id="adminOrderForm" class="admin-form">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="ordCustomerEmail">Customer Email *</label>
+                  <input type="email" id="ordCustomerEmail" class="input-control" placeholder="buyer@gmail.com" required />
+                </div>
+                <div class="form-group">
+                  <label for="ordCustomerName">Customer Name</label>
+                  <input type="text" id="ordCustomerName" class="input-control" placeholder="e.g. Rahul_FF" />
+                </div>
+              </div>
 
-        <div class="admin-two-col" style="margin-top:18px;">
-          <div class="admin-card">
-            <h3>Price Range Distribution</h3>
-            <p class="muted-text">Budget vs Mid-Tier vs God-Tier stock spread.</p>
-            <div class="analytics-bars" id="anPriceBars"></div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="ordItemTitle">Free Fire ID Title *</label>
+                  <input type="text" id="ordItemTitle" class="input-control" placeholder="e.g. #GZ-101 Sakura + 5 Evo" required />
+                </div>
+                <div class="form-group">
+                  <label for="ordPrice">Deal Price (₹) *</label>
+                  <input type="number" id="ordPrice" class="input-control" min="0" placeholder="3999" required />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="ordStatus">Order Status</label>
+                  <select id="ordStatus" class="input-control">
+                    <option value="pending">Pending Verification</option>
+                    <option value="paid">Escrow Paid</option>
+                    <option value="handover">Handover In Progress</option>
+                    <option value="delivered">Delivered / Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="ordItemCode">ID Code</label>
+                  <input type="text" id="ordItemCode" class="input-control" placeholder="GZ-101" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="ordNote">Delivery / Status Note</label>
+                <input type="text" id="ordNote" class="input-control" placeholder="e.g. Payment received, Gmail & OTP handed over on call." />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Save Order</button>
+            </form>
           </div>
 
           <div class="admin-card">
             <div class="admin-card-head" style="margin-bottom:8px;">
               <div>
-                <h3>Visitor Engagement (This Browser)</h3>
-                <p class="muted-text">Tracked automatically + sent to Google/Firebase Analytics.</p>
+                <h2>All Customer Orders (<span id="adminOrdersCount">0</span>)</h2>
+                <p class="muted-text">Update order status in 1 click.</p>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" id="resetLocalAnalyticsBtn">Reset</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="refreshAdminOrdersBtn">Refresh</button>
             </div>
-            <div class="engagement-stats-grid" id="anEngagementBox"></div>
-            <div class="admin-list" id="anTopIdsList" style="margin-top:12px;"></div>
+            <div class="admin-list" id="adminOrdersList"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Live Visitors, State & Activity Analytics -->
+      <div class="admin-panel" id="tab-analytics">
+        <div class="analytics-header-banner">
+          <div>
+            <span class="section-kicker">LIVE VISITOR TELEMETRY</span>
+            <h2 style="margin:2px 0 4px;">Live Traffic, State &amp; User Actions</h2>
+            <p class="muted-text" style="margin:0;">Real-time unique devices, Indian state breakdown, aur live kaun kya option khol raha hai.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="live-pill" style="padding:6px 12px;">
+              <span class="live-dot"></span>
+              <span>Auto-Refresh ON</span>
+            </span>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshAnalyticsBtn">Refresh Now</button>
+          </div>
+        </div>
+
+        <div id="analyticsSqlAlert" class="seed-banner hidden" style="margin-top:14px;">
+          <div>
+            <strong>Cross-Device Live Tracking Enable Karein (1-Time Supabase SQL)</strong>
+            <p class="muted-text" style="font-size:0.8rem;">Abhi sirf is device ka data dikh raha hai. Sabhi visitors ke State, Device ID &amp; Live Actions dekhne ke liye updated <code>supabase-schema.sql</code> ko Supabase SQL Editor me run karein.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="copyTrackingSqlBtn">Copy SQL</button>
+        </div>
+
+        <div class="admin-kpi-grid" style="margin-top:16px;">
+          <div class="kpi-card">
+            <span class="kpi-label">Unique Visitors (Device IDs)</span>
+            <strong class="kpi-value text-emerald" id="anUniqueVisitors">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Live Active Now (5 min)</span>
+            <strong class="kpi-value text-ember" id="anLiveNow">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Website Opens</span>
+            <strong class="kpi-value" id="anTotalOpens">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Top State</span>
+            <strong class="kpi-value text-amber" id="anTopState" style="font-size:1.15rem;">—</strong>
+          </div>
+        </div>
+
+        <div class="admin-two-col">
+          <div class="admin-card">
+            <h3>Visitors by State (Kaunse State Se)</h3>
+            <p class="muted-text">Unique devices grouped by detected state/region.</p>
+            <div class="analytics-bars" id="anStateBars"></div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Live Devices &amp; Current Option</h3>
+            <p class="muted-text">Har unique device ID ka status, state, aur abhi wo kya dekh raha hai.</p>
+            <div class="admin-list" id="anDevicesList"></div>
+          </div>
+        </div>
+
+        <div class="admin-card" style="margin-top:18px;">
+          <div class="admin-card-head" style="margin-bottom:8px;">
+            <div>
+              <h3>Live Activity Stream (Kaun Kya Kar Raha Hai)</h3>
+              <p class="muted-text">Latest real-time clicks, modal opens, filters, and WhatsApp actions across devices.</p>
+            </div>
+          </div>
+          <div class="admin-list" id="anLiveEventsList"></div>
         </div>
       </div>
 
@@ -1011,6 +1085,10 @@
           <p class="auth-error hidden" id="authLockoutBanner"></p>
           <p class="auth-error hidden" id="authErrorMsg">Incorrect credentials. Please try again.</p>
           <p class="auth-hint" id="authHintText">Customers: Sign in or create a new account. Admin: Enter official Admin ID &amp; password.</p>
+          <div class="device-id-pill">
+            <span>Device ID: <strong id="loginDeviceIdBadge">GZ-DEV-...</strong></span>
+            <span>• 1 Account / Device</span>
+          </div>
 
           <button type="submit" class="btn btn-batman btn-full" id="adminLoginSubmitBtn">
             <span id="authSubmitLabel">SIGN IN</span>
@@ -1021,9 +1099,14 @@
     </div>
   </dialog>
 
-  <!-- MODAL 4: Customer Account & Saved IDs Dialog -->
+  <!-- MODAL 4: Customer Account Dialog -->
   <dialog id="customerAccountDialog" class="modal-dialog modal-sm">
     <div class="modal-surface" id="customerAccountContent"></div>
+  </dialog>
+
+  <!-- MODAL 5: Customer Orders Dialog -->
+  <dialog id="customerOrdersDialog" class="modal-dialog modal-md">
+    <div class="modal-surface" id="customerOrdersContent"></div>
   </dialog>
 
   <!-- Toast Stack -->
@@ -1033,9 +1116,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js?v=20261202g"></script>
-  <script src="./demo-assets.js?v=20261202g"></script>
-  <script src="./db.js?v=20261202g"></script>
-  <script src="./app.js?v=20261202g"></script>
+  <script src="./config.js?v=20261202h"></script>
+  <script src="./demo-assets.js?v=20261202h"></script>
+  <script src="./db.js?v=20261202h"></script>
+  <script src="./app.js?v=20261202h"></script>
 </body>
 </html>

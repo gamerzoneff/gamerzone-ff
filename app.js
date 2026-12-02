@@ -17,7 +17,16 @@
     getSupabaseSession,
     signInAdminSupabase,
     signOutAdminSupabase,
-    uploadMediaImage
+    uploadMediaImage,
+    getOrCreateDeviceId,
+    detectVisitorGeo,
+    pingVisitorAndLog,
+    checkDeviceBoundAccount,
+    bindDeviceAccount,
+    fetchAdminLiveAnalytics,
+    loadCustomerOrders,
+    upsertCustomerOrder,
+    deleteCustomerOrder
   } = global.GZDB;
   const { makeIdBannerSvg, makeProofBannerSvg } = global.GZAssets;
 
@@ -28,6 +37,9 @@
   const ANALYTICS_KEY = 'gz_analytics_v1';
 
   let state = null;
+  let currentDeviceId = '';
+  let currentGeo = { state: 'Unknown', city: '', country: 'India' };
+  let analyticsRefreshTimer = null;
   let authMode = 'signin';
   let currentCustomer = null;
   let pendingAdminStep2 = false;
@@ -320,17 +332,42 @@
     }
   }
 
-  function trackEvent(type, code) {
+  function formatTimeAgo(ts) {
+    const diff = Math.max(0, Math.floor((Date.now() - (Number(ts) || Date.now())) / 1000));
+    if (diff < 15) return 'Just now';
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  }
+
+  function trackEvent(type, detail = '') {
     const an = loadAnalytics();
     if (type === 'page_view') an.pageViews += 1;
     if (type === 'proof_view') an.proofViews += 1;
-    if (type === 'id_view' && code) an.idViews[code] = (an.idViews[code] || 0) + 1;
-    if (type === 'wa_click' && code) an.waClicks[code] = (an.waClicks[code] || 0) + 1;
+    if (type === 'id_view' && detail) an.idViews[detail] = (an.idViews[detail] || 0) + 1;
+    if (type === 'wa_click' && detail) an.waClicks[detail] = (an.waClicks[detail] || 0) + 1;
     saveAnalytics(an);
+
+    const actionLabels = {
+      page_view: 'Opened Storefront',
+      id_view: detail ? `Inspecting ID ${detail}` : 'Inspecting ID',
+      proof_view: 'Viewing Deal Proof',
+      wa_click: detail ? `Clicked WhatsApp (${detail})` : 'Clicked WhatsApp',
+      filter_ids: detail ? `Filtered IDs: ${detail}` : 'Filtering IDs',
+      filter_proofs: detail ? `Filtered Proofs: ${detail}` : 'Filtering Proofs',
+      search: detail ? `Searched: "${detail}"` : 'Searching IDs',
+      open_login: 'Opened Login Modal',
+      open_orders: 'Viewing My Orders'
+    };
+    const label = actionLabels[type] || type;
+    if (currentDeviceId) {
+      pingVisitorAndLog(currentDeviceId, currentGeo, label, detail, type === 'page_view');
+    }
 
     try {
       if (global.firebase && global.firebase.apps && global.firebase.apps.length && global.firebase.analytics) {
-        global.firebase.analytics().logEvent(type, code ? { item_id: code } : {});
+        global.firebase.analytics().logEvent(type, detail ? { item_id: detail } : {});
       }
     } catch {
       // Ignore optional Firebase analytics errors
@@ -866,6 +903,9 @@
         <a href="${esc(waPersonal)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-full">
           Chat with Official Seller Desk
         </a>
+        <button type="button" class="btn btn-primary btn-full" id="customerOpenOrdersBtn">
+          My Orders &amp; Status
+        </button>
         <button type="button" class="btn btn-outline btn-full" id="customerBrowseIdsBtn">
           Browse Available FF IDs
         </button>
@@ -874,6 +914,11 @@
         </button>
       </div>
     `;
+
+    $('#customerOpenOrdersBtn')?.addEventListener('click', () => {
+      $('#customerAccountDialog').close();
+      openCustomerOrdersModal();
+    });
 
     $('#customerBrowseIdsBtn')?.addEventListener('click', () => {
       $('#customerAccountDialog').close();
@@ -895,6 +940,92 @@
     $('#customerAccountDialog').showModal();
   }
 
+  function getOrderStatusMeta(status) {
+    const map = {
+      pending: { label: 'Pending Verification', cls: 'order-pending' },
+      paid: { label: 'Escrow Paid', cls: 'order-paid' },
+      handover: { label: 'Handover In Progress', cls: 'order-handover' },
+      delivered: { label: 'Delivered', cls: 'order-delivered' },
+      cancelled: { label: 'Cancelled', cls: 'order-cancelled' }
+    };
+    return map[status] || map.pending;
+  }
+
+  async function openCustomerOrdersModal() {
+    trackEvent('open_orders', currentCustomer ? currentCustomer.email : currentDeviceId);
+    const dlg = $('#customerOrdersDialog');
+    const content = $('#customerOrdersContent');
+    if (!dlg || !content) return;
+
+    const userEmail = currentCustomer?.email || '';
+    const { orders } = await loadCustomerOrders({
+      email: userEmail,
+      deviceId: currentDeviceId,
+      isAdmin: false
+    });
+
+    const waHelp = buildWhatsAppUrl(null);
+    content.innerHTML = `
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">CUSTOMER ORDERS • ${esc(currentDeviceId)}</span>
+          <h3>My Orders (${orders.length})</h3>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="customerOrdersDialog" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body-scroll">
+        ${
+          !userEmail
+            ? `<div class="seed-banner" style="margin-top:0;margin-bottom:14px;">
+                 <div>
+                   <strong>Sign in to sync orders across devices</strong>
+                   <p class="muted-text" style="font-size:0.8rem;">Abhi aapke Device ID (${esc(currentDeviceId)}) ke orders dikh rahe hain. Login karne par email wale sabhi orders milenge.</p>
+                 </div>
+                 <button type="button" class="btn btn-primary btn-sm" id="ordersPromptLoginBtn">Login</button>
+               </div>`
+            : `<p class="muted-text" style="margin:0 0 12px;">Showing orders for <strong>${esc(userEmail)}</strong></p>`
+        }
+        ${
+          !orders.length
+            ? `<div class="empty-state" style="padding:32px 16px;">
+                 <h3>Abhi koi order nahi hai</h3>
+                 <p>Kisi bhi Free Fire ID par <strong>Buy</strong> dabayein ya official desk se deal book karein — aapka order yahan track hoga.</p>
+                 <a href="${esc(waHelp)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" style="margin-top:8px;">Contact Official Desk</a>
+               </div>`
+            : `<div class="admin-list" style="margin-top:0;">
+                 ${orders
+                   .map((o) => {
+                     const st = getOrderStatusMeta(o.status);
+                     return `
+                       <div class="admin-row">
+                         <div class="admin-row-info" style="flex:1;min-width:200px;">
+                           <h4>${esc(o.order_code)} — ${esc(o.item_title)}</h4>
+                           <div class="admin-row-sub">
+                             ${formatINR(o.price)} ${o.item_code ? `• ${esc(o.item_code)}` : ''} • ${formatTimeAgo(o.created_at)}
+                           </div>
+                           ${o.note ? `<p class="muted-text" style="font-size:0.8rem;margin-top:4px;">${esc(o.note)}</p>` : ''}
+                         </div>
+                         <div class="admin-row-actions">
+                           <span class="order-status-pill ${st.cls}">${st.label}</span>
+                           <a href="${esc(waHelp)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Help</a>
+                         </div>
+                       </div>
+                     `;
+                   })
+                   .join('')}
+               </div>`
+        }
+      </div>
+    `;
+
+    $('#ordersPromptLoginBtn')?.addEventListener('click', () => {
+      dlg.close();
+      openAuthOrDashboard();
+    });
+
+    dlg.showModal();
+  }
+
   async function openAuthOrDashboard() {
     const authed = await isAdminAuthorized();
     if (authed) {
@@ -905,7 +1036,9 @@
       openCustomerAccountModal();
       return;
     }
+    trackEvent('open_login');
     $('#adminPasscodeInput').value = '';
+    if ($('#loginDeviceIdBadge')) $('#loginDeviceIdBadge').textContent = currentDeviceId;
     setAuthModalMode('signin');
     $('#adminAuthDialog').showModal();
   }
@@ -914,6 +1047,7 @@
     const authed = await isAdminAuthorized();
     if (!authed) {
       $('#adminPasscodeInput').value = '';
+      if ($('#loginDeviceIdBadge')) $('#loginDeviceIdBadge').textContent = currentDeviceId;
       setAuthModalMode('signin');
       $('#adminAuthDialog').showModal();
       return;
@@ -931,6 +1065,10 @@
 
   function closeAdminConsole() {
     if (adminIdleTimer) clearTimeout(adminIdleTimer);
+    if (analyticsRefreshTimer) {
+      clearInterval(analyticsRefreshTimer);
+      analyticsRefreshTimer = null;
+    }
     $('#adminView').classList.add('hidden');
     $('#adminMobileNav')?.classList.add('hidden');
     $('#storeView').classList.remove('hidden');
@@ -943,10 +1081,23 @@
     $$('#adminMobileNav .mobile-nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.adminTab === tabName));
     $$('.admin-panel').forEach((panel) => panel.classList.toggle('active', panel.id === `tab-${tabName}`));
 
+    if (analyticsRefreshTimer) {
+      clearInterval(analyticsRefreshTimer);
+      analyticsRefreshTimer = null;
+    }
+
     if (tabName === 'dashboard') renderAdminDashboard();
     if (tabName === 'manage-ids') renderAdminIdsList();
+    if (tabName === 'orders') renderAdminOrdersList();
     if (tabName === 'manage-proofs') renderAdminProofsList();
-    if (tabName === 'analytics') renderAnalyticsPanel();
+    if (tabName === 'analytics') {
+      renderAnalyticsPanel();
+      analyticsRefreshTimer = setInterval(() => {
+        if (!$('#adminView').classList.contains('hidden') && $('#tab-analytics')?.classList.contains('active')) {
+          renderAnalyticsPanel();
+        }
+      }, 10000);
+    }
     if (tabName === 'settings') hydrateSettingsForm();
   }
 
@@ -1033,92 +1184,124 @@
       .join('');
   }
 
-  function renderAnalyticsPanel() {
-    const total = state.ids.length;
-    const sold = state.ids.filter((x) => x.status === 'sold');
-    const soldRev = sold.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
-    const totalVal = state.ids.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
-    const avgPrice = total ? Math.round(totalVal / total) : 0;
-    const sellRate = total ? Math.round((sold.length / total) * 100) : 0;
+  async function renderAnalyticsPanel() {
+    const { schemaReady, devices, events } = await fetchAdminLiveAnalytics();
+    const sqlBanner = $('#analyticsSqlAlert');
+    if (sqlBanner) sqlBanner.classList.toggle('hidden', schemaReady);
 
-    const an = loadAnalytics();
-    const totalWaClicks = Object.values(an.waClicks).reduce((s, n) => s + (Number(n) || 0), 0);
-    const totalIdViews = Object.values(an.idViews).reduce((s, n) => s + (Number(n) || 0), 0);
+    const now = Date.now();
+    const liveThreshold = now - 5 * 60 * 1000;
+    const liveDevices = devices.filter((d) => Number(d.last_seen) >= liveThreshold);
+    const totalOpens = devices.reduce((s, d) => s + (Number(d.visit_count) || 1), 0);
 
-    $('#anSoldRevenue').textContent = formatINR(soldRev);
-    $('#anAvgPrice').textContent = formatINR(avgPrice);
-    $('#anSellRate').textContent = `${sellRate}%`;
-    $('#anWaClicks').textContent = totalWaClicks;
-
-    const cats = [
-      { key: 'rare', label: 'OG / Rare Vault' },
-      { key: 'evo', label: 'Evo Max Account' },
-      { key: 'pro', label: 'Ranked / Pro' },
-      { key: 'budget', label: 'Budget Starter' }
-    ].map((c) => {
-      const items = state.ids.filter((x) => x.category === c.key);
-      const val = items.reduce((s, x) => s + (Number(x.price) || 0), 0);
-      return { label: c.label, count: items.length, meta: `${items.length} IDs • ${formatINR(val)}` };
+    // Group by State
+    const stateMap = {};
+    devices.forEach((d) => {
+      const st = d.state && d.state !== '' ? d.state : 'Unknown';
+      stateMap[st] = (stateMap[st] || 0) + 1;
     });
-    renderAnalyticsBars('anCategoryBars', cats);
+    const stateEntries = Object.entries(stateMap).sort((a, b) => b[1] - a[1]);
+    const topState = stateEntries.length ? `${stateEntries[0][0]} (${stateEntries[0][1]})` : '—';
 
-    const binds = ['Facebook', 'Google', 'VK', 'X / Twitter'].map((b) => {
-      const count = state.ids.filter((x) => x.bind === b).length;
-      const share = total ? Math.round((count / total) * 100) : 0;
-      return { label: b, count, meta: `${count} IDs (${share}%)` };
+    $('#anUniqueVisitors').textContent = devices.length;
+    $('#anLiveNow').textContent = liveDevices.length;
+    $('#anTotalOpens').textContent = totalOpens;
+    $('#anTopState').textContent = topState;
+
+    const stateRows = stateEntries.slice(0, 8).map(([st, cnt]) => {
+      const pct = devices.length ? Math.round((cnt / devices.length) * 100) : 0;
+      return { label: st, count: cnt, meta: `${cnt} visitor${cnt > 1 ? 's' : ''} (${pct}%)` };
     });
-    renderAnalyticsBars('anBindBars', binds, 'emerald');
+    renderAnalyticsBars(
+      'anStateBars',
+      stateRows.length ? stateRows : [{ label: 'Waiting for visitors', count: 0, meta: '0' }],
+      'emerald'
+    );
 
-    const priceBuckets = [
-      { label: 'Under ₹2,000 (Budget)', items: state.ids.filter((x) => x.price < 2000) },
-      { label: '₹2,000 – ₹5,000 (Mid)', items: state.ids.filter((x) => x.price >= 2000 && x.price <= 5000) },
-      { label: '₹5,000+ (God Tier)', items: state.ids.filter((x) => x.price > 5000) }
-    ].map((b) => ({
-      label: b.label,
-      count: b.items.length,
-      meta: `${b.items.length} IDs`
-    }));
-    renderAnalyticsBars('anPriceBars', priceBuckets, 'gold');
-
-    const engBox = $('#anEngagementBox');
-    if (engBox) {
-      engBox.innerHTML = `
-        <div class="eng-stat-box"><span>Store Page Views</span><strong>${an.pageViews}</strong></div>
-        <div class="eng-stat-box"><span>ID Card Opens</span><strong>${totalIdViews}</strong></div>
-        <div class="eng-stat-box"><span>Proof Views</span><strong>${an.proofViews}</strong></div>
-        <div class="eng-stat-box"><span>WhatsApp Inquiries</span><strong>${totalWaClicks}</strong></div>
-      `;
-    }
-
-    const topEl = $('#anTopIdsList');
-    if (topEl) {
-      if (!state.ids.length) {
-        topEl.innerHTML = `<p class="muted-text">Upload IDs to see per-listing click &amp; view breakdown.</p>`;
+    const devListEl = $('#anDevicesList');
+    if (devListEl) {
+      if (!devices.length) {
+        devListEl.innerHTML = `<p class="muted-text">No visitors recorded yet.</p>`;
       } else {
-        const ranked = [...state.ids]
-          .map((item) => ({
-            item,
-            views: an.idViews[item.code] || 0,
-            wa: an.waClicks[item.code] || 0
-          }))
-          .sort((a, b) => (b.wa * 3 + b.views) - (a.wa * 3 + a.views) || b.item.price - a.item.price)
-          .slice(0, 4);
-
-        topEl.innerHTML = ranked
-          .map(
-            ({ item, views, wa }) => `
+        devListEl.innerHTML = devices.slice(0, 12).map((d) => {
+          const isOnline = Number(d.last_seen) >= liveThreshold;
+          const loc = [d.city, d.state].filter((x) => x && x !== 'Unknown').join(', ') || 'Location Detecting';
+          return `
             <div class="admin-row">
-              <div class="admin-row-info" style="flex:1;min-width:0;">
-                <h4>${esc(item.code)} — ${esc(item.title)}</h4>
-                <div class="admin-row-sub">${formatINR(item.price)} • ${views} views • ${wa} WA clicks</div>
+              <div class="admin-row-main">
+                <span class="live-device-dot ${isOnline ? 'online' : ''}" title="${isOnline ? 'Active now' : 'Offline'}"></span>
+                <div class="admin-row-info">
+                  <h4>${esc(d.device_id)} ${d.bound_email ? `• <span style="color:var(--emerald);font-size:0.78rem;">${esc(d.bound_email)}</span>` : ''}</h4>
+                  <div class="admin-row-sub">${esc(loc)} • <strong>${esc(d.current_action || 'Browsing')}</strong> • ${Number(d.visit_count) || 1} opens</div>
+                </div>
               </div>
-              <span class="status-badge ${getStatusMeta(item.status).cls}">${getStatusMeta(item.status).label}</span>
+              <span class="media-hint">${isOnline ? 'LIVE' : formatTimeAgo(d.last_seen)}</span>
             </div>
-          `
-          )
-          .join('');
+          `;
+        }).join('');
       }
     }
+
+    const evListEl = $('#anLiveEventsList');
+    if (evListEl) {
+      if (!events.length) {
+        evListEl.innerHTML = `<p class="muted-text">No live actions captured yet.</p>`;
+      } else {
+        evListEl.innerHTML = events.slice(0, 20).map((ev) => {
+          const loc = [ev.city, ev.state].filter((x) => x && x !== 'Unknown').join(', ') || 'India';
+          return `
+            <div class="admin-row">
+              <div class="admin-row-info" style="flex:1;min-width:0;">
+                <h4>${esc(ev.action)}</h4>
+                <div class="admin-row-sub">${esc(ev.device_id)} • ${esc(loc)} ${ev.detail ? `• ${esc(ev.detail)}` : ''}</div>
+              </div>
+              <span class="media-hint">${formatTimeAgo(ev.created_at)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  }
+
+  async function renderAdminOrdersList() {
+    const listEl = $('#adminOrdersList');
+    const countEl = $('#adminOrdersCount');
+    if (!listEl) return;
+
+    const { orders } = await loadCustomerOrders({ isAdmin: true });
+    if (countEl) countEl.textContent = orders.length;
+
+    if (!orders.length) {
+      listEl.innerHTML = `<p class="muted-text">No customer orders yet. Orders appear here when customers click Buy or when you add one manually.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = orders
+      .map((o) => {
+        const st = getOrderStatusMeta(o.status);
+        return `
+          <div class="admin-row">
+            <div class="admin-row-info" style="flex:1;min-width:200px;">
+              <h4>${esc(o.order_code)} — ${esc(o.item_title)}</h4>
+              <div class="admin-row-sub">
+                ${esc(o.customer_email || o.device_id || 'Guest')} • ${formatINR(o.price)} • ${formatTimeAgo(o.created_at)}
+              </div>
+              ${o.note ? `<div class="admin-row-sub" style="margin-top:2px;">Note: ${esc(o.note)}</div>` : ''}
+            </div>
+            <div class="admin-row-actions">
+              <select class="input-control input-sm" style="width:auto;" data-order-status-select="${esc(o.id)}">
+                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+                <option value="paid" ${o.status === 'paid' ? 'selected' : ''}>Escrow Paid</option>
+                <option value="handover" ${o.status === 'handover' ? 'selected' : ''}>Handover</option>
+                <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+              <button type="button" class="btn btn-danger btn-sm" data-delete-order="${esc(o.id)}">Delete</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
   }
 
   function renderCoverPreview() {
@@ -1416,7 +1599,23 @@
 
       const waTrackEl = e.target.closest('[data-wa-track]');
       if (waTrackEl) {
-        trackEvent('wa_click', waTrackEl.dataset.waTrack);
+        const code = waTrackEl.dataset.waTrack;
+        trackEvent('wa_click', code);
+        const matchedItem = state.ids.find((x) => x.code === code);
+        if (matchedItem && currentCustomer) {
+          upsertCustomerOrder({
+            order_code: 'ORD-' + String(Date.now()).slice(-5),
+            customer_email: currentCustomer.email || '',
+            customer_name: currentCustomer.displayName || '',
+            device_id: currentDeviceId,
+            item_id: matchedItem.id,
+            item_code: matchedItem.code,
+            item_title: matchedItem.title,
+            price: matchedItem.price,
+            status: 'pending',
+            note: 'WhatsApp buy inquiry started'
+          }).catch(() => {});
+        }
       }
 
       const navTarget = e.target.closest('[data-section]');
@@ -1429,18 +1628,21 @@
       }
     });
 
-    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog'].forEach((dialogId) => {
+    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog'].forEach((dialogId) => {
       const dlg = document.getElementById(dialogId);
       dlg?.addEventListener('click', (e) => {
         if (e.target === dlg) dlg.close();
       });
     });
 
+    $('#openOrdersBtn')?.addEventListener('click', openCustomerOrdersModal);
+
     $('#heroQuickSearchForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const val = ($('#heroSearchInput')?.value || '').trim();
       searchQuery = val;
       $('#idSearchInput').value = val;
+      if (val) trackEvent('search', val);
       renderIdsGrid();
       document.getElementById('ids')?.scrollIntoView({ behavior: 'smooth' });
     });
@@ -1452,6 +1654,7 @@
       activeIdFilter = activeIdFilter === cat ? 'all' : cat;
       $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.toggle('active', c.dataset.quickCat === activeIdFilter));
       $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === activeIdFilter));
+      trackEvent('filter_ids', activeIdFilter);
       renderIdsGrid();
     });
 
@@ -1471,6 +1674,7 @@
       activeIdFilter = btn.dataset.filter;
       $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c === btn));
       $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.toggle('active', c.dataset.quickCat === activeIdFilter));
+      trackEvent('filter_ids', activeIdFilter);
       renderIdsGrid();
     });
 
@@ -1489,6 +1693,7 @@
       if (!btn) return;
       activeProofFilter = btn.dataset.proofFilter;
       $$('#proofFilterChips .chip').forEach((c) => c.classList.toggle('active', c === btn));
+      trackEvent('filter_proofs', activeProofFilter);
       renderProofsGrid();
     });
 
@@ -1551,6 +1756,13 @@
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
           const cred = await global.firebase.auth().signInWithPopup(provider);
+          const gEmail = (cred.user?.email || '').toLowerCase();
+          const bound = await checkDeviceBoundAccount(currentDeviceId);
+          if (bound && gEmail && bound.toLowerCase() !== gEmail) {
+            await global.firebase.auth().signOut();
+            throw new Error(`Security Policy: This device (${currentDeviceId}) is already linked to ${bound}. Only 1 account per device is allowed.`);
+          }
+          await bindDeviceAccount(currentDeviceId, gEmail);
           currentCustomer = cred.user;
           clearAuthFailures();
           $('#adminAuthDialog').close();
@@ -1638,10 +1850,15 @@
           if (!global.firebase || !global.firebase.auth) {
             throw new Error('Firebase Auth is not available.');
           }
+          const bound = await checkDeviceBoundAccount(currentDeviceId);
+          if (bound && bound.toLowerCase() !== email.toLowerCase()) {
+            throw new Error(`Security Policy: Only 1 account is allowed per device (${currentDeviceId}). Please Sign In with ${bound}.`);
+          }
           const cred = await global.firebase.auth().createUserWithEmailAndPassword(email, pass);
           if (name) {
             await cred.user.updateProfile({ displayName: name });
           }
+          await bindDeviceAccount(currentDeviceId, email);
           currentCustomer = cred.user;
           clearAuthFailures();
           $('#adminAuthDialog').close();
@@ -1916,10 +2133,158 @@
       renderAdminIdsList();
     });
 
-    $('#resetLocalAnalyticsBtn')?.addEventListener('click', () => {
-      localStorage.removeItem(ANALYTICS_KEY);
+    $('#refreshAnalyticsBtn')?.addEventListener('click', () => {
       renderAnalyticsPanel();
-      showToast('Browser engagement counters reset.', 'info');
+      showToast('Live analytics refreshed.', 'info');
+    });
+
+    $('#copyTrackingSqlBtn')?.addEventListener('click', () => {
+      const sqlSnippet = `-- GamerZone FF Live Analytics, Device Lock & Customer Orders
+create table if not exists public.visitor_devices (
+  device_id text primary key,
+  state text default 'Unknown',
+  city text default '',
+  country text default 'India',
+  current_action text default 'Browsing Store',
+  visit_count integer not null default 1,
+  bound_email text default '',
+  first_seen bigint not null default (extract(epoch from now()) * 1000)::bigint,
+  last_seen bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+alter table public.visitor_devices enable row level security;
+drop policy if exists "Admin read visitor_devices" on public.visitor_devices;
+create policy "Admin read visitor_devices" on public.visitor_devices for select to authenticated using (true);
+drop policy if exists "Public insert visitor_devices" on public.visitor_devices;
+create policy "Public insert visitor_devices" on public.visitor_devices for insert with check (true);
+drop policy if exists "Public update visitor_devices" on public.visitor_devices;
+create policy "Public update visitor_devices" on public.visitor_devices for update using (true) with check (true);
+
+create table if not exists public.live_events (
+  id text primary key,
+  device_id text not null,
+  state text default 'Unknown',
+  city text default '',
+  action text not null,
+  detail text default '',
+  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+alter table public.live_events enable row level security;
+drop policy if exists "Admin read live_events" on public.live_events;
+create policy "Admin read live_events" on public.live_events for select to authenticated using (true);
+drop policy if exists "Public insert live_events" on public.live_events;
+create policy "Public insert live_events" on public.live_events for insert with check (true);
+
+create table if not exists public.customer_orders (
+  id text primary key,
+  order_code text not null,
+  customer_email text default '',
+  customer_name text default '',
+  device_id text default '',
+  item_id text default '',
+  item_code text default '',
+  item_title text not null,
+  price integer not null default 0,
+  status text not null default 'pending' check (status in ('pending', 'paid', 'handover', 'delivered', 'cancelled')),
+  note text default '',
+  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+alter table public.customer_orders enable row level security;
+drop policy if exists "Public read customer_orders" on public.customer_orders;
+create policy "Public read customer_orders" on public.customer_orders for select using (true);
+drop policy if exists "Public create customer_orders" on public.customer_orders;
+create policy "Public create customer_orders" on public.customer_orders for insert with check (true);
+drop policy if exists "Admin manage customer_orders" on public.customer_orders;
+create policy "Admin manage customer_orders" on public.customer_orders for all to authenticated using (true) with check (true);
+
+create or replace function public.ping_visitor_device(p_device_id text, p_state text, p_city text, p_country text, p_action text, p_is_new_open boolean default false)
+returns void language plpgsql security definer as $$
+declare v_now bigint := (extract(epoch from now()) * 1000)::bigint;
+begin
+  insert into public.visitor_devices (device_id, state, city, country, current_action, visit_count, first_seen, last_seen)
+  values (p_device_id, coalesce(nullif(p_state, ''), 'Unknown'), coalesce(p_city, ''), coalesce(nullif(p_country, ''), 'India'), coalesce(p_action, 'Browsing Store'), 1, v_now, v_now)
+  on conflict (device_id) do update set
+    state = case when coalesce(p_state, '') <> '' and p_state <> 'Unknown' then p_state else public.visitor_devices.state end,
+    city = case when coalesce(p_city, '') <> '' then p_city else public.visitor_devices.city end,
+    current_action = coalesce(p_action, public.visitor_devices.current_action),
+    visit_count = case when p_is_new_open then public.visitor_devices.visit_count + 1 else public.visitor_devices.visit_count end,
+    last_seen = v_now;
+end; $$;
+
+create or replace function public.bind_device_account(p_device_id text, p_email text)
+returns text language plpgsql security definer as $$
+declare v_existing text; v_now bigint := (extract(epoch from now()) * 1000)::bigint;
+begin
+  select bound_email into v_existing from public.visitor_devices where device_id = p_device_id;
+  if v_existing is not null and v_existing <> '' and lower(v_existing) <> lower(p_email) then return v_existing; end if;
+  insert into public.visitor_devices (device_id, bound_email, first_seen, last_seen)
+  values (p_device_id, lower(p_email), v_now, v_now)
+  on conflict (device_id) do update set
+    bound_email = case when public.visitor_devices.bound_email = '' then lower(p_email) else public.visitor_devices.bound_email end,
+    last_seen = v_now;
+  return lower(p_email);
+end; $$;
+
+create or replace function public.check_device_account(p_device_id text)
+returns text language sql security definer as $$
+  select coalesce(bound_email, '') from public.visitor_devices where device_id = p_device_id limit 1;
+$$;`;
+      navigator.clipboard?.writeText(sqlSnippet);
+      showToast('SQL copied! Paste in Supabase SQL Editor & Run.', 'success');
+    });
+
+    // Admin Customer Orders Management
+    $('#adminOrderForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const orderObj = {
+        id: 'ord-' + Date.now(),
+        order_code: 'ORD-' + String(Date.now()).slice(-5),
+        customer_email: $('#ordCustomerEmail').value.trim(),
+        customer_name: $('#ordCustomerName').value.trim(),
+        item_code: $('#ordItemCode').value.trim(),
+        item_title: $('#ordItemTitle').value.trim(),
+        price: Number($('#ordPrice').value) || 0,
+        status: $('#ordStatus').value,
+        note: $('#ordNote').value.trim(),
+        created_at: Date.now()
+      };
+      try {
+        await upsertCustomerOrder(orderObj);
+        $('#adminOrderForm').reset();
+        await renderAdminOrdersList();
+        showToast(`Order ${orderObj.order_code} saved!`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not save order.', 'error');
+      }
+    });
+
+    $('#refreshAdminOrdersBtn')?.addEventListener('click', renderAdminOrdersList);
+
+    $('#adminOrdersList')?.addEventListener('change', async (e) => {
+      const sel = e.target.closest('[data-order-status-select]');
+      if (!sel) return;
+      const ordId = sel.dataset.orderStatusSelect;
+      const { orders } = await loadCustomerOrders({ isAdmin: true });
+      const target = orders.find((o) => o.id === ordId);
+      if (!target) return;
+      target.status = sel.value;
+      try {
+        await upsertCustomerOrder(target);
+        showToast(`Order ${target.order_code} updated to ${sel.value.toUpperCase()}`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Status update failed.', 'error');
+      }
+    });
+
+    $('#adminOrdersList')?.addEventListener('click', async (e) => {
+      const del = e.target.closest('[data-delete-order]');
+      if (!del) return;
+      try {
+        await deleteCustomerOrder(del.dataset.deleteOrder);
+        await renderAdminOrdersList();
+        showToast('Order deleted.', 'info');
+      } catch (err) {
+        showToast(err.message || 'Delete failed.', 'error');
+      }
     });
 
     $('#adminIdsList').addEventListener('click', async (e) => {
@@ -2186,13 +2551,25 @@
   }
 
   async function init() {
+    currentDeviceId = getOrCreateDeviceId();
     initFirebaseApp();
-    trackEvent('page_view');
     state = await loadStoreState();
     renderAllStorefront();
     bindEvents();
     initScrollReveals();
     await updateAuthUI();
+
+    detectVisitorGeo().then((geo) => {
+      currentGeo = geo;
+      trackEvent('page_view');
+    });
+
+    // Keep visitor "LIVE" status fresh every 45s while browsing
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && $('#adminView')?.classList.contains('hidden')) {
+        pingVisitorAndLog(currentDeviceId, currentGeo, 'Active on Storefront', '', false);
+      }
+    }, 45000);
 
     if (window.location.hash === '#admin') {
       openAdminConsole();

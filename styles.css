@@ -3086,6 +3086,55 @@ code {
   z-index: 46;
 }
 
+/* Device ID Pill, Live Activity & Order Status Pills */
+.device-id-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.device-id-pill strong {
+  color: var(--emerald);
+}
+
+.live-device-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.live-device-dot.online {
+  background: var(--emerald);
+  box-shadow: 0 0 0 3px var(--emerald-soft);
+}
+
+.order-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.order-pending { background: var(--gold-soft); color: var(--gold); }
+.order-paid { background: var(--indigo-soft); color: var(--indigo); }
+.order-handover { background: var(--ember-soft); color: var(--ember); }
+.order-delivered { background: var(--emerald-soft); color: var(--emerald); }
+.order-cancelled { background: var(--danger-soft); color: #fca5a5; }
+
 /* Toast Notifications */
 .toast-stack {
   position: fixed;

@@ -747,6 +747,373 @@
     return String(data.secure_url).replace('/upload/', '/upload/f_auto,q_auto/');
   }
 
+  /* ===================== DEVICE ID, LIVE TRACKING & ORDERS ===================== */
+
+  const DEVICE_ID_KEY = 'gz_unique_device_id_v1';
+  const DEVICE_BOUND_KEY = 'gz_device_bound_email_v1';
+  const GEO_CACHE_KEY = 'gz_geo_cache_v1';
+  const LOCAL_LIVE_KEY = 'gz_local_live_tracking_v1';
+  const LOCAL_ORDERS_KEY = 'gz_local_orders_v1';
+
+  let trackingSchemaReady = true;
+  let ordersSchemaReady = true;
+
+  function computeHardwareHash() {
+    const raw = [
+      navigator.userAgent || '',
+      navigator.language || '',
+      screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+      Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+      navigator.hardwareConcurrency || '',
+      navigator.platform || ''
+    ].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  }
+
+  function getCookieVal(name) {
+    const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function setCookieVal(name, val) {
+    try {
+      document.cookie = `${name}=${encodeURIComponent(val)}; max-age=31536000; path=/; SameSite=Lax`;
+    } catch {
+      // Ignore cookie failure on file://
+    }
+  }
+
+  function getOrCreateDeviceId() {
+    let devId = '';
+    try {
+      devId = localStorage.getItem(DEVICE_ID_KEY) || getCookieVal(DEVICE_ID_KEY);
+    } catch {
+      devId = getCookieVal(DEVICE_ID_KEY);
+    }
+    if (!devId) {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      devId = `GZ-DEV-${computeHardwareHash().slice(0, 6)}${rand}`;
+    }
+    try {
+      localStorage.setItem(DEVICE_ID_KEY, devId);
+    } catch {
+      // Ignore
+    }
+    setCookieVal(DEVICE_ID_KEY, devId);
+    return devId;
+  }
+
+  async function detectVisitorGeo() {
+    try {
+      const cached = sessionStorage.getItem(GEO_CACHE_KEY);
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // Ignore
+    }
+
+    const fallback = { state: 'Unknown', city: '', country: 'India' };
+    try {
+      const res = await fetch('https://ipwho.is/', { cache: 'no-store' });
+      if (res.ok) {
+        const d = await res.json();
+        if (d && d.success !== false && d.region) {
+          const geo = { state: d.region || 'Unknown', city: d.city || '', country: d.country || 'India' };
+          try { sessionStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geo)); } catch {}
+          return geo;
+        }
+      }
+    } catch {
+      // Try backup provider
+    }
+
+    try {
+      const res2 = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+      if (res2.ok) {
+        const d2 = await res2.json();
+        if (d2 && d2.region) {
+          const geo = { state: d2.region || 'Unknown', city: d2.city || '', country: d2.country_name || 'India' };
+          try { sessionStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geo)); } catch {}
+          return geo;
+        }
+      }
+    } catch {
+      // Use fallback
+    }
+
+    return fallback;
+  }
+
+  function loadLocalLive() {
+    try {
+      const raw = localStorage.getItem(LOCAL_LIVE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { devices: [], events: [] };
+  }
+
+  function saveLocalLive(data) {
+    try {
+      localStorage.setItem(LOCAL_LIVE_KEY, JSON.stringify(data));
+    } catch {}
+  }
+
+  function isMissingRelationErr(err) {
+    const msg = String(err?.message || err?.code || '').toLowerCase();
+    return msg.includes('pgrst') || msg.includes('does not exist') || msg.includes('could not find') || msg.includes('404');
+  }
+
+  async function pingVisitorAndLog(deviceId, geo, action, detail = '', isNewOpen = false) {
+    const now = Date.now();
+    // 1) Local fallback record
+    const local = loadLocalLive();
+    const existing = local.devices.find((d) => d.device_id === deviceId);
+    if (existing) {
+      existing.state = (geo.state && geo.state !== 'Unknown') ? geo.state : existing.state;
+      existing.city = geo.city || existing.city;
+      existing.current_action = action;
+      if (isNewOpen) existing.visit_count = (Number(existing.visit_count) || 1) + 1;
+      existing.last_seen = now;
+    } else {
+      local.devices.unshift({
+        device_id: deviceId,
+        state: geo.state || 'Unknown',
+        city: geo.city || '',
+        country: geo.country || 'India',
+        current_action: action,
+        visit_count: 1,
+        bound_email: localStorage.getItem(DEVICE_BOUND_KEY) || '',
+        first_seen: now,
+        last_seen: now
+      });
+    }
+    local.events.unshift({
+      id: 'ev-' + now + '-' + Math.random().toString(36).slice(2, 5),
+      device_id: deviceId,
+      state: geo.state || 'Unknown',
+      city: geo.city || '',
+      action,
+      detail: detail || '',
+      created_at: now
+    });
+    local.events = local.events.slice(0, 60);
+    saveLocalLive(local);
+
+    // 2) Supabase cross-device sync
+    const sb = getSupabaseClient();
+    if (!sb || !trackingSchemaReady) return;
+
+    try {
+      const { error: rpcErr } = await sb.rpc('ping_visitor_device', {
+        p_device_id: deviceId,
+        p_state: geo.state || 'Unknown',
+        p_city: geo.city || '',
+        p_country: geo.country || 'India',
+        p_action: action,
+        p_is_new_open: isNewOpen
+      });
+      if (rpcErr) {
+        if (isMissingRelationErr(rpcErr)) {
+          trackingSchemaReady = false;
+          return;
+        }
+      }
+      const { error: evErr } = await sb.from('live_events').insert({
+        id: 'ev-' + now + '-' + Math.random().toString(36).slice(2, 6),
+        device_id: deviceId,
+        state: geo.state || 'Unknown',
+        city: geo.city || '',
+        action,
+        detail: detail || '',
+        created_at: now
+      });
+      if (evErr && isMissingRelationErr(evErr)) {
+        trackingSchemaReady = false;
+      }
+    } catch {
+      // Never block UI for telemetry
+    }
+  }
+
+  async function checkDeviceBoundAccount(deviceId) {
+    const localEmail = localStorage.getItem(DEVICE_BOUND_KEY) || getCookieVal(DEVICE_BOUND_KEY) || '';
+    const sb = getSupabaseClient();
+    if (!sb || !trackingSchemaReady) return localEmail;
+
+    try {
+      const { data, error } = await sb.rpc('check_device_account', { p_device_id: deviceId });
+      if (error) {
+        if (isMissingRelationErr(error)) trackingSchemaReady = false;
+        return localEmail;
+      }
+      if (data && typeof data === 'string' && data.trim()) {
+        return data.trim();
+      }
+    } catch {}
+    return localEmail;
+  }
+
+  async function bindDeviceAccount(deviceId, email) {
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean) return clean;
+    try { localStorage.setItem(DEVICE_BOUND_KEY, clean); } catch {}
+    setCookieVal(DEVICE_BOUND_KEY, clean);
+
+    const local = loadLocalLive();
+    const d = local.devices.find((x) => x.device_id === deviceId);
+    if (d && !d.bound_email) {
+      d.bound_email = clean;
+      saveLocalLive(local);
+    }
+
+    const sb = getSupabaseClient();
+    if (!sb || !trackingSchemaReady) return clean;
+    try {
+      const { data, error } = await sb.rpc('bind_device_account', {
+        p_device_id: deviceId,
+        p_email: clean
+      });
+      if (!error && data) return String(data);
+    } catch {}
+    return clean;
+  }
+
+  async function fetchAdminLiveAnalytics() {
+    const local = loadLocalLive();
+    const sb = getSupabaseClient();
+    if (!sb) {
+      return { schemaReady: false, devices: local.devices, events: local.events };
+    }
+    try {
+      const [devRes, evRes] = await Promise.all([
+        sb.from('visitor_devices').select('*').order('last_seen', { ascending: false }).limit(200),
+        sb.from('live_events').select('*').order('created_at', { ascending: false }).limit(60)
+      ]);
+      if (devRes.error || evRes.error) {
+        const err = devRes.error || evRes.error;
+        if (isMissingRelationErr(err)) trackingSchemaReady = false;
+        return { schemaReady: false, devices: local.devices, events: local.events };
+      }
+      trackingSchemaReady = true;
+      return {
+        schemaReady: true,
+        devices: devRes.data || [],
+        events: evRes.data || []
+      };
+    } catch {
+      return { schemaReady: false, devices: local.devices, events: local.events };
+    }
+  }
+
+  /* ===================== CUSTOMER ORDERS ===================== */
+
+  function loadLocalOrders() {
+    try {
+      const raw = localStorage.getItem(LOCAL_ORDERS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return [];
+  }
+
+  function saveLocalOrders(list) {
+    try {
+      localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(list));
+    } catch {}
+  }
+
+  async function loadCustomerOrders({ email, deviceId, isAdmin } = {}) {
+    const local = loadLocalOrders();
+    const sb = getSupabaseClient();
+    if (!sb) {
+      if (isAdmin) return { schemaReady: true, orders: local };
+      return {
+        schemaReady: true,
+        orders: local.filter((o) =>
+          (email && o.customer_email && o.customer_email.toLowerCase() === email.toLowerCase()) ||
+          (deviceId && o.device_id === deviceId)
+        )
+      };
+    }
+
+    try {
+      let query = sb.from('customer_orders').select('*').order('created_at', { ascending: false }).limit(150);
+      if (!isAdmin) {
+        if (email && deviceId) {
+          query = query.or(`customer_email.eq.${email.toLowerCase()},device_id.eq.${deviceId}`);
+        } else if (email) {
+          query = query.eq('customer_email', email.toLowerCase());
+        } else if (deviceId) {
+          query = query.eq('device_id', deviceId);
+        } else {
+          return { schemaReady: true, orders: [] };
+        }
+      }
+      const { data, error } = await query;
+      if (error) {
+        if (isMissingRelationErr(error)) ordersSchemaReady = false;
+        return { schemaReady: false, orders: local };
+      }
+      ordersSchemaReady = true;
+      return { schemaReady: true, orders: data || [] };
+    } catch {
+      return { schemaReady: false, orders: local };
+    }
+  }
+
+  async function upsertCustomerOrder(order) {
+    const row = {
+      id: order.id || ('ord-' + Date.now()),
+      order_code: order.order_code || ('ORD-' + String(Date.now()).slice(-5)),
+      customer_email: String(order.customer_email || '').trim().toLowerCase(),
+      customer_name: String(order.customer_name || '').trim(),
+      device_id: order.device_id || '',
+      item_id: order.item_id || '',
+      item_code: order.item_code || '',
+      item_title: order.item_title || 'Free Fire ID Order',
+      price: Number(order.price) || 0,
+      status: order.status || 'pending',
+      note: order.note || '',
+      created_at: Number(order.created_at) || Date.now()
+    };
+
+    const local = loadLocalOrders();
+    const idx = local.findIndex((o) => o.id === row.id);
+    if (idx !== -1) local[idx] = row;
+    else local.unshift(row);
+    saveLocalOrders(local);
+
+    const sb = getSupabaseClient();
+    if (!sb || !ordersSchemaReady) return row;
+
+    try {
+      const { error } = await sb.from('customer_orders').upsert(row);
+      if (error) {
+        if (isMissingRelationErr(error)) {
+          ordersSchemaReady = false;
+          return row;
+        }
+        throw error;
+      }
+    } catch (err) {
+      if (!isMissingRelationErr(err)) throw err;
+    }
+    return row;
+  }
+
+  async function deleteCustomerOrder(id) {
+    const local = loadLocalOrders().filter((o) => o.id !== id);
+    saveLocalOrders(local);
+
+    const sb = getSupabaseClient();
+    if (!sb || !ordersSchemaReady) return;
+    const { error } = await sb.from('customer_orders').delete().eq('id', id);
+    if (error && !isMissingRelationErr(error)) throw error;
+  }
+
   global.GZDB = {
     getCloudStatus,
     getSupabaseClient,
@@ -765,6 +1132,15 @@
     signInAdminSupabase,
     signOutAdminSupabase,
     compressImageFile,
-    uploadMediaImage
+    uploadMediaImage,
+    getOrCreateDeviceId,
+    detectVisitorGeo,
+    pingVisitorAndLog,
+    checkDeviceBoundAccount,
+    bindDeviceAccount,
+    fetchAdminLiveAnalytics,
+    loadCustomerOrders,
+    upsertCustomerOrder,
+    deleteCustomerOrder
   };
 })(window);
