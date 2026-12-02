@@ -4,11 +4,15 @@
     "ignore": [
       "firebase.json",
       ".firebaserc",
+      ".gitignore",
       "supabase-schema.sql",
       "README.md",
       "start-local.ps1",
       "start-local.bat",
+      ".git/**",
+      ".github/**",
       "**/.*",
+      "**/.*/**",
       "**/node_modules/**"
     ],
     "cleanUrls": true,
