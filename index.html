@@ -88,7 +88,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261203i" />
+  <link rel="stylesheet" href="./styles.css?v=20261203j" />
 </head>
 <body class="is-booting">
   <!-- Boot Loading Screen with Dancing Character -->
@@ -324,65 +324,102 @@
         </div>
       </div>
 
-      <!-- Quick Storefront Hub on Home -->
+      <div class="section-hairline" aria-hidden="true"></div>
+
+      <!-- Quick Storefront Command Hub on Home -->
       <div class="section home-hub-section">
         <div class="container">
-          <div class="section-head" style="margin-bottom:18px;">
+          <div class="hub-head">
             <div>
-              <span class="section-kicker">EXPLORE PAGES</span>
-              <h2 class="section-title">Select an Option</h2>
+              <span class="kicker-pill-emerald">⚡ QUICK STOREFRONT PORTALS</span>
+              <h2 class="section-title">Explore <span class="grad-emerald-gold">GamerZone FF</span></h2>
+              <p class="section-sub">Direct shortcuts to video proofs, verified accounts, escrow rules &amp; official desk.</p>
             </div>
-            <p class="section-sub">Tap any option below to open its full dedicated page.</p>
           </div>
 
           <div class="home-hub-grid">
-            <button type="button" class="hub-card" data-section="proofs">
-              <span class="hub-icon">🎬</span>
-              <div>
-                <strong>Deal Proofs &amp; Videos</strong>
-                <span>Watch buyer proofs &amp; UPI receipts</span>
+            <button type="button" class="hub-card tone-crimson" data-section="proofs">
+              <span class="hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              </span>
+              <div class="hub-copy">
+                <div class="hub-title-row">
+                  <strong>Deal Proofs &amp; Videos</strong>
+                  <span class="hub-tag">LIVE VIDEOS</span>
+                </div>
+                <span class="hub-desc">Watch real customer delivery videos &amp; UPI proofs</span>
               </div>
-              <span class="hub-arrow">→</span>
+              <span class="hub-arrow" aria-hidden="true">→</span>
             </button>
-            <button type="button" class="hub-card" data-section="ids">
-              <span class="hub-icon">🎮</span>
-              <div>
-                <strong>Available Free Fire IDs</strong>
-                <span>Browse Evo Max, Sakura &amp; Pro accounts</span>
+
+            <button type="button" class="hub-card tone-gold" data-section="ids">
+              <span class="hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+              </span>
+              <div class="hub-copy">
+                <div class="hub-title-row">
+                  <strong>Available Free Fire IDs</strong>
+                  <span class="hub-tag">IN STOCK</span>
+                </div>
+                <span class="hub-desc">Filter Evo Max, Sakura, Red Criminal &amp; Pro accounts</span>
               </div>
-              <span class="hub-arrow">→</span>
+              <span class="hub-arrow" aria-hidden="true">→</span>
             </button>
-            <button type="button" class="hub-card" data-section="process">
-              <span class="hub-icon">🛡️</span>
-              <div>
-                <strong>How It Works</strong>
-                <span>4-step 100% safe escrow handover</span>
+
+            <button type="button" class="hub-card tone-emerald" data-section="process">
+              <span class="hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div class="hub-copy">
+                <div class="hub-title-row">
+                  <strong>How Escrow Works</strong>
+                  <span class="hub-tag">100% SAFE</span>
+                </div>
+                <span class="hub-desc">Step-by-step secure payment &amp; clean bind transfer</span>
               </div>
-              <span class="hub-arrow">→</span>
+              <span class="hub-arrow" aria-hidden="true">→</span>
             </button>
-            <button type="button" class="hub-card" data-section="terms">
-              <span class="hub-icon">📜</span>
-              <div>
-                <strong>Terms &amp; Conditions</strong>
-                <span>Official buyer/seller escrow rules</span>
+
+            <button type="button" class="hub-card tone-indigo" data-section="terms">
+              <span class="hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              </span>
+              <div class="hub-copy">
+                <div class="hub-title-row">
+                  <strong>Terms &amp; Conditions</strong>
+                  <span class="hub-tag">RULES</span>
+                </div>
+                <span class="hub-desc">Official buyer protection &amp; anti-scam policies</span>
               </div>
-              <span class="hub-arrow">→</span>
+              <span class="hub-arrow" aria-hidden="true">→</span>
             </button>
-            <button type="button" class="hub-card" data-section="sell">
-              <span class="hub-icon">💸</span>
-              <div>
-                <strong>Sell Your FF ID</strong>
-                <span>Submit ID details for instant cash quote</span>
+
+            <button type="button" class="hub-card tone-amber" data-section="sell">
+              <span class="hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5H10a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H9"/><path d="M12 7v10"/></svg>
+              </span>
+              <div class="hub-copy">
+                <div class="hub-title-row">
+                  <strong>Sell Your FF ID</strong>
+                  <span class="hub-tag">INSTANT QUOTE</span>
+                </div>
+                <span class="hub-desc">Get instant valuation &amp; fast payout for your ID</span>
               </div>
-              <span class="hub-arrow">→</span>
+              <span class="hub-arrow" aria-hidden="true">→</span>
             </button>
-            <button type="button" class="hub-card" data-section="contact">
-              <span class="hub-icon">📞</span>
-              <div>
-                <strong>Contact Official Desk</strong>
-                <span>WhatsApp +91 9211914305 &amp; Email</span>
+
+            <button type="button" class="hub-card tone-green" data-section="contact">
+              <span class="hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <div class="hub-copy">
+                <div class="hub-title-row">
+                  <strong>Contact Official Desk</strong>
+                  <span class="hub-tag">24/7 HELP</span>
+                </div>
+                <span class="hub-desc">WhatsApp +91 9211914305 &amp; direct email desk</span>
               </div>
-              <span class="hub-arrow">→</span>
+              <span class="hub-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </div>
