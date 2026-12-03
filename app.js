@@ -385,14 +385,52 @@
   }
 
   const STORE_PAGES = ['home', 'proofs', 'ids', 'process', 'terms', 'sell', 'contact'];
+  const TOPIC_ID_ROUTES = {
+    '/available-ids': {
+      filter: 'all',
+      title: 'Free Fire ID Buy Online India — Verified FF Account Store | GamerZone FF',
+      desc: 'Free Fire ID buy karna hai? Buy verified FF accounts online in India at GamerZone FF — clean bind transfer, instant UPI pay & live handover.',
+      keywords: 'Free Fire ID Buy, FF ID Buy, Buy FF ID, Buy Free Fire ID, Buy FF Account, Free Fire Account Buy, FF Account Buy, Free Fire Buy, FF Buy, Free Fire ID Buy Online, FF ID Buy Online, Free Fire ID Purchase, Free Fire Account for Sale, FF ID For Sale, Free Fire ID Buy India, Buy Free Fire Account India, Free Fire ID Online Shopping, Best Free Fire ID Buy Website, Trusted Free Fire ID Shop, Free Fire ID Sale India, Free Fire ID Kharidna Hai, Free Fire ID Kaha Milegi, Free Fire ID Buy Karna Hai, FF ID Kharidne Ki Website, Free Fire ID Online Kharido, Free Fire Ki ID Buy, Free Fire ID Kaise Kharide, Free Fire Max ID Buy, Indian Server Free Fire ID Buy',
+      kicker: 'BUY VERIFIED FREE FIRE IDS ONLINE INDIA',
+      headingHtml: 'BUY VERIFIED <span class="grad-emerald-gold">FREE FIRE IDS</span>',
+      subtitle: 'Free Fire ID online kharidne ke liye trusted Indian server store — clean bind handover aur Paytm UPI QR payment.'
+    },
+    '/cheap-free-fire-id': {
+      filter: 'budget',
+      title: 'Cheap Free Fire ID Buy Under 100, 200, 500, 1000 & 2000 | GamerZone FF',
+      desc: 'Sasti Free Fire ID chahiye? Browse best cheap Free Fire IDs under ₹500, ₹1000 & ₹2000 in India with verified bind transfer and real payment proofs.',
+      keywords: 'Free Fire ID Buy Under 100, Free Fire ID Buy Under 200, Free Fire ID Under 500, Free Fire ID Under 1000, Free Fire ID Under 2000, Cheap Free Fire ID Buy, Low Price Free Fire ID, Best Free Fire ID Under 500, FF ID Under 500, FF ID Under 1000, FF ID Under 2000, Cheap FF ID, FF Account Under 1000, FF ID Price, Sasti Free Fire ID, Free Fire ID Kitne Ki Hai, FF ID Sasti Chahiye',
+      kicker: 'BUDGET & LOW PRICE FF ACCOUNTS',
+      headingHtml: 'CHEAP FREE FIRE IDS <span class="grad-emerald-gold">UNDER ₹500 – ₹2000</span>',
+      subtitle: 'Low price aur sasti Free Fire ID deals (Under ₹500, ₹1000, ₹2000) clean bind aur live proof ke saath.'
+    },
+    '/evo-gun-free-fire-id': {
+      filter: 'evo',
+      title: 'Evo Gun Free Fire ID Buy — Cobra MP40, Blue Flame Draco & High Level | GamerZone FF',
+      desc: 'Buy Free Fire Evo Gun Max IDs in India: Cobra MP40 ID, AK Blue Flame Draco ID, Level 70+ high level accounts & rare gun skins with verified transfer.',
+      keywords: 'Free Fire ID With Evo Guns, Free Fire ID With Rare Gun Skins, Free Fire High Level ID Buy, Free Fire Level 70 ID Buy, High Level FF ID, FF ID With Evo Gun, Cobra MP40 ID Buy, Evo Gun ID Buy, Free Fire Evo Gun Account, Blue Flame Draco ID Buy, AK Blue Flame Draco ID, MP40 Cobra ID, All Evo Gun ID Buy, Free Fire Max ID Buy, Indian Server Free Fire ID Buy',
+      kicker: 'EVO GUN MAX & HIGH LEVEL VAULTS',
+      headingHtml: 'EVO GUN MAX &amp; <span class="grad-emerald-gold">COBRA MP40 FF IDS</span>',
+      subtitle: 'All Evo Gun Max IDs, AK Blue Flame Draco, Cobra MP40 aur Level 70+ High Level Indian server accounts.'
+    },
+    '/rare-bundle-free-fire-id': {
+      filter: 'rare',
+      title: 'Rare Bundle Free Fire ID Buy — Sakura, Hip Hop, Red Criminal & Old IDs | GamerZone FF',
+      desc: 'Buy OG Sakura Bundle, Hip Hop Bundle, Red/Blue/Yellow/Green Criminal, All Emotes & 7–8 Years Old rare Free Fire IDs safely at GamerZone FF.',
+      keywords: 'Free Fire ID With Rare Bundles, Free Fire ID With All Emotes, Free Fire Old ID Buy, Free Fire 7 Years Old ID, Free Fire 8 Years Old ID, Free Fire Rare Account Buy, Old FF ID Buy, Rare FF ID Buy, FF ID With All Emotes, FF ID With Rare Bundles, Sakura Bundle ID Buy, Hip Hop Bundle ID Buy, Red Criminal ID Buy, Blue Criminal ID Buy, Yellow Criminal ID Buy, Green Criminal ID Buy, Rare Bundle Free Fire ID, Free Fire Rare Collection ID',
+      kicker: 'OG SAKURA, CRIMINAL & OLD RARE COLLECTIONS',
+      headingHtml: 'RARE BUNDLE &amp; <span class="grad-emerald-gold">SAKURA / CRIMINAL IDS</span>',
+      subtitle: 'Sakura, Hip Hop, Red/Blue/Yellow/Green Criminal bundles, All Emotes aur 7–8 years old rare Free Fire accounts.'
+    }
+  };
   const PAGE_ROUTES = {
-    home: { path: '/', title: 'GamerZone FF — Buy & Sell Free Fire IDs India (Verified)', desc: 'Buy & sell verified Free Fire IDs safely in India at GamerZone FF. Browse Sakura, Hip Hop, Red Criminal, Cobra MP40 & Evo Max FF IDs with video proofs & UPI pay.' },
-    ids: { path: '/available-ids', title: 'Buy Verified Free Fire IDs — Sakura, Evo Max | GamerZone FF', desc: 'Browse verified Free Fire IDs under ₹1000, ₹2000 & Pro Evo Gun Max, Sakura, Hip Hop, Red Criminal accounts with clean bind transfer.' },
-    proofs: { path: '/deal-proofs', title: 'Customer Deal Proofs & Handover Videos | GamerZone FF', desc: 'Watch real customer Free Fire ID handover videos, UPI payment proofs, and verified buyer vouches on GamerZone FF.' },
-    sell: { path: '/sell-id', title: 'Sell Your Free Fire ID for Instant Cash | GamerZone FF', desc: 'Submit your Free Fire account level, rare bundles, and Evo guns on GamerZone FF for instant cash valuation and safe escrow payout.' },
-    process: { path: '/how-it-works', title: 'Safe Free Fire ID Escrow Handover Process | GamerZone FF', desc: 'Learn our 4-step 100% safe Free Fire ID buy & sell escrow process with live lobby check and clean bind transfer.' },
-    terms: { path: '/terms', title: 'Buyer Safety Rules & Escrow Terms | GamerZone FF', desc: 'Official buyer protection, clean bind policy, and anti-scam terms and conditions at GamerZone FF.' },
-    contact: { path: '/contact', title: 'Contact Official WhatsApp Seller Desk | GamerZone FF', desc: 'Connect directly with GamerZone FF Official WhatsApp Desk (+91 9211914305) and support email for verified Free Fire ID deals.' }
+    home: { path: '/', title: 'GamerZone FF — Free Fire ID Buy & Sell Store India', desc: 'India\'s trusted Free Fire ID Shop & Marketplace. Buy or sell verified FF accounts including cheap IDs under ₹500–₹2000, Evo Gun Max (Cobra MP40, Blue Flame Draco), and rare Sakura, Hip Hop & Criminal bundles.', keywords: 'Free Fire, Free Fire ID, FF ID, FF Account, FF Shop, FF Store, FF ID Shop, FF ID Store, Free Fire Market, Free Fire Account, Free Fire ID Website, Best Free Fire ID Buy Website, Trusted Free Fire ID Shop, Free Fire ID Marketplace, FF ID Shop India, FF ID Website India, GamerZone FF' },
+    ids: { path: '/available-ids', title: TOPIC_ID_ROUTES['/available-ids'].title, desc: TOPIC_ID_ROUTES['/available-ids'].desc, keywords: TOPIC_ID_ROUTES['/available-ids'].keywords },
+    proofs: { path: '/deal-proofs', title: 'Customer Deal Proofs & Handover Videos | GamerZone FF', desc: 'Watch real customer Free Fire ID handover videos, UPI payment proofs, and verified buyer vouches on GamerZone FF — India’s trusted FF ID Shop.', keywords: 'Trusted Free Fire ID Shop, Free Fire ID Video Proof, Free Fire ID Handover Proof, FF ID Store Reviews, GamerZone FF Proofs' },
+    sell: { path: '/sell-id', title: 'Free Fire ID Sell Online India — Sell Your FF Account for Cash | GamerZone FF', desc: 'Apni Free Fire ID bechna hai? Get instant Free Fire account selling price & sell your FF ID online safely to trusted buyers in India via GamerZone FF.', keywords: 'Free Fire ID Sell, FF ID Sell, Sell FF ID, Sell Free Fire ID, Sell Free Fire Account, Free Fire Account Sell, FF Account Sell, Free Fire Sell, FF Sell, FF ID Sell Online, Free Fire ID Selling Website, Free Fire ID Sell India, Sell My Free Fire ID, Free Fire Account Selling Price, Free Fire ID Buyer, Free Fire ID Bechna Hai, Free Fire ID Sell Karne Ki Website, Free Fire Ki ID Sell' },
+    process: { path: '/how-it-works', title: 'Free Fire ID Kaise Kharide — Safe Escrow Process | GamerZone FF', desc: 'Learn step-by-step Free Fire ID kaise kharide aur beche safely in India with live lobby check, clean bind transfer & escrow support.', keywords: 'Free Fire ID Kaise Kharide, Safe Free Fire ID Escrow, FF ID Transfer Process, Clean Bind Free Fire ID' },
+    terms: { path: '/terms', title: 'Buyer Safety Rules & Escrow Terms | GamerZone FF', desc: 'Official buyer protection, clean bind policy, and anti-scam terms and conditions at GamerZone FF Marketplace.', keywords: 'GamerZone FF Terms, Free Fire ID Buyer Protection, Escrow Policy, Clean Bind Policy' },
+    contact: { path: '/contact', title: 'Contact Official WhatsApp Seller Desk | GamerZone FF', desc: 'Connect directly with GamerZone FF Official WhatsApp Desk (+91 9211914305) for verified Free Fire ID buy, sell & price valuation.', keywords: 'GamerZone FF Contact, Free Fire ID Seller WhatsApp, FF ID Buyer Support India, FF ID Price Inquiry' }
   };
   const PATH_ALIAS_MAP = {
     '': 'home',
@@ -400,6 +438,9 @@
     ids: 'ids',
     'available-ids': 'ids',
     'buy-ff-id': 'ids',
+    'cheap-free-fire-id': 'ids',
+    'evo-gun-free-fire-id': 'ids',
+    'rare-bundle-free-fire-id': 'ids',
     proofs: 'proofs',
     'deal-proofs': 'proofs',
     sell: 'sell',
@@ -410,6 +451,12 @@
     contact: 'contact'
   };
   let activeStorePage = 'home';
+
+  function getActiveTopicPath(target) {
+    if (target !== 'ids') return (PAGE_ROUTES[target] && PAGE_ROUTES[target].path) || '/';
+    const slug = '/' + (window.location.pathname || '/').replace(/^\/+|\/+$/g, '').toLowerCase();
+    return TOPIC_ID_ROUTES[slug] ? slug : '/available-ids';
+  }
 
   function resolveRouteTarget() {
     const hashSlug = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
@@ -422,18 +469,38 @@
     return PATH_ALIAS_MAP[pathSlug] || 'home';
   }
 
-  function applyPageSeoMeta(target) {
-    const meta = PAGE_ROUTES[target] || PAGE_ROUTES.home;
+  function applyPageSeoMeta(target, customTopicPath = '') {
+    const topicMeta = customTopicPath && TOPIC_ID_ROUTES[customTopicPath] ? TOPIC_ID_ROUTES[customTopicPath] : null;
+    const meta = topicMeta || PAGE_ROUTES[target] || PAGE_ROUTES.home;
+    const canonPath = customTopicPath || meta.path || '/';
     document.title = meta.title;
     const descEl = document.querySelector('meta[name="description"]');
     if (descEl) descEl.setAttribute('content', meta.desc);
+    const kwEl = document.querySelector('meta[name="keywords"]');
+    if (kwEl && meta.keywords) kwEl.setAttribute('content', meta.keywords);
     const canonEl = document.querySelector('link[rel="canonical"]');
-    if (canonEl) canonEl.setAttribute('href', `https://gamerzoneid.store${meta.path}`);
+    if (canonEl) canonEl.setAttribute('href', `https://gamerzoneid.store${canonPath}`);
+    if (target === 'ids') {
+      const tInfo = topicMeta || TOPIC_ID_ROUTES['/available-ids'];
+      if ($('#idsPageKicker')) $('#idsPageKicker').textContent = tInfo.kicker;
+      if ($('#idsPageHeading')) $('#idsPageHeading').innerHTML = tInfo.headingHtml;
+      if ($('#idsPageSubtitle')) $('#idsPageSubtitle').textContent = tInfo.subtitle;
+    }
   }
 
-  function navigateStorePage(pageName, updateUrl = true) {
+  function applyTopicCatalogFilter(topicPath) {
+    const tInfo = TOPIC_ID_ROUTES[topicPath];
+    if (!tInfo || !state) return;
+    activeIdFilter = tInfo.filter || 'all';
+    $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === activeIdFilter));
+    $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.toggle('active', c.dataset.quickCat === activeIdFilter));
+    renderIdsGrid();
+  }
+
+  function navigateStorePage(pageName, updateUrl = true, customTopicPath = '') {
     const target = STORE_PAGES.includes(pageName) ? pageName : 'home';
     activeStorePage = target;
+    const resolvedTopic = target === 'ids' ? (customTopicPath || getActiveTopicPath(target)) : '';
 
     if (!$('#adminView').classList.contains('hidden')) {
       closeAdminConsole();
@@ -451,13 +518,16 @@
       item.classList.toggle('active', item.dataset.section === target);
     });
 
-    applyPageSeoMeta(target);
+    applyPageSeoMeta(target, resolvedTopic);
+    if (resolvedTopic && TOPIC_ID_ROUTES[resolvedTopic] && (customTopicPath || !updateUrl)) {
+      applyTopicCatalogFilter(resolvedTopic);
+    }
 
     if (updateUrl) {
-      const nextPath = (PAGE_ROUTES[target] && PAGE_ROUTES[target].path) || '/';
+      const nextPath = resolvedTopic || (PAGE_ROUTES[target] && PAGE_ROUTES[target].path) || '/';
       if (window.location.pathname !== nextPath || window.location.hash) {
         try {
-          history.pushState({ page: target }, '', nextPath);
+          history.pushState({ page: target, topicPath: resolvedTopic }, '', nextPath);
         } catch {
           window.location.hash = `#${target}`;
         }
@@ -465,7 +535,7 @@
     }
 
     window.scrollTo(0, 0);
-    trackEvent('page_view', `Page: ${target}`);
+    trackEvent('page_view', `Page: ${resolvedTopic || target}`);
   }
 
   function loadAnalytics() {
@@ -2262,10 +2332,24 @@
         trackEvent('wa_click', code);
       }
 
+      const routeTarget = e.target.closest('[data-route-path]');
+      if (routeTarget) {
+        e.preventDefault();
+        const rPath = routeTarget.dataset.routePath;
+        if (TOPIC_ID_ROUTES[rPath]) {
+          navigateStorePage('ids', true, rPath);
+        } else {
+          const slug = String(rPath || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+          navigateStorePage(PATH_ALIAS_MAP[slug] || 'home');
+        }
+        return;
+      }
+
       const navTarget = e.target.closest('[data-section]');
       if (navTarget) {
         e.preventDefault();
-        navigateStorePage(navTarget.dataset.section);
+        const secName = navTarget.dataset.section;
+        navigateStorePage(secName, true, secName === 'ids' ? '/available-ids' : '');
       }
     });
 
@@ -3898,7 +3982,9 @@
 
     try {
       const earlyRoute = resolveRouteTarget();
-      if (earlyRoute !== 'admin') applyPageSeoMeta(earlyRoute);
+      if (earlyRoute !== 'admin') {
+        applyPageSeoMeta(earlyRoute, earlyRoute === 'ids' ? getActiveTopicPath('ids') : '');
+      }
       currentDeviceId = getOrCreateDeviceId();
       initFirebaseApp();
       state = await loadStoreState();
