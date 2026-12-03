@@ -1,0 +1,16 @@
+{
+  "name": "GamerZone FF — Free Fire ID Sell & Buy Store",
+  "short_name": "GamerZone FF",
+  "description": "India's trusted Free Fire ID buy and sell marketplace with verified video proofs and clean bind transfers.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060911",
+  "theme_color": "#ef233c",
+  "icons": [
+    {
+      "src": "/assets/hero-criminal.jpg",
+      "sizes": "1200x675",
+      "type": "image/jpeg"
+    }
+  ]
+}
