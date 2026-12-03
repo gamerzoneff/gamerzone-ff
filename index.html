@@ -10,9 +10,104 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261203g" />
+  <link rel="stylesheet" href="./styles.css?v=20261203h" />
 </head>
-<body>
+<body class="is-booting">
+  <!-- Boot Loading Screen with Dancing Character -->
+  <div id="gzLoader" class="gz-loader" role="status" aria-live="polite" aria-label="Loading GamerZone FF Store">
+    <div class="gz-loader-stage">
+      <div class="gz-loader-glow" aria-hidden="true"></div>
+
+      <svg class="gz-dancer-svg" viewBox="0 0 220 220" width="190" height="190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="gzStageRing" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ef233c" stop-opacity="0.45"/>
+            <stop offset="70%" stop-color="#ef233c" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#ef233c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gzHoodieGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff3b54"/>
+            <stop offset="100%" stop-color="#991124"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Neon Stage Floor -->
+        <ellipse class="gz-stage-ring" cx="110" cy="190" rx="74" ry="18" fill="url(#gzStageRing)" stroke="#ef233c" stroke-opacity="0.45" stroke-width="1.5"/>
+        <ellipse class="gz-stage-shadow" cx="110" cy="189" rx="34" ry="7" fill="#000000" fill-opacity="0.55"/>
+
+        <!-- Equalizer Beat Bars -->
+        <g class="gz-eq-group">
+          <rect class="gz-eq-bar b1" x="22" y="138" width="6" height="28" rx="3" fill="#ef233c"/>
+          <rect class="gz-eq-bar b2" x="32" y="126" width="6" height="40" rx="3" fill="#f5b82e"/>
+          <rect class="gz-eq-bar b3" x="42" y="144" width="6" height="22" rx="3" fill="#ff6b7a"/>
+          <rect class="gz-eq-bar b3" x="172" y="144" width="6" height="22" rx="3" fill="#ff6b7a"/>
+          <rect class="gz-eq-bar b2" x="182" y="126" width="6" height="40" rx="3" fill="#f5b82e"/>
+          <rect class="gz-eq-bar b1" x="192" y="138" width="6" height="28" rx="3" fill="#ef233c"/>
+        </g>
+
+        <!-- Floating Beat Sparks -->
+        <g class="gz-spark s1">
+          <path d="M52 54l3-7 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f5b82e"/>
+        </g>
+        <g class="gz-spark s2">
+          <path d="M168 48l2.5-6 2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ff4d63"/>
+        </g>
+
+        <!-- Dancing Character Rig -->
+        <g class="gz-dancer-rig">
+          <!-- Flowing Scarf / Cape -->
+          <path class="gz-scarf" d="M92 84C72 90 62 110 56 128C70 124 84 114 95 98Z" fill="#b91c2c"/>
+
+          <!-- Left & Right Legs -->
+          <g class="gz-leg-left">
+            <rect x="91" y="136" width="15" height="34" rx="7" fill="#181c28" stroke="#334155" stroke-width="1.5"/>
+            <path d="M88 164H108C110 164 111 174 106 175H84C82 175 83 164 88 164Z" fill="#ef233c"/>
+          </g>
+          <g class="gz-leg-right">
+            <rect x="114" y="136" width="15" height="34" rx="7" fill="#181c28" stroke="#334155" stroke-width="1.5"/>
+            <path d="M112 164H132C137 164 138 175 136 175H114C109 174 110 164 112 164Z" fill="#ef233c"/>
+          </g>
+
+          <!-- Left & Right Arms -->
+          <g class="gz-arm-left">
+            <rect x="64" y="88" width="26" height="14" rx="7" fill="url(#gzHoodieGrad)"/>
+            <circle cx="63" cy="95" r="7" fill="#f8fafc"/>
+          </g>
+          <g class="gz-arm-right">
+            <rect x="130" y="88" width="26" height="14" rx="7" fill="url(#gzHoodieGrad)"/>
+            <circle cx="157" cy="95" r="7" fill="#f8fafc"/>
+          </g>
+
+          <!-- Torso (Crimson Cyber Hoodie) -->
+          <rect x="86" y="84" width="48" height="58" rx="14" fill="url(#gzHoodieGrad)" stroke="#ff8594" stroke-opacity="0.45" stroke-width="1.6"/>
+          <!-- Lightning Bolt on Chest -->
+          <path d="M112 96L102 113H110L107 127L120 109H111L112 96Z" fill="#f5b82e"/>
+          <!-- Tactical Belt -->
+          <rect x="87" y="130" width="46" height="7" rx="3" fill="#0b0f19"/>
+          <rect x="105" y="129" width="10" height="9" rx="2" fill="#f5b82e"/>
+
+          <!-- Head + Criminal Mask / Visor -->
+          <g class="gz-head">
+            <!-- Hoodie Crown -->
+            <path d="M84 62C84 44 95 34 110 34C125 34 136 44 136 62V79C136 84 132 88 126 88H94C88 88 84 84 84 79V62Z" fill="url(#gzHoodieGrad)" stroke="#ff8594" stroke-opacity="0.45" stroke-width="1.6"/>
+            <!-- Cyber Faceplate -->
+            <rect x="92" y="51" width="36" height="29" rx="11" fill="#090b12" stroke="#1e293b" stroke-width="1.5"/>
+            <!-- Glowing Eyes -->
+            <path d="M98 63L107 66L104 70L98 68Z" fill="#f5b82e"/>
+            <path d="M122 63L113 66L116 70L122 68Z" fill="#f5b82e"/>
+            <!-- Playful Smile Mask -->
+            <path d="M104 74C108 77 112 77 116 74" stroke="#ef233c" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="gz-loader-brand">GAMERZONE <span>FF</span></div>
+      <div class="gz-loader-bar" aria-hidden="true">
+        <span class="gz-loader-bar-fill"></span>
+      </div>
+      <div class="gz-loader-text">LOADING VERIFIED STOREFRONT...</div>
+    </div>
+  </div>
   <!-- Minimal Sticky Header -->
   <header class="site-header">
     <div class="container header-inner">
@@ -1438,9 +1533,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="./config.js?v=20261203g"></script>
-  <script src="./demo-assets.js?v=20261203g"></script>
-  <script src="./db.js?v=20261203g"></script>
-  <script src="./app.js?v=20261203g"></script>
+  <script src="./config.js?v=20261203h"></script>
+  <script src="./demo-assets.js?v=20261203h"></script>
+  <script src="./db.js?v=20261203h"></script>
+  <script src="./app.js?v=20261203h"></script>
 </body>
 </html>

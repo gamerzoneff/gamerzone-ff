@@ -3341,34 +3341,59 @@
     sections.forEach((s) => obs.observe(s));
   }
 
-  async function init() {
-    currentDeviceId = getOrCreateDeviceId();
-    initFirebaseApp();
-    state = await loadStoreState();
-    renderAllStorefront();
-    bindEvents();
-    initScrollReveals();
-    await updateAuthUI();
+  function dismissGzLoader() {
+    const loader = $('#gzLoader');
+    document.body.classList.remove('is-booting');
+    if (!loader || loader.classList.contains('is-leaving')) return;
+    loader.classList.add('is-leaving');
+    setTimeout(() => {
+      loader.classList.add('hidden');
+      loader.setAttribute('aria-hidden', 'true');
+    }, 450);
+  }
 
-    detectVisitorGeo().then((geo) => {
-      currentGeo = geo;
-      trackEvent('page_view');
+  async function init() {
+    const bootStartedAt = Date.now();
+    const failsafeTimer = setTimeout(dismissGzLoader, 3400);
+    $('#gzLoader')?.addEventListener('click', () => {
+      if (Date.now() - bootStartedAt >= 550) dismissGzLoader();
     });
 
-    // Keep visitor "LIVE" status fresh every 45s while browsing
-    setInterval(() => {
-      if (document.visibilityState === 'visible' && $('#adminView')?.classList.contains('hidden')) {
-        pingVisitorAndLog(currentDeviceId, currentGeo, 'Active on Storefront', '', false);
-      }
-    }, 45000);
+    try {
+      currentDeviceId = getOrCreateDeviceId();
+      initFirebaseApp();
+      state = await loadStoreState();
+      renderAllStorefront();
+      bindEvents();
+      initScrollReveals();
+      await updateAuthUI();
 
-    const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-    if (initialHash === 'admin') {
-      openAdminConsole();
-    } else if (STORE_PAGES.includes(initialHash)) {
-      navigateStorePage(initialHash, false);
-    } else {
-      navigateStorePage('home', false);
+      detectVisitorGeo().then((geo) => {
+        currentGeo = geo;
+        trackEvent('page_view');
+      });
+
+      // Keep visitor "LIVE" status fresh every 45s while browsing
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && $('#adminView')?.classList.contains('hidden')) {
+          pingVisitorAndLog(currentDeviceId, currentGeo, 'Active on Storefront', '', false);
+        }
+      }, 45000);
+
+      const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+      if (initialHash === 'admin') {
+        openAdminConsole();
+      } else if (STORE_PAGES.includes(initialHash)) {
+        navigateStorePage(initialHash, false);
+      } else {
+        navigateStorePage('home', false);
+      }
+    } finally {
+      clearTimeout(failsafeTimer);
+      const elapsed = Date.now() - bootStartedAt;
+      const minDanceShowMs = 1400;
+      const waitMs = Math.max(0, minDanceShowMs - elapsed);
+      setTimeout(dismissGzLoader, waitMs);
     }
   }
 
