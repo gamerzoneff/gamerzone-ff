@@ -1916,22 +1916,6 @@
     if (hasCloudinary && slice.length) showToast('Gallery screenshots uploaded!', 'success');
   }
 
-  async function handleProofFile(file) {
-    if (!isSafeRasterImage(file)) {
-      showToast('Only JPG, PNG, WebP, or AVIF images under 10 MB are allowed.', 'error');
-      return;
-    }
-    const { hasCloudinary } = getCloudStatus();
-    if (hasCloudinary) showToast('Uploading proof to Cloudinary CDN...', 'info');
-    try {
-      pendingProofImage = await uploadMediaImage(file, 1000);
-      renderProofPreviewStrip();
-      showToast(hasCloudinary ? 'Proof uploaded to Cloudinary!' : 'Proof screenshot ready!', 'success');
-    } catch (err) {
-      showToast(err.message || 'Failed to upload screenshot.', 'error');
-    }
-  }
-
   /* ===================== EVENT BINDINGS ===================== */
 
   function bindEvents() {
@@ -2735,35 +2719,15 @@
       }
     });
 
-    // Proof Upload & YouTube Video Link
+    // Proof Upload via YouTube Video Link + Name + Note
     const proofYtInput = $('#proofYoutubeUrl');
     proofYtInput?.addEventListener('input', () => {
       const ytId = extractYouTubeId(proofYtInput.value);
-      if (ytId) {
-        pendingProofImage = getYouTubeThumbUrl(ytId, 'maxresdefault');
-        renderProofPreviewStrip();
-      } else if (extractYouTubeThumbId(pendingProofImage)) {
-        pendingProofImage = '';
-        renderProofPreviewStrip();
-      }
+      pendingProofImage = ytId ? getYouTubeThumbUrl(ytId, 'maxresdefault') : '';
+      renderProofPreviewStrip();
     });
 
-    const proofZone = $('#proofUploadZone');
-    const proofInput = $('#proofImageInput');
-    if (proofZone && proofInput) {
-      proofZone.addEventListener('click', (e) => {
-        if (e.target !== proofInput) proofInput.click();
-      });
-    }
-    proofInput.addEventListener('change', (e) => {
-      if (e.target.files[0]) {
-        if (proofYtInput) proofYtInput.value = '';
-        handleProofFile(e.target.files[0]);
-      }
-      proofInput.value = '';
-    });
-
-    $('#proofPreviewStrip').addEventListener('click', (e) => {
+    $('#proofPreviewStrip')?.addEventListener('click', (e) => {
       if (e.target.id === 'removeProofImgBtn') {
         pendingProofImage = '';
         if (proofYtInput) proofYtInput.value = '';
@@ -2771,33 +2735,28 @@
       }
     });
 
-    $('#proofDate').value = new Date().toISOString().slice(0, 10);
-
-    $('#proofForm').addEventListener('submit', async (e) => {
+    $('#proofForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const title = $('#proofTitle').value.trim();
-      const type = $('#proofType').value;
-      const amount = Number($('#proofAmount').value) || 0;
-      const buyer = $('#proofBuyer').value.trim();
-      const date = $('#proofDate').value || new Date().toISOString().slice(0, 10);
-      const note = $('#proofNote').value.trim();
-      const refId = 'proof-' + Date.now();
+      const title = ($('#proofTitle')?.value || '').trim();
+      const rawYtUrl = proofYtInput ? proofYtInput.value.trim() : '';
+      const ytId = extractYouTubeId(rawYtUrl);
+      const note = ($('#proofNote')?.value || '').trim();
+      if (!ytId) {
+        showToast('Please paste a valid YouTube or Shorts video link.', 'error');
+        proofYtInput?.focus();
+        return;
+      }
 
-      const ytId = proofYtInput ? extractYouTubeId(proofYtInput.value) : '';
-      const image = (ytId ? getYouTubeThumbUrl(ytId, 'maxresdefault') : '') || pendingProofImage || makeProofBannerSvg({
-        badge: getProofTypeLabel(type).toUpperCase(),
-        title,
-        amount: amount ? formatINR(amount) : 'VERIFIED',
-        buyer,
-        refNo: 'GZ-' + String(Date.now()).slice(-4)
-      });
+      const refId = 'proof-' + Date.now();
+      const date = new Date().toISOString().slice(0, 10);
+      const image = getYouTubeThumbUrl(ytId, 'maxresdefault');
 
       const proofObj = {
         id: refId,
         title,
-        type,
-        amount,
-        buyer,
+        type: 'handover',
+        amount: 0,
+        buyer: title,
         date,
         note,
         image,
@@ -2809,7 +2768,6 @@
         state.proofs.unshift(proofObj);
         await saveStoreState(state);
         $('#proofForm').reset();
-        $('#proofDate').value = new Date().toISOString().slice(0, 10);
         pendingProofImage = '';
         renderProofPreviewStrip();
         renderAllStorefront();
