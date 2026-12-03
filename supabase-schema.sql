@@ -9,6 +9,7 @@ create table if not exists public.admin_users (
 );
 
 alter table public.admin_users enable row level security;
+revoke all on public.admin_users from anon, authenticated;
 
 -- Seed official admin email(s). Add your Supabase Auth login email here if different:
 insert into public.admin_users (email)
@@ -173,7 +174,14 @@ create policy "Admin read live_events" on public.live_events
 
 drop policy if exists "Public insert live_events" on public.live_events;
 create policy "Public insert live_events" on public.live_events
-  for insert with check (char_length(device_id) <= 64 and char_length(action) <= 160);
+  for insert with check (
+    char_length(id) between 4 and 80
+    and char_length(trim(device_id)) between 6 and 64
+    and char_length(coalesce(state, '')) <= 64
+    and char_length(coalesce(city, '')) <= 64
+    and char_length(action) between 1 and 120
+    and char_length(coalesce(detail, '')) <= 240
+  );
 
 -- ==========================================================
 -- 7. Customer Orders Table (Private PII, Server-Only Paid Writes, Unique UTR)
@@ -207,29 +215,16 @@ create unique index if not exists idx_customer_orders_utr_unique
 
 alter table public.customer_orders enable row level security;
 
--- Drop old permissive public SELECT / INSERT policies
+-- Drop old permissive public SELECT / INSERT policies (all public pending orders go strictly through create_pending_order RPC)
 drop policy if exists "Public read customer_orders" on public.customer_orders;
 drop policy if exists "Public create customer_orders" on public.customer_orders;
+drop policy if exists "Public create pending customer_orders" on public.customer_orders;
 drop policy if exists "Admin manage customer_orders" on public.customer_orders;
+revoke insert, update, delete on public.customer_orders from anon;
 
 -- Only allowlisted Admin can read/manage all orders directly via REST
 create policy "Admin manage customer_orders" on public.customer_orders
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
-
--- Customers can ONLY insert a 'pending' order whose price matches an available ff_ids item
-create policy "Public create pending customer_orders" on public.customer_orders
-  for insert with check (
-    status = 'pending'
-    and price > 0
-    and coalesce(utr, '') = ''
-    and coalesce(verified_by, '') = ''
-    and exists (
-      select 1 from public.ff_ids f
-      where f.id = item_id
-        and f.status = 'available'
-        and f.price = price
-    )
-  );
 
 -- ==========================================================
 -- Hardened SECURITY DEFINER RPCs (search_path locked to public)
@@ -284,7 +279,10 @@ declare
   v_existing text;
   v_now bigint := (extract(epoch from now()) * 1000)::bigint;
 begin
-  if p_device_id is null or p_email is null or trim(p_email) = '' then
+  if p_device_id is null or char_length(trim(p_device_id)) < 6 or char_length(trim(p_device_id)) > 64 then
+    return '';
+  end if;
+  if p_email is null or char_length(trim(p_email)) > 160 or trim(p_email) !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
     return '';
   end if;
   select bound_email into v_existing from public.visitor_devices where device_id = p_device_id;
@@ -358,7 +356,26 @@ as $$
 declare
   v_item public.ff_ids%rowtype;
   v_now bigint := (extract(epoch from now()) * 1000)::bigint;
+  v_recent_pending integer := 0;
+  v_clean_device text := left(trim(coalesce(p_device_id, '')), 64);
 begin
+  if char_length(v_clean_device) < 6 then
+    raise exception 'Invalid device fingerprint.';
+  end if;
+  if coalesce(p_order_id, '') !~ '^ord-[A-Za-z0-9_-]{4,48}$' or coalesce(p_order_code, '') !~ '^ORD-[A-Z0-9-]{4,24}$' then
+    raise exception 'Invalid order reference format.';
+  end if;
+
+  select count(*) into v_recent_pending
+  from public.customer_orders co
+  where co.device_id = v_clean_device
+    and co.status = 'pending'
+    and co.created_at >= (v_now - 600000);
+
+  if v_recent_pending >= 5 then
+    raise exception 'Too many pending QR orders from this device. Wait a few minutes.';
+  end if;
+
   select * into v_item from public.ff_ids f where f.id = p_item_id for share;
   if not found or v_item.status <> 'available' or v_item.price <= 0 then
     raise exception 'Selected Free Fire ID is unavailable or invalid.';

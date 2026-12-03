@@ -12,7 +12,7 @@ function loadBackendHelpers() {
   const src = fs.readFileSync(path.join(ROOT, 'backend', 'paytm-verifier', 'server.js'), 'utf8');
   // Load pure helper functions safely via stubbed require so express/imapflow install isn't required for unit logic
   const noop = () => () => {};
-  const expressStub = () => ({ use: () => {}, get: () => {}, post: () => {}, listen: () => {} });
+  const expressStub = () => ({ disable: () => {}, use: () => {}, get: () => {}, post: () => {}, listen: () => {} });
   expressStub.json = noop;
   expressStub.text = noop;
   const mod = { exports: {} };
@@ -61,6 +61,7 @@ function loadDbInSandbox() {
     navigator: windowObj.navigator,
     screen: windowObj.screen,
     Intl,
+    URL,
     Math,
     Date,
     Set,
@@ -225,4 +226,39 @@ test('7. Zero private secrets exist in frontend, backend, SQL, or config files',
     const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.equal(/xlgd|sb_secret_|-----BEGIN PRIVATE KEY-----/i.test(content), false, `Secret found in ${rel}`);
   }
+});
+
+test('8. High-level Admin Auth isolation, salted PIN/MFA, URL sanitization & strict DB/CSP rules', () => {
+  const dbSrc = fs.readFileSync(path.join(ROOT, 'db.js'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const sql = fs.readFileSync(path.join(ROOT, 'supabase-schema.sql'), 'utf8');
+  const fb = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf8'));
+
+  // Zero hardcoded fallback admin passcode in frontend files
+  assert.equal(/gamerzone123/i.test(dbSrc), false);
+  assert.equal(/gamerzone123/i.test(appSrc), false);
+
+  // Strict server JWT + MFA + salted PIN + isolated Admin email check
+  assert.equal(/verifyAdminServerAuth/.test(dbSrc), true);
+  assert.equal(/assertAdminWriteSession/.test(dbSrc), true);
+  assert.equal(/ADMIN_PIN_SALT_KEY/.test(appSrc), true);
+  assert.equal(/verifyAdminMfaTotp/.test(appSrc), true);
+  assert.equal(/if\s*\(\s*isAdminEmail\(rawId\)\s*\)/.test(appSrc), true);
+
+  // URL sanitization blocks XSS protocols & SVG data URLs
+  const gzdb = loadDbInSandbox();
+  assert.equal(gzdb.sanitizeMediaUrl('javascript:alert(1)'), '');
+  assert.equal(gzdb.sanitizeMediaUrl('data:image/svg+xml;base64,PHN2Zz4='), '');
+  assert.equal(gzdb.sanitizeMediaUrl('https://gamerzoneid.store/assets/hero.jpg'), 'https://gamerzoneid.store/assets/hero.jpg');
+
+  // Postgres schema drops direct public INSERT on customer_orders & rate-limits QR orders
+  assert.equal(/create policy "Public create pending customer_orders"/i.test(sql), false);
+  assert.equal(/revoke all on public\.admin_users from anon, authenticated/i.test(sql), true);
+  assert.equal(/v_recent_pending\s*>=\s*5/.test(sql), true);
+
+  // Strict HTTP security headers
+  const hdrs = Object.fromEntries(fb.hosting.headers[0].headers.map((h) => [h.key, h.value]));
+  assert.equal(hdrs['Cross-Origin-Opener-Policy'], 'same-origin-allow-popups');
+  assert.equal(hdrs['X-Permitted-Cross-Domain-Policies'], 'none');
+  assert.ok(hdrs['Content-Security-Policy'].includes("form-action 'self'"));
 });

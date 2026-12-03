@@ -14,9 +14,16 @@
     addTermRule,
     deleteTermRule,
     syncStateToSupabase,
+    sanitizeMediaUrl,
     getSupabaseSession,
+    verifyAdminServerAuth,
     signInAdminSupabase,
     signOutAdminSupabase,
+    signOutAllAdminSessions,
+    getAdminMfaStatus,
+    enrollAdminMfaTotp,
+    verifyAdminMfaTotp,
+    disableAdminMfaTotp,
     uploadMediaImage,
     getOrCreateDeviceId,
     detectVisitorGeo,
@@ -35,6 +42,7 @@
   const SESSION_AUTH_KEY = 'gz_admin_unlocked_v1';
   const SESSION_PIN_OK_KEY = 'gz_admin_pin_ok_v1';
   const ADMIN_PIN_HASH_KEY = 'gz_admin_pin_hash_v1';
+  const ADMIN_PIN_SALT_KEY = 'gz_admin_pin_salt_v1';
   const AUTH_GUARD_KEY = 'gz_auth_guard_v1';
   const ANALYTICS_KEY = 'gz_analytics_v1';
   const QUICK_CUSTOMER_KEY = 'gz_quick_customer_v1';
@@ -47,7 +55,10 @@
   let authMode = 'signin';
   let currentCustomer = null;
   let pendingAdminStep2 = false;
+  let pendingAdminMfa = null;
+  let pendingAdminMfaEnrollId = '';
   let adminIdleTimer = null;
+  let adminWatchdogTimer = null;
   let lockoutTicker = null;
   let activeIdFilter = 'all';
   let activeProofFilter = 'all';
@@ -71,6 +82,19 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function isAdminEmail(email) {
+    return ADMIN_ALLOWLIST.includes(String(email || '').trim().toLowerCase());
+  }
+
+  function safeUrl(rawUrl, { fallback = '', allowDataImage = true } = {}) {
+    if (typeof sanitizeMediaUrl === 'function') {
+      return sanitizeMediaUrl(rawUrl, { fallback, allowDataImage });
+    }
+    const v = String(rawUrl || '').trim();
+    if (!v || /^(javascript|vbscript|data:text|data:image\/svg)/i.test(v)) return fallback;
+    return v;
   }
 
   function formatINR(num) {
@@ -206,33 +230,73 @@
     return false;
   }
 
-  function recordFailedAttempt() {
+  function generatePinSalt() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function saveSaltedAdminPin(pinVal) {
+    const salt = generatePinSalt();
+    const hash = await sha256Hex(`GZ_SALT_${salt}_${pinVal}`);
+    localStorage.setItem(ADMIN_PIN_SALT_KEY, salt);
+    localStorage.setItem(ADMIN_PIN_HASH_KEY, hash);
+    sessionStorage.setItem(SESSION_PIN_OK_KEY, '1');
+  }
+
+  async function verifyStoredAdminPin(pinVal) {
+    const savedHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
+    if (!savedHash) return false;
+    const salt = localStorage.getItem(ADMIN_PIN_SALT_KEY);
+    if (salt) {
+      const saltedHash = await sha256Hex(`GZ_SALT_${salt}_${pinVal}`);
+      return saltedHash === savedHash;
+    }
+    const legacyHash = await sha256Hex('GZ_BATCAVE_' + pinVal);
+    if (legacyHash === savedHash) {
+      await saveSaltedAdminPin(pinVal);
+      return true;
+    }
+    return false;
+  }
+
+  function recordFailedAttempt(isAdminTarget = false) {
     const g = getAuthGuard();
     g.fails = (Number(g.fails) || 0) + 1;
-    if (g.fails >= 5) {
+    if (g.fails >= 3) {
       g.lockLevel = (Number(g.lockLevel) || 0) + 1;
-      const lockMs = g.lockLevel >= 2 ? 300000 : 60000;
+      const lockMs = g.lockLevel >= 3 ? 900000 : g.lockLevel === 2 ? 300000 : 60000;
       g.lockedUntil = Date.now() + lockMs;
       g.fails = 0;
+      if (isAdminTarget) {
+        trackEvent('security_alert', `Admin lockout triggered (${Math.round(lockMs / 60000) || 1}m)`);
+      }
     }
     saveAuthGuard(g);
     refreshLockoutUI();
   }
 
-  async function isAdminAuthorized() {
+  async function isAdminAuthorized({ liveServer = false } = {}) {
     const { hasSupabase } = getCloudStatus();
     if (hasSupabase) {
       const session = await getSupabaseSession();
       if (!session || !session.user) return false;
       const email = String(session.user.email || '').toLowerCase();
-      if (!ADMIN_ALLOWLIST.includes(email)) return false;
+      if (!isAdminEmail(email)) return false;
+
+      if (liveServer) {
+        const srv = await verifyAdminServerAuth(ADMIN_ALLOWLIST);
+        if (!srv || !srv.authorized) return false;
+      }
+
       const pinHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
       if (pinHash && sessionStorage.getItem(SESSION_PIN_OK_KEY) !== '1') {
         return false;
       }
       return true;
     }
-    return sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
+    const localPin = localStorage.getItem(ADMIN_PIN_HASH_KEY);
+    return Boolean(localPin && sessionStorage.getItem(SESSION_AUTH_KEY) === '1');
   }
 
   function resetAdminIdleTimer() {
@@ -244,8 +308,23 @@
       await signOutAdminSupabase();
       closeAdminConsole();
       await updateAuthUI();
-      showToast('Admin session auto-locked after 15 min inactivity.', 'info');
-    }, 15 * 60 * 1000);
+      showToast('Admin session auto-locked after 10 min inactivity.', 'info');
+    }, 10 * 60 * 1000);
+  }
+
+  function startAdminWatchdog() {
+    if (adminWatchdogTimer) clearInterval(adminWatchdogTimer);
+    adminWatchdogTimer = setInterval(async () => {
+      if ($('#adminView')?.classList.contains('hidden')) return;
+      const ok = await isAdminAuthorized({ liveServer: true });
+      if (!ok) {
+        sessionStorage.removeItem(SESSION_AUTH_KEY);
+        sessionStorage.removeItem(SESSION_PIN_OK_KEY);
+        closeAdminConsole();
+        await updateAuthUI();
+        showToast('Security Check: Admin session expired or revoked. Please sign in again.', 'error');
+      }
+    }, 60000);
   }
 
   async function updateAuthUI() {
@@ -447,6 +526,7 @@
       sell_valuation_submit: detail ? `Sell Valuation (${detail})` : 'Submitted Sell Valuation',
       checkout_open: detail ? `Opened UPI Pay (${detail})` : 'Opened UPI Checkout',
       payment_verified: detail ? `Payment Verified (${detail})` : 'Payment Verified',
+      security_alert: detail ? `Security Alert: ${detail}` : 'Security Alert',
       ai_chat_open: 'Opened AI Store Assistant',
       ai_chat_query: detail ? `AI Chat: "${detail}"` : 'AI Store Chat Query'
     };
@@ -608,7 +688,7 @@
     return `
       <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 8) * 55}ms">
         <div class="id-thumb" data-inspect-id="${esc(item.id)}">
-          <img src="${esc(images[0])}" alt="${esc(item.title)}" loading="lazy" />
+          <img src="${esc(safeUrl(images[0]))}" alt="${esc(item.title)}" loading="lazy" />
           <div class="thumb-scrim"></div>
           <div class="badge-row-overlay">
             <span class="status-badge ${statusMeta.cls}">${statusMeta.label}</span>
@@ -843,7 +923,7 @@
         <div class="detail-grid">
           <div>
             <div class="gallery-main">
-              <img id="detailMainImg" src="${esc(images[0])}" alt="${esc(item.title)}" />
+              <img id="detailMainImg" src="${esc(safeUrl(images[0]))}" alt="${esc(item.title)}" />
             </div>
             ${
               images.length > 1
@@ -851,8 +931,8 @@
                     ${images
                       .map(
                         (src, idx) => `
-                        <button type="button" class="gallery-thumb ${idx === 0 ? 'active' : ''}" data-gallery-src="${esc(src)}">
-                          <img src="${esc(src)}" alt="Preview ${idx + 1}" />
+                        <button type="button" class="gallery-thumb ${idx === 0 ? 'active' : ''}" data-gallery-src="${esc(safeUrl(src))}">
+                          <img src="${esc(safeUrl(src))}" alt="Preview ${idx + 1}" />
                         </button>`
                       )
                       .join('')}
@@ -997,11 +1077,17 @@
   function setAuthModalMode(mode) {
     authMode = mode;
     pendingAdminStep2 = false;
+    pendingAdminMfa = null;
     $$('#authModeTabs .auth-mode-tab').forEach((t) => t.classList.toggle('active', t.dataset.authMode === mode));
 
     const isSignup = mode === 'signup';
     $('#authNameGroup')?.classList.toggle('hidden', !isSignup);
     if ($('#authNameInput')) $('#authNameInput').required = isSignup;
+    $('#batmanMfaGroup')?.classList.add('hidden');
+    if ($('#batmanMfaInput')) {
+      $('#batmanMfaInput').required = false;
+      $('#batmanMfaInput').value = '';
+    }
     $('#batmanPinGroup')?.classList.add('hidden');
     if ($('#batmanPinInput')) {
       $('#batmanPinInput').required = false;
@@ -1026,8 +1112,7 @@
         : 'Customers: Sign in with your account or Google. Admin: Enter official Admin ID & password.';
     }
     $('#authErrorMsg')?.classList.add('hidden');
-    $('#authLockoutBanner')?.classList.add('hidden');
-    if ($('#adminLoginSubmitBtn')) $('#adminLoginSubmitBtn').disabled = false;
+    refreshLockoutUI();
   }
 
   function loadQuickCustomerSession() {
@@ -1083,7 +1168,7 @@
     $('#customerAccountContent').innerHTML = `
       <div class="customer-card-head">
         <div class="customer-avatar">
-          ${photo ? `<img src="${esc(photo)}" alt="${esc(name)}" />` : esc(initial)}
+          ${photo ? `<img src="${esc(safeUrl(photo))}" alt="${esc(name)}" />` : esc(initial)}
         </div>
         <div style="flex:1;min-width:0;">
           <h3 style="margin:0;font-family:var(--font-display);font-size:1.1rem;">${esc(name)}</h3>
@@ -1487,7 +1572,7 @@
   }
 
   async function openAdminConsole() {
-    const authed = await isAdminAuthorized();
+    const authed = await isAdminAuthorized({ liveServer: true });
     if (!authed) {
       openLoginDialog();
       return;
@@ -1500,12 +1585,17 @@
     $('#adminMobileNav')?.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     resetAdminIdleTimer();
+    startAdminWatchdog();
     renderAdminDashboard();
     await updateAuthUI();
   }
 
   function closeAdminConsole() {
     if (adminIdleTimer) clearTimeout(adminIdleTimer);
+    if (adminWatchdogTimer) {
+      clearInterval(adminWatchdogTimer);
+      adminWatchdogTimer = null;
+    }
     if (analyticsRefreshTimer) {
       clearInterval(analyticsRefreshTimer);
       analyticsRefreshTimer = null;
@@ -2024,6 +2114,29 @@
       .join('');
   }
 
+  async function renderAdminSecurityPanel() {
+    const mfaBadge = $('#secBadgeMfa');
+    const enableBtn = $('#enableMfaBtn');
+    const disableBtn = $('#disableMfaBtn');
+    const enrollBox = $('#adminMfaEnrollBox');
+    if (!mfaBadge) return;
+
+    const status = await getAdminMfaStatus();
+    if (status.hasTotp) {
+      mfaBadge.textContent = status.currentLevel === 'aal2' ? 'ACTIVE (AAL2)' : 'ENROLLED';
+      mfaBadge.classList.add('is-on');
+      enableBtn?.classList.add('hidden');
+      disableBtn?.classList.remove('hidden');
+      if (disableBtn) disableBtn.dataset.factorId = status.factorId || '';
+      enrollBox?.classList.add('hidden');
+    } else {
+      mfaBadge.textContent = status.supported ? 'NOT SET' : 'UNAVAILABLE';
+      mfaBadge.classList.remove('is-on');
+      enableBtn?.classList.toggle('hidden', !status.supported);
+      disableBtn?.classList.add('hidden');
+    }
+  }
+
   function hydrateSettingsForm() {
     const cfg = getCloudStatus().cfg || {};
     $('#settingWhatsapp').value = state.settings.whatsapp || '919211914305';
@@ -2036,6 +2149,7 @@
     if ($('#settingVerifierUrl')) $('#settingVerifierUrl').value = state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '';
     $('#settingTagline').value = state.settings.tagline || '';
     $('#settingNewPasscode').value = '';
+    renderAdminSecurityPanel();
 
     $('#adminTermsList').innerHTML = state.terms
       .map(
@@ -2406,32 +2520,101 @@
       batCard.classList.add('is-error');
     };
 
+    function showPinStep2Dialog() {
+      pendingAdminStep2 = true;
+      $('#supabaseEmailGroup')?.classList.add('hidden');
+      $('#adminPasscodeInput')?.closest('.form-group')?.classList.add('hidden');
+      $('#batmanMfaGroup')?.classList.add('hidden');
+      if ($('#batmanMfaInput')) $('#batmanMfaInput').required = false;
+      $('#batmanPinGroup')?.classList.remove('hidden');
+      if ($('#batmanPinInput')) {
+        $('#batmanPinInput').required = true;
+        $('#batmanPinInput').focus();
+      }
+      if ($('#authSubmitLabel')) $('#authSubmitLabel').textContent = 'VERIFY DEVICE PIN';
+      if ($('#batmanSubtitle')) $('#batmanSubtitle').textContent = 'Admin Identity Verified • Enter Device Security PIN';
+      if (batStatus) batStatus.textContent = 'STEP 2B: DEVICE PIN';
+      refreshLockoutUI();
+    }
+
+    function showMfaStep2Dialog(factorId) {
+      pendingAdminMfa = { factorId };
+      $('#supabaseEmailGroup')?.classList.add('hidden');
+      $('#adminPasscodeInput')?.closest('.form-group')?.classList.add('hidden');
+      $('#batmanPinGroup')?.classList.add('hidden');
+      if ($('#batmanPinInput')) $('#batmanPinInput').required = false;
+      $('#batmanMfaGroup')?.classList.remove('hidden');
+      if ($('#batmanMfaInput')) {
+        $('#batmanMfaInput').required = true;
+        $('#batmanMfaInput').value = '';
+        $('#batmanMfaInput').focus();
+      }
+      if ($('#authSubmitLabel')) $('#authSubmitLabel').textContent = 'VERIFY 2FA OTP';
+      if ($('#batmanSubtitle')) $('#batmanSubtitle').textContent = 'Admin 2FA Active • Enter 6-Digit Authenticator OTP';
+      if (batStatus) batStatus.textContent = 'STEP 2: AUTHENTICATOR 2FA';
+      refreshLockoutUI();
+    }
+
     $('#adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       $('#authErrorMsg').classList.add('hidden');
+
+      if (refreshLockoutUI()) {
+        triggerBatError();
+        return;
+      }
 
       const { hasSupabase } = getCloudStatus();
       const rawId = ($('#adminEmailInput')?.value || '').trim();
       const pass = ($('#adminPasscodeInput')?.value || '').trim();
 
-      // Step 2 High-Security Batcave PIN Verification (Admin Only)
+      // Step 2A: Real Supabase TOTP Authenticator 2FA Challenge (Server-Enforced AAL2)
+      if (pendingAdminMfa && pendingAdminMfa.factorId) {
+        const otp = ($('#batmanMfaInput')?.value || '').replace(/\s+/g, '');
+        try {
+          await verifyAdminMfaTotp(pendingAdminMfa.factorId, otp);
+          pendingAdminMfa = null;
+          clearAuthFailures();
+          if (localStorage.getItem(ADMIN_PIN_HASH_KEY)) {
+            showPinStep2Dialog();
+            return;
+          }
+          $('#adminAuthDialog').close();
+          await openAdminConsole();
+          showToast('Authenticator 2FA Verified! Welcome, Admin.', 'success');
+        } catch (err) {
+          recordFailedAttempt(true);
+          triggerBatError();
+          $('#authErrorMsg').textContent = err.message || 'Invalid 6-digit Authenticator OTP.';
+          $('#authErrorMsg').classList.remove('hidden');
+          if (refreshLockoutUI()) {
+            await signOutAdminSupabase().catch(() => {});
+            setAuthModalMode('signin');
+          }
+        }
+        return;
+      }
+
+      // Step 2B: Salted Batcave Device PIN Verification (Admin Only)
       if (pendingAdminStep2) {
-        if (refreshLockoutUI()) return;
         const pinVal = ($('#batmanPinInput')?.value || '').trim();
-        const savedHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
-        const enteredHash = await sha256Hex('GZ_BATCAVE_' + pinVal);
-        if (enteredHash === savedHash) {
+        const pinOk = await verifyStoredAdminPin(pinVal);
+        if (pinOk) {
           clearAuthFailures();
           sessionStorage.setItem(SESSION_PIN_OK_KEY, '1');
           pendingAdminStep2 = false;
           $('#adminAuthDialog').close();
           await openAdminConsole();
-          showToast('Batcave 2FA Verified! Welcome, Admin.', 'success');
+          showToast('Security Vault Verified! Welcome, Admin.', 'success');
         } else {
-          recordFailedAttempt();
+          recordFailedAttempt(true);
           triggerBatError();
-          $('#authErrorMsg').textContent = 'Invalid Batcave Security PIN.';
+          $('#authErrorMsg').textContent = 'Invalid Device Security PIN.';
           $('#authErrorMsg').classList.remove('hidden');
+          if (refreshLockoutUI()) {
+            await signOutAdminSupabase().catch(() => {});
+            setAuthModalMode('signin');
+          }
         }
         return;
       }
@@ -2443,8 +2626,15 @@
         return;
       }
 
-      // Customer Create Account Mode (Firebase Auth — Enforces 1 New Account per Device ID)
+      // Customer Create Account Mode (Firebase Auth — Strictly blocks Admin emails from signup)
       if (authMode === 'signup') {
+        if (isAdminEmail(rawId)) {
+          recordFailedAttempt(true);
+          triggerBatError();
+          $('#authErrorMsg').textContent = 'Restricted Admin address cannot be registered here.';
+          $('#authErrorMsg').classList.remove('hidden');
+          return;
+        }
         const name = ($('#authNameInput')?.value || '').trim();
         if (!rawId.includes('@')) {
           triggerBatError();
@@ -2486,46 +2676,56 @@
       }
 
       // Unified Sign-In Mode:
-      // 1) Official Admin Auth (Supabase Auth — strictly separated from Customer Auth)
-      if (hasSupabase && rawId.includes('@')) {
+      // 1) Official Admin Auth (Isolated Fail-Closed Path — NEVER falls back to customer mode!)
+      if (isAdminEmail(rawId)) {
+        if (!hasSupabase) {
+          const pinHashExists = Boolean(localStorage.getItem(ADMIN_PIN_HASH_KEY));
+          if (pinHashExists && (await verifyStoredAdminPin(pass))) {
+            clearQuickCustomerSession();
+            clearAuthFailures();
+            sessionStorage.setItem(SESSION_AUTH_KEY, '1');
+            $('#adminAuthDialog').close();
+            await openAdminConsole();
+            showToast('Welcome to the Admin Console!', 'success');
+            return;
+          }
+          recordFailedAttempt(true);
+          triggerBatError();
+          $('#authErrorMsg').textContent = 'Cloud Admin Auth required or invalid security PIN.';
+          $('#authErrorMsg').classList.remove('hidden');
+          return;
+        }
+
         try {
           await signInAdminSupabase(rawId, pass);
           clearQuickCustomerSession();
           try { await global.firebase?.auth?.().signOut(); } catch {}
           currentCustomer = null;
 
-          const pinHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
-          if (pinHash) {
-            pendingAdminStep2 = true;
-            $('#supabaseEmailGroup')?.classList.add('hidden');
-            $('#adminPasscodeInput')?.closest('.form-group')?.classList.add('hidden');
-            $('#batmanPinGroup')?.classList.remove('hidden');
-            if ($('#batmanPinInput')) {
-              $('#batmanPinInput').required = true;
-              $('#batmanPinInput').focus();
-            }
-            if ($('#authSubmitLabel')) $('#authSubmitLabel').textContent = 'VERIFY BATCAVE PIN';
-            if ($('#batmanSubtitle')) $('#batmanSubtitle').textContent = 'Admin Identity Verified • Enter 2FA Security PIN';
-            if (batStatus) batStatus.textContent = 'STEP 2: BATCAVE 2FA';
-            refreshLockoutUI();
+          const srv = await verifyAdminServerAuth(ADMIN_ALLOWLIST);
+          if (!srv.authorized && srv.needsMfa && srv.factorId) {
+            showMfaStep2Dialog(srv.factorId);
+            return;
+          }
+          if (!srv.authorized) {
+            throw new Error('Server rejected Admin verification.');
+          }
+
+          if (localStorage.getItem(ADMIN_PIN_HASH_KEY)) {
+            showPinStep2Dialog();
             return;
           }
 
           clearAuthFailures();
           $('#adminAuthDialog').close();
           await openAdminConsole();
-          showToast('Welcome to the Batcave, Admin!', 'success');
-          return;
+          showToast('Verified Admin Access Granted!', 'success');
         } catch {
-          // Not an admin account on Supabase — proceed cleanly to Customer Sign-In
+          recordFailedAttempt(true);
+          triggerBatError();
+          $('#authErrorMsg').textContent = 'Invalid Admin credentials. Brute-force protection active.';
+          $('#authErrorMsg').classList.remove('hidden');
         }
-      } else if (!hasSupabase && pass === (state.settings.passcode || 'gamerzone123')) {
-        clearQuickCustomerSession();
-        clearAuthFailures();
-        sessionStorage.setItem(SESSION_AUTH_KEY, '1');
-        $('#adminAuthDialog').close();
-        await openAdminConsole();
-        showToast('Welcome to the Batcave, Admin!', 'success');
         return;
       }
 
@@ -3062,18 +3262,11 @@
 
       const newPin = $('#settingNewPasscode').value.trim();
       if (newPin) {
-        if (newPin.length < 4) {
-          showToast('Security PIN must be at least 4 characters.', 'error');
+        if (newPin.length < 6) {
+          showToast('High-Security Device PIN must be at least 6 characters.', 'error');
           return;
         }
-        const { hasSupabase } = getCloudStatus();
-        if (hasSupabase) {
-          const pinHash = await sha256Hex('GZ_BATCAVE_' + newPin);
-          localStorage.setItem(ADMIN_PIN_HASH_KEY, pinHash);
-          sessionStorage.setItem(SESSION_PIN_OK_KEY, '1');
-        } else {
-          state.settings.passcode = newPin;
-        }
+        await saveSaltedAdminPin(newPin);
         $('#settingNewPasscode').value = '';
       }
 
@@ -3084,6 +3277,82 @@
         showToast('Store settings updated!', 'success');
       } catch (err) {
         showToast(err.message || 'Settings save failed.', 'error');
+      }
+    });
+
+    // High-Security Admin Vault & Authenticator 2FA Controls
+    $('#enableMfaBtn')?.addEventListener('click', async () => {
+      try {
+        const res = await enrollAdminMfaTotp();
+        pendingAdminMfaEnrollId = res.factorId;
+        const qrEl = $('#adminMfaQrBox');
+        if (qrEl) {
+          qrEl.innerHTML = '';
+          if (typeof global.QRCode === 'function' && res.uri) {
+            new global.QRCode(qrEl, {
+              text: res.uri,
+              width: 138,
+              height: 138,
+              colorDark: '#060911',
+              colorLight: '#ffffff',
+              correctLevel: global.QRCode.CorrectLevel.M
+            });
+          }
+        }
+        if ($('#adminMfaSecretText')) $('#adminMfaSecretText').textContent = res.secret || '---';
+        if ($('#adminMfaVerifyCode')) $('#adminMfaVerifyCode').value = '';
+        $('#adminMfaEnrollBox')?.classList.remove('hidden');
+        showToast('Scan QR in Google Authenticator, then enter 6-digit OTP.', 'info');
+      } catch (err) {
+        showToast(err.message || 'Could not start 2FA setup.', 'error');
+      }
+    });
+
+    $('#cancelMfaEnrollBtn')?.addEventListener('click', () => {
+      pendingAdminMfaEnrollId = '';
+      $('#adminMfaEnrollBox')?.classList.add('hidden');
+    });
+
+    $('#verifyAdminMfaBtn')?.addEventListener('click', async () => {
+      const code = ($('#adminMfaVerifyCode')?.value || '').trim();
+      if (!pendingAdminMfaEnrollId) return;
+      try {
+        await verifyAdminMfaTotp(pendingAdminMfaEnrollId, code);
+        pendingAdminMfaEnrollId = '';
+        $('#adminMfaEnrollBox')?.classList.add('hidden');
+        await renderAdminSecurityPanel();
+        showToast('Google Authenticator 2FA is now ACTIVE!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Invalid 6-digit OTP code.', 'error');
+      }
+    });
+
+    $('#disableMfaBtn')?.addEventListener('click', async () => {
+      const factorId = $('#disableMfaBtn')?.dataset.factorId;
+      if (!factorId) return;
+      try {
+        await disableAdminMfaTotp(factorId);
+        await renderAdminSecurityPanel();
+        showToast('Authenticator 2FA disabled.', 'info');
+      } catch (err) {
+        showToast(err.message || 'Could not disable 2FA (AAL2 session required).', 'error');
+      }
+    });
+
+    $('#lockNowAdminBtn')?.addEventListener('click', () => {
+      $('#adminLogoutBtn')?.click();
+    });
+
+    $('#lockAllSessionsBtn')?.addEventListener('click', async () => {
+      try {
+        sessionStorage.removeItem(SESSION_AUTH_KEY);
+        sessionStorage.removeItem(SESSION_PIN_OK_KEY);
+        await signOutAllAdminSessions();
+        closeAdminConsole();
+        await updateAuthUI();
+        showToast('Signed out from ALL devices globally!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not revoke global sessions.', 'error');
       }
     });
 

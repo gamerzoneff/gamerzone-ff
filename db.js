@@ -374,8 +374,7 @@
         paytmVerifierUrl: '',
         dealCount: '480+',
         announcement: '100% Verified Bind Accounts • Live Video Check Available Before Payment • Instant Handover',
-        tagline: 'Buy clean, full-access Free Fire accounts — Evo Max vaults, OG Sakura & Criminal bundles, and Grandmaster IDs. Every account passes a live bind & recovery check before delivery.',
-        passcode: 'gamerzone123'
+        tagline: 'Buy clean, full-access Free Fire accounts — Evo Max vaults, OG Sakura & Criminal bundles, and Grandmaster IDs. Every account passes a live bind & recovery check before delivery.'
       },
       ids: seededIds,
       proofs: seededProofs,
@@ -452,7 +451,40 @@
     }
   }
 
-  /* ===================== SUPABASE CLOUD MAPPERS ===================== */
+  /* ===================== SECURITY SANITIZATION & MAPPERS ===================== */
+
+  const ADMIN_EMAILS_DEFAULT = ['alokbarman135577@gmail.com', 'alokkumar130325@gmail.com'];
+
+  function sanitizeMediaUrl(rawUrl, { fallback = '', allowDataImage = true } = {}) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return fallback;
+    if (/^(javascript|vbscript|data:text|data:application|data:image\/svg)/i.test(val)) {
+      return fallback;
+    }
+    if (allowDataImage && /^data:image\/(?:png|jpeg|jpg|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(val)) {
+      return val;
+    }
+    if (val.startsWith('/') && !val.startsWith('//')) {
+      return val;
+    }
+    if (/^assets\/[A-Za-z0-9_.\-/]+$/i.test(val)) {
+      return '/' + val;
+    }
+    try {
+      const parsed = new URL(val);
+      if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/i.test(parsed.hostname))) {
+        return parsed.href;
+      }
+    } catch {
+      return fallback;
+    }
+    return fallback;
+  }
+
+  function sanitizeImageList(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map((u) => sanitizeMediaUrl(u)).filter(Boolean);
+  }
 
   function mapRowToId(row) {
     return {
@@ -472,7 +504,7 @@
       evoGuns: Array.isArray(row.evo_guns) ? row.evo_guns : [],
       bundles: Array.isArray(row.bundles) ? row.bundles : [],
       notes: row.notes || '',
-      images: Array.isArray(row.images) ? row.images : [],
+      images: sanitizeImageList(row.images),
       createdAt: Number(row.created_at) || Date.now()
     };
   }
@@ -495,7 +527,7 @@
       evo_guns: item.evoGuns || [],
       bundles: item.bundles || [],
       notes: item.notes || '',
-      images: item.images || [],
+      images: sanitizeImageList(item.images),
       created_at: item.createdAt || Date.now()
     };
   }
@@ -509,7 +541,7 @@
       buyer: row.buyer || '',
       date: row.date || '',
       note: row.note || '',
-      image: row.image || '',
+      image: sanitizeMediaUrl(row.image),
       createdAt: Number(row.created_at) || Date.now()
     };
   }
@@ -523,7 +555,7 @@
       buyer: proof.buyer || '',
       date: proof.date || '',
       note: proof.note || '',
-      image: proof.image || '',
+      image: sanitizeMediaUrl(proof.image),
       created_at: proof.createdAt || Date.now()
     };
   }
@@ -569,8 +601,7 @@
               deal_count: sRow.deal_count,
               dealCount: sRow.deal_count || defaults.settings.dealCount,
               announcement: sRow.announcement || defaults.settings.announcement,
-              tagline: sRow.tagline || defaults.settings.tagline,
-              passcode: defaults.settings.passcode
+              tagline: sRow.tagline || defaults.settings.tagline
             }
           : defaults.settings
       };
@@ -587,6 +618,7 @@
   async function upsertIdListing(item, allIds) {
     const sb = getSupabaseClient();
     if (!sb) return;
+    await assertAdminWriteSession();
     if (item.featured && Array.isArray(allIds)) {
       await sb.from('ff_ids').update({ featured: false }).neq('id', item.id);
     }
@@ -597,6 +629,7 @@
   async function deleteIdListing(id) {
     const sb = getSupabaseClient();
     if (!sb) return;
+    await assertAdminWriteSession();
     const { error } = await sb.from('ff_ids').delete().eq('id', id);
     if (error) throw error;
   }
@@ -604,6 +637,7 @@
   async function upsertDealProof(proof) {
     const sb = getSupabaseClient();
     if (!sb) return;
+    await assertAdminWriteSession();
     const { error } = await sb.from('deal_proofs').upsert(mapProofToRow(proof));
     if (error) throw error;
   }
@@ -611,11 +645,16 @@
   async function deleteDealProof(id) {
     const sb = getSupabaseClient();
     if (!sb) return;
+    await assertAdminWriteSession();
     const { error } = await sb.from('deal_proofs').delete().eq('id', id);
     if (error) throw error;
   }
 
   async function saveSiteSettings(settings) {
+    const sb = getSupabaseClient();
+    if (sb) {
+      await assertAdminWriteSession();
+    }
     if (global.GZConfig && global.GZConfig.saveCloudConfigOverride) {
       const curCfg = global.GZConfig.getCloudConfig();
       global.GZConfig.saveCloudConfigOverride({
@@ -625,7 +664,6 @@
         paytmVerifierUrl: settings.paytmVerifierUrl !== undefined ? settings.paytmVerifierUrl : curCfg.paytmVerifierUrl
       });
     }
-    const sb = getSupabaseClient();
     if (!sb) return;
     const baseRow = {
       id: 1,
@@ -649,6 +687,7 @@
   async function addTermRule(term, sortOrder) {
     const sb = getSupabaseClient();
     if (!sb) return;
+    await assertAdminWriteSession();
     const { error } = await sb.from('terms_rules').upsert({
       id: term.id,
       title: term.title,
@@ -661,6 +700,7 @@
   async function deleteTermRule(id) {
     const sb = getSupabaseClient();
     if (!sb) return;
+    await assertAdminWriteSession();
     const { error } = await sb.from('terms_rules').delete().eq('id', id);
     if (error) throw error;
   }
@@ -668,6 +708,7 @@
   async function syncStateToSupabase(state) {
     const sb = getSupabaseClient();
     if (!sb) throw new Error('Supabase is not configured.');
+    await assertAdminWriteSession();
 
     await saveSiteSettings(state.settings);
 
@@ -691,7 +732,7 @@
     }
   }
 
-  /* ===================== SUPABASE AUTH ===================== */
+  /* ===================== SUPABASE ADMIN AUTH & MFA ===================== */
 
   async function getSupabaseSession() {
     const sb = getSupabaseClient();
@@ -700,11 +741,83 @@
     return data ? data.session : null;
   }
 
+  async function assertAdminWriteSession() {
+    const sb = getSupabaseClient();
+    if (!sb) return null;
+    const { data, error } = await sb.auth.getUser();
+    const email = String(data?.user?.email || '').toLowerCase();
+    if (error || !data?.user || !ADMIN_EMAILS_DEFAULT.includes(email)) {
+      throw new Error('Unauthorized: Live verified Admin session required.');
+    }
+    return data.user;
+  }
+
+  async function verifyAdminServerAuth(allowlist = ADMIN_EMAILS_DEFAULT) {
+    const sb = getSupabaseClient();
+    if (!sb) return { authorized: false, needsMfa: false, email: '', reason: 'no_supabase' };
+
+    const { data: userData, error: userErr } = await sb.auth.getUser();
+    const user = userData?.user || null;
+    const email = String(user?.email || '').toLowerCase();
+    if (userErr || !user || !allowlist.includes(email)) {
+      if (user) await sb.auth.signOut().catch(() => {});
+      return { authorized: false, needsMfa: false, email: '', reason: 'not_allowlisted' };
+    }
+
+    // Verify Postgres allowlist helper if RPC exists
+    try {
+      const { data: rpcAdmin, error: rpcErr } = await sb.rpc('is_admin');
+      if (!rpcErr && rpcAdmin === false) {
+        await sb.auth.signOut().catch(() => {});
+        return { authorized: false, needsMfa: false, email: '', reason: 'db_denied' };
+      }
+    } catch {
+      // Fall back gracefully if older SQL schema hasn't exposed rpc/is_admin
+    }
+
+    let currentLevel = 'aal1';
+    let nextLevel = 'aal1';
+    let factorId = '';
+    try {
+      const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal) {
+        currentLevel = aal.currentLevel || 'aal1';
+        nextLevel = aal.nextLevel || 'aal1';
+      }
+      if (nextLevel === 'aal2' && currentLevel !== 'aal2') {
+        const { data: fData } = await sb.auth.mfa.listFactors();
+        const verifiedTotp = (fData?.totp || []).find((f) => f.status === 'verified');
+        factorId = verifiedTotp?.id || '';
+        return {
+          authorized: false,
+          needsMfa: Boolean(factorId),
+          factorId,
+          currentLevel,
+          nextLevel,
+          email
+        };
+      }
+    } catch {
+      // MFA API optional
+    }
+
+    return { authorized: true, needsMfa: false, factorId: '', currentLevel, nextLevel, email };
+  }
+
   async function signInAdminSupabase(email, password) {
     const sb = getSupabaseClient();
     if (!sb) throw new Error('Supabase not configured');
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!ADMIN_EMAILS_DEFAULT.includes(cleanEmail)) {
+      throw new Error('Unauthorized admin email.');
+    }
+    const { data, error } = await sb.auth.signInWithPassword({ email: cleanEmail, password });
     if (error) throw error;
+    const signedEmail = String(data?.user?.email || '').toLowerCase();
+    if (!ADMIN_EMAILS_DEFAULT.includes(signedEmail)) {
+      await sb.auth.signOut().catch(() => {});
+      throw new Error('Unauthorized account blocked.');
+    }
     return data.session;
   }
 
@@ -712,6 +825,76 @@
     const sb = getSupabaseClient();
     if (!sb) return;
     await sb.auth.signOut();
+  }
+
+  async function signOutAllAdminSessions() {
+    const sb = getSupabaseClient();
+    if (!sb) return;
+    await sb.auth.signOut({ scope: 'global' });
+  }
+
+  async function getAdminMfaStatus() {
+    const sb = getSupabaseClient();
+    if (!sb || !sb.auth?.mfa) return { supported: false, hasTotp: false, factorId: '', currentLevel: 'aal1', nextLevel: 'aal1' };
+    try {
+      const [{ data: fData }, { data: aal }] = await Promise.all([
+        sb.auth.mfa.listFactors(),
+        sb.auth.mfa.getAuthenticatorAssuranceLevel()
+      ]);
+      const verified = (fData?.totp || []).filter((f) => f.status === 'verified');
+      return {
+        supported: true,
+        hasTotp: verified.length > 0,
+        factorId: verified[0]?.id || '',
+        currentLevel: aal?.currentLevel || 'aal1',
+        nextLevel: aal?.nextLevel || 'aal1',
+        factors: verified
+      };
+    } catch {
+      return { supported: false, hasTotp: false, factorId: '', currentLevel: 'aal1', nextLevel: 'aal1' };
+    }
+  }
+
+  async function enrollAdminMfaTotp() {
+    const sb = getSupabaseClient();
+    if (!sb || !sb.auth?.mfa) throw new Error('Supabase MFA not available.');
+    await assertAdminWriteSession();
+    const { data: existing } = await sb.auth.mfa.listFactors();
+    const unverified = (existing?.all || []).filter((f) => f.factor_type === 'totp' && f.status !== 'verified');
+    for (const f of unverified) {
+      await sb.auth.mfa.unenroll({ factorId: f.id }).catch(() => {});
+    }
+    const { data, error } = await sb.auth.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: 'GamerZone-Admin-' + String(Date.now()).slice(-4)
+    });
+    if (error) throw error;
+    return {
+      factorId: data.id,
+      uri: data.totp?.uri || '',
+      secret: data.totp?.secret || ''
+    };
+  }
+
+  async function verifyAdminMfaTotp(factorId, code) {
+    const sb = getSupabaseClient();
+    if (!sb || !sb.auth?.mfa) throw new Error('Supabase MFA not available.');
+    const cleanCode = String(code || '').replace(/\s+/g, '');
+    if (!/^\d{6}$/.test(cleanCode)) throw new Error('Enter a valid 6-digit Authenticator code.');
+    const { data, error } = await sb.auth.mfa.challengeAndVerify({
+      factorId,
+      code: cleanCode
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function disableAdminMfaTotp(factorId) {
+    const sb = getSupabaseClient();
+    if (!sb || !sb.auth?.mfa) throw new Error('Supabase MFA not available.');
+    await assertAdminWriteSession();
+    const { error } = await sb.auth.mfa.unenroll({ factorId });
+    if (error) throw error;
   }
 
   /* ===================== MEDIA UPLOAD (CLOUDINARY + FALLBACK) ===================== */
@@ -1215,6 +1398,9 @@
 
     const sb = getSupabaseClient();
     if (!sb || !ordersSchemaReady) return row;
+    if (order.isAdminAction) {
+      await assertAdminWriteSession();
+    }
 
     try {
       const { error } = await sb.from('customer_orders').upsert(row);
@@ -1237,6 +1423,7 @@
 
     const sb = getSupabaseClient();
     if (!sb || !ordersSchemaReady) return;
+    await assertAdminWriteSession();
     const { error } = await sb.from('customer_orders').delete().eq('id', id);
     if (error && !isMissingRelationErr(error)) throw error;
   }
@@ -1255,9 +1442,17 @@
     addTermRule,
     deleteTermRule,
     syncStateToSupabase,
+    sanitizeMediaUrl,
     getSupabaseSession,
+    verifyAdminServerAuth,
+    assertAdminWriteSession,
     signInAdminSupabase,
     signOutAdminSupabase,
+    signOutAllAdminSessions,
+    getAdminMfaStatus,
+    enrollAdminMfaTotp,
+    verifyAdminMfaTotp,
+    disableAdminMfaTotp,
     compressImageFile,
     uploadMediaImage,
     getOrCreateDeviceId,

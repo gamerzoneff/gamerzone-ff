@@ -141,19 +141,19 @@
   <meta name="theme-color" content="#060911" />
   <meta name="msapplication-TileColor" content="#060911" />
   <meta name="msapplication-TileImage" content="/assets/icon-192.png" />
-  <link rel="icon" href="/favicon.ico?v=20261203s" sizes="any" />
-  <link rel="shortcut icon" href="/favicon.ico?v=20261203s" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203s" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203s" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203s" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203s" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203s" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203s" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203s" />
+  <link rel="icon" href="/favicon.ico?v=20261203t" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico?v=20261203t" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203t" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203t" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203t" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203t" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203t" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203t" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203t" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261203s" />
+  <link rel="stylesheet" href="/styles.css?v=20261203t" />
 </head>
 <body class="is-booting">
   <!-- Boot Loading Screen with Dancing Character -->
@@ -1456,13 +1456,75 @@
                   <textarea id="settingTagline" class="input-control" rows="2"></textarea>
                 </div>
                 <div class="form-group">
-                  <label for="settingNewPasscode">Extra Admin Security PIN (Optional)</label>
-                  <input type="password" id="settingNewPasscode" class="input-control" placeholder="Set 4–8 char PIN (blank to keep current)" />
+                  <label for="settingNewPasscode">Extra Device Security PIN (Optional)</label>
+                  <input type="password" id="settingNewPasscode" class="input-control" placeholder="Set 6–12 char Device PIN (blank to keep current)" />
                 </div>
               </div>
 
               <button type="submit" class="btn btn-primary btn-full">Save Store Settings</button>
             </form>
+
+            <!-- High-Security Admin Vault & Authenticator 2FA -->
+            <div class="security-vault-card" id="adminSecurityPanel">
+              <div class="form-section-head">
+                <span class="step-pill">HIGH SECURITY</span>
+                <h3>Admin Vault &amp; 2FA Protection</h3>
+              </div>
+              <p class="muted-text" style="margin:4px 0 10px;font-size:0.8rem;">
+                Google Authenticator (TOTP 2FA) on karne par bina 6-digit OTP ke koi password jaankar bhi Admin Panel login nahi kar payega.
+              </p>
+
+              <div class="sec-status-grid">
+                <div class="sec-status-item">
+                  <span>Server JWT + Allowlist</span>
+                  <strong class="sec-badge is-on" id="secBadgeJwt">ACTIVE</strong>
+                </div>
+                <div class="sec-status-item">
+                  <span>Authenticator 2FA</span>
+                  <strong class="sec-badge" id="secBadgeMfa">Checking...</strong>
+                </div>
+                <div class="sec-status-item">
+                  <span>Anti-Bruteforce Lockout</span>
+                  <strong class="sec-badge is-on" id="secBadgeLock">3 Fails = Lock</strong>
+                </div>
+                <div class="sec-status-item">
+                  <span>Idle Auto-Lock</span>
+                  <strong class="sec-badge is-on">10 Min</strong>
+                </div>
+              </div>
+
+              <div class="sec-action-row">
+                <button type="button" class="btn btn-confirm-pay btn-sm" id="enableMfaBtn">Enable Google Authenticator 2FA</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="disableMfaBtn">Disable 2FA</button>
+                <button type="button" class="btn btn-outline btn-sm" id="lockNowAdminBtn">Lock Admin Now</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="lockAllSessionsBtn">Sign Out All Devices</button>
+              </div>
+
+              <div class="mfa-enroll-box hidden" id="adminMfaEnrollBox">
+                <p class="muted-text" style="margin:0 0 8px;font-size:0.8rem;">
+                  Google Authenticator / Authy app se QR scan karein, phir 6-digit code enter karke Verify karein:
+                </p>
+                <div class="mfa-enroll-flex">
+                  <div class="mfa-qr-wrap" id="adminMfaQrBox"></div>
+                  <div class="mfa-enroll-form">
+                    <div class="mfa-secret-line">Secret: <code id="adminMfaSecretText">---</code></div>
+                    <input
+                      type="text"
+                      id="adminMfaVerifyCode"
+                      class="input-control"
+                      inputmode="numeric"
+                      maxlength="6"
+                      placeholder="6-digit OTP code"
+                      autocomplete="one-time-code"
+                    />
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-primary btn-sm" id="verifyAdminMfaBtn">Verify &amp; Activate 2FA</button>
+                      <button type="button" class="btn btn-ghost btn-sm" id="cancelMfaEnrollBtn">Cancel</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="admin-card">
@@ -1628,6 +1690,20 @@
               <input type="password" id="adminPasscodeInput" class="input-control batman-input" placeholder="Enter password..." required autocomplete="current-password" />
               <button type="button" class="pass-eye-btn" id="togglePassVisBtn" aria-label="Show or hide password">👁</button>
             </div>
+          </div>
+
+          <!-- High-Security Server Authenticator 2FA (AAL2) -->
+          <div class="form-group hidden" id="batmanMfaGroup">
+            <label for="batmanMfaInput">Step 2: Google Authenticator 6-Digit OTP (Admin 2FA)</label>
+            <input
+              type="text"
+              id="batmanMfaInput"
+              class="input-control batman-input"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="Enter 6-digit Authenticator code..."
+              autocomplete="one-time-code"
+            />
           </div>
 
           <!-- High-Security 2nd Factor Batcave PIN (Admin Only, if enabled) -->
@@ -1833,9 +1909,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="/config.js?v=20261203s"></script>
-  <script src="/demo-assets.js?v=20261203s"></script>
-  <script src="/db.js?v=20261203s"></script>
-  <script src="/app.js?v=20261203s"></script>
+  <script src="/config.js?v=20261203t"></script>
+  <script src="/demo-assets.js?v=20261203t"></script>
+  <script src="/db.js?v=20261203t"></script>
+  <script src="/app.js?v=20261203t"></script>
 </body>
 </html>

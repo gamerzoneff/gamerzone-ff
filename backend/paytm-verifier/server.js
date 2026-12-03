@@ -18,7 +18,7 @@ const VERIFIER_SHARED_KEY = (process.env.VERIFIER_SHARED_KEY || '').trim();
 
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
-  'https://gamerzone-ff.web.app,https://gamerzone-ff.firebaseapp.com'
+  'https://gamerzoneid.store,https://www.gamerzoneid.store,https://gamerzone-ff.web.app,https://gamerzone-ff.firebaseapp.com'
 )
   .split(',')
   .map((s) => s.trim())
@@ -314,6 +314,14 @@ async function scanGmailForPaytmPayment({ orderCode, expectedAmount, createdAtMs
 }
 
 const app = express();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex');
+  next();
+});
 app.use(express.json({ limit: '32kb' }));
 app.use(express.text({ type: 'text/plain', limit: '32kb' }));
 app.use((req, res, next) => {
