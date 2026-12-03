@@ -1586,23 +1586,40 @@ body:has(dialog[open]) {
 }
 
 .id-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 1.5px solid rgba(239, 35, 60, 0.62);
   border-radius: var(--radius-md);
   overflow: hidden;
+  box-shadow: 0 0 15px rgba(239, 35, 60, 0.24), inset 0 0 12px rgba(239, 35, 60, 0.08);
+  animation: idNeonGlow 3.2s ease-in-out infinite alternate;
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .id-card:hover {
-  border-color: var(--border-strong);
+  border-color: #ff4d63;
   transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 26px rgba(239, 35, 60, 0.54), 0 16px 36px rgba(0, 0, 0, 0.42), inset 0 0 14px rgba(255, 77, 99, 0.14);
 }
 
 .id-card.is-sold {
   opacity: 0.78;
+  animation: none;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+@keyframes idNeonGlow {
+  0% {
+    border-color: rgba(239, 35, 60, 0.48);
+    box-shadow: 0 0 11px rgba(239, 35, 60, 0.18), inset 0 0 8px rgba(239, 35, 60, 0.05);
+  }
+  100% {
+    border-color: rgba(255, 68, 92, 0.84);
+    box-shadow: 0 0 22px rgba(239, 35, 60, 0.42), inset 0 0 14px rgba(239, 35, 60, 0.12);
+  }
 }
 
 .id-thumb {
@@ -3744,11 +3761,16 @@ body:has(dialog[open]) {
   white-space: nowrap;
 }
 
-.order-pending { background: var(--gold-soft); color: var(--gold); }
-.order-paid { background: var(--indigo-soft); color: var(--indigo); }
-.order-handover { background: var(--ember-soft); color: var(--ember); }
-.order-delivered { background: var(--emerald-soft); color: var(--emerald); }
-.order-cancelled { background: var(--danger-soft); color: #fca5a5; }
+.order-pending { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 184, 46, 0.45); box-shadow: 0 0 10px rgba(245, 184, 46, 0.22); }
+.order-paid { background: var(--indigo-soft); color: var(--indigo); border: 1px solid rgba(129, 140, 248, 0.45); box-shadow: 0 0 10px rgba(129, 140, 248, 0.22); }
+.order-handover { background: var(--ember-soft); color: var(--ember); border: 1px solid rgba(239, 35, 60, 0.55); box-shadow: 0 0 12px rgba(239, 35, 60, 0.3); }
+.order-delivered { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(239, 35, 60, 0.55); box-shadow: 0 0 12px rgba(239, 35, 60, 0.3); }
+.order-cancelled { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+#customerOrdersContent .admin-row {
+  border: 1px solid rgba(239, 35, 60, 0.48);
+  box-shadow: 0 0 16px rgba(239, 35, 60, 0.18), inset 0 0 10px rgba(239, 35, 60, 0.06);
+}
 
 /* Mobile-First Two-Step Paytm UPI Checkout Modal */
 .modal-checkout {

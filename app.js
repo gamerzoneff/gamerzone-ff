@@ -664,16 +664,61 @@
       grid.innerHTML = list.map((item, idx) => buildIdCardMarkup(item, idx)).join('');
     }
 
-    // Also show top IDs on Home Page
+    // Also show up to 15 IDs on Home Page in a session-stable random order
+    // (Same order on page refresh; fresh random order after closing & reopening the site)
     const homeIdsEl = $('#homeIdsPreview');
     const homeIdsWrap = $('#homeIdsSection');
     if (homeIdsEl && homeIdsWrap) {
-      const homeSlice = [...state.ids]
-        .sort((a, b) => (a.status === 'available' ? -1 : 1) - (b.status === 'available' ? -1 : 1))
-        .slice(0, 3);
+      const seed = getSessionShuffleSeed();
+      const availIds = shuffleWithSeed(
+        state.ids.filter((x) => x.status === 'available'),
+        seed
+      );
+      const otherIds = shuffleWithSeed(
+        state.ids.filter((x) => x.status !== 'available'),
+        seed + 7
+      );
+      const homeSlice = [...availIds, ...otherIds].slice(0, 15);
       homeIdsWrap.classList.toggle('hidden', homeSlice.length === 0);
       homeIdsEl.innerHTML = homeSlice.map((item, idx) => buildIdCardMarkup(item, idx)).join('');
     }
+  }
+
+  const HOME_SHUFFLE_SEED_KEY = 'gz_home_shuffle_seed_v1';
+
+  function getSessionShuffleSeed() {
+    try {
+      const existing = sessionStorage.getItem(HOME_SHUFFLE_SEED_KEY);
+      if (existing && /^\d+$/.test(existing)) return Number(existing);
+      let next = 0;
+      if (global.crypto && global.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        global.crypto.getRandomValues(arr);
+        next = arr[0] || 1;
+      } else {
+        next = Math.floor(Math.random() * 0xffffffff) || 1;
+      }
+      sessionStorage.setItem(HOME_SHUFFLE_SEED_KEY, String(next));
+      return next;
+    } catch {
+      return 1337;
+    }
+  }
+
+  function shuffleWithSeed(items, seed) {
+    const arr = [...items];
+    let t = seed >>> 0;
+    const rand = () => {
+      t = (t + 0x6d2b79f5) | 0;
+      let r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
   }
 
   function buildProofCardMarkup(proof, idx) {
