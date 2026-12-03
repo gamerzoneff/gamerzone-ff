@@ -141,19 +141,19 @@
   <meta name="theme-color" content="#060911" />
   <meta name="msapplication-TileColor" content="#060911" />
   <meta name="msapplication-TileImage" content="/assets/icon-192.png" />
-  <link rel="icon" href="/favicon.ico?v=20261203q" sizes="any" />
-  <link rel="shortcut icon" href="/favicon.ico?v=20261203q" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203q" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203q" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203q" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203q" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203q" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203q" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203q" />
+  <link rel="icon" href="/favicon.ico?v=20261203r" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico?v=20261203r" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203r" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203r" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203r" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203r" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203r" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203r" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203r" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261203q" />
+  <link rel="stylesheet" href="/styles.css?v=20261203r" />
 </head>
 <body class="is-booting">
   <!-- Boot Loading Screen with Dancing Character -->
@@ -898,54 +898,87 @@
 
   <!-- ADMIN PANEL VIEW -->
   <section id="adminView" class="admin-view hidden" aria-label="Admin Panel">
+    <!-- Compact Sticky Admin Bar with 3-Line Menu Trigger -->
     <div class="container admin-shell">
       <div class="admin-topbar">
         <div class="admin-topbar-left">
-          <div class="admin-badge-row">
-            <span class="admin-badge">ADMIN CONSOLE</span>
-            <span class="cloud-badge" id="cloudStatusBadge">CLOUD LIVE</span>
+          <button
+            type="button"
+            id="adminMenuBtn"
+            class="admin-menu-btn"
+            aria-label="Open Admin Menu"
+            aria-expanded="false"
+            aria-controls="adminDrawer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
+          </button>
+          <div class="admin-brand-compact">
+            <h1>Admin <span id="adminActiveTabLabel" class="admin-active-pill">Overview</span></h1>
           </div>
-          <h1>GamerZone FF Control Center</h1>
         </div>
         <div class="admin-topbar-actions">
           <button type="button" class="btn btn-outline btn-sm" id="backToStoreBtn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            <span>Live Store</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>Store</span>
           </button>
-          <button type="button" class="btn btn-danger btn-sm" id="adminLogoutBtn">Lock Panel</button>
+          <button type="button" class="btn btn-danger btn-sm" id="adminLogoutBtn">Lock</button>
         </div>
       </div>
 
-      <div class="admin-tabs" role="tablist">
-        <button type="button" class="admin-tab active" data-admin-tab="dashboard">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span>Overview</span>
-        </button>
-        <button type="button" class="admin-tab" data-admin-tab="upload-id">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-          <span>Upload ID</span>
-        </button>
-        <button type="button" class="admin-tab" data-admin-tab="manage-ids">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M15 11h.01M18 13h.01"/></svg>
-          <span>Manage IDs</span>
-        </button>
-        <button type="button" class="admin-tab" data-admin-tab="manage-proofs">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-          <span>Deal Proofs</span>
-        </button>
-        <button type="button" class="admin-tab" data-admin-tab="orders">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          <span>Orders</span>
-        </button>
-        <button type="button" class="admin-tab" data-admin-tab="analytics">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
-          <span>Analytics</span>
-        </button>
-        <button type="button" class="admin-tab" data-admin-tab="settings">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Settings</span>
-        </button>
-      </div>
+      <!-- 3-Line Slide-Out Admin Navigation Drawer -->
+      <div id="adminDrawerBackdrop" class="admin-drawer-backdrop hidden" aria-hidden="true"></div>
+      <aside id="adminDrawer" class="admin-drawer hidden" aria-label="Admin Navigation Menu">
+        <div class="admin-drawer-head">
+          <div>
+            <div class="admin-badge-row">
+              <span class="admin-badge">GAMERZONE ADMIN</span>
+              <span class="cloud-badge" id="cloudStatusBadge">CLOUD LIVE</span>
+            </div>
+            <strong>Control Menu</strong>
+          </div>
+          <button type="button" id="adminDrawerCloseBtn" class="icon-close" aria-label="Close Menu">✕</button>
+        </div>
+
+        <div class="admin-drawer-nav" role="tablist">
+          <button type="button" class="admin-drawer-item active" data-admin-tab="dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <div><strong>Overview</strong><span>KPIs &amp; quick shortcuts</span></div>
+          </button>
+          <button type="button" class="admin-drawer-item" data-admin-tab="upload-id">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            <div><strong>Upload ID</strong><span>Add FF ID &amp; 20 screenshots</span></div>
+          </button>
+          <button type="button" class="admin-drawer-item" data-admin-tab="manage-ids">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M15 11h.01M18 13h.01"/></svg>
+            <div><strong>Manage IDs</strong><span>Mark Sold, edit or delete</span></div>
+          </button>
+          <button type="button" class="admin-drawer-item" data-admin-tab="manage-proofs">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <div><strong>Deal Proofs</strong><span>YouTube link &amp; customer note</span></div>
+          </button>
+          <button type="button" class="admin-drawer-item" data-admin-tab="orders">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <div><strong>Orders</strong><span>Customer UPI payments &amp; status</span></div>
+          </button>
+          <button type="button" class="admin-drawer-item" data-admin-tab="analytics">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+            <div><strong>Live Analytics</strong><span>Visitors, states &amp; activity</span></div>
+          </button>
+          <button type="button" class="admin-drawer-item" data-admin-tab="settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <div><strong>Settings &amp; UPI</strong><span>WhatsApp, UPI payee &amp; terms</span></div>
+          </button>
+        </div>
+
+        <div class="admin-drawer-foot">
+          <button type="button" class="btn btn-outline btn-full btn-sm" id="drawerLiveStoreBtn">← Back to Live Store</button>
+          <button type="button" class="btn btn-danger btn-full btn-sm" id="drawerLockAdminBtn">Lock Admin Panel</button>
+        </div>
+      </aside>
 
       <!-- TAB 1: Dashboard Overview -->
       <div class="admin-panel active" id="tab-dashboard">
@@ -1834,9 +1867,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="/config.js?v=20261203q"></script>
-  <script src="/demo-assets.js?v=20261203q"></script>
-  <script src="/db.js?v=20261203q"></script>
-  <script src="/app.js?v=20261203q"></script>
+  <script src="/config.js?v=20261203r"></script>
+  <script src="/demo-assets.js?v=20261203r"></script>
+  <script src="/db.js?v=20261203r"></script>
+  <script src="/app.js?v=20261203r"></script>
 </body>
 </html>

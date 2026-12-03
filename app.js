@@ -1507,10 +1507,34 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  const ADMIN_TAB_TITLES = {
+    dashboard: 'Overview',
+    'upload-id': 'Upload ID',
+    'manage-ids': 'Manage IDs',
+    'manage-proofs': 'Deal Proofs',
+    orders: 'Orders',
+    analytics: 'Analytics',
+    settings: 'Settings'
+  };
+
+  function setAdminDrawerOpen(open) {
+    const drawer = $('#adminDrawer');
+    const backdrop = $('#adminDrawerBackdrop');
+    const menuBtn = $('#adminMenuBtn');
+    if (!drawer || !backdrop) return;
+    drawer.classList.toggle('hidden', !open);
+    backdrop.classList.toggle('hidden', !open);
+    menuBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   function switchAdminTab(tabName) {
-    $$('.admin-tab').forEach((btn) => btn.classList.toggle('active', btn.dataset.adminTab === tabName));
+    setAdminDrawerOpen(false);
+    $$('#adminDrawer .admin-drawer-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.adminTab === tabName));
     $$('#adminMobileNav .mobile-nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.adminTab === tabName));
     $$('.admin-panel').forEach((panel) => panel.classList.toggle('active', panel.id === `tab-${tabName}`));
+    if ($('#adminActiveTabLabel')) {
+      $('#adminActiveTabLabel').textContent = ADMIN_TAB_TITLES[tabName] || 'Overview';
+    }
 
     if (analyticsRefreshTimer) {
       clearInterval(analyticsRefreshTimer);
@@ -1715,7 +1739,7 @@
         const st = getOrderStatusMeta(o.status);
         return `
           <div class="admin-row">
-            <div class="admin-row-info" style="flex:1;min-width:200px;">
+            <div class="admin-row-info" style="flex:1;min-width:0;">
               <h4>${esc(o.order_code)} — ${esc(o.item_title)}</h4>
               <div class="admin-row-sub">
                 ${esc(o.customer_email || o.device_id || 'Guest')} • ${formatINR(o.price)} • ${formatTimeAgo(o.created_at)}
@@ -2476,12 +2500,33 @@
       await completeCustomerLogin(quickUser, `Logged in as ${displayLabel}!`);
     });
 
-    $$('.admin-tab').forEach((tab) => {
+    $('#adminMenuBtn')?.addEventListener('click', () => {
+      const isClosed = $('#adminDrawer')?.classList.contains('hidden');
+      setAdminDrawerOpen(Boolean(isClosed));
+    });
+    $('#adminDrawerCloseBtn')?.addEventListener('click', () => setAdminDrawerOpen(false));
+    $('#adminDrawerBackdrop')?.addEventListener('click', () => setAdminDrawerOpen(false));
+    $('#drawerLiveStoreBtn')?.addEventListener('click', () => {
+      setAdminDrawerOpen(false);
+      closeAdminConsole();
+    });
+    $('#drawerLockAdminBtn')?.addEventListener('click', () => {
+      setAdminDrawerOpen(false);
+      $('#adminLogoutBtn')?.click();
+    });
+
+    $$('#adminDrawer [data-admin-tab]').forEach((tab) => {
       tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab));
     });
 
     $$('#adminMobileNav [data-admin-tab]').forEach((tab) => {
       tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('#adminDrawer') && !$('#adminDrawer').classList.contains('hidden')) {
+        setAdminDrawerOpen(false);
+      }
     });
 
     document.addEventListener('click', (e) => {
