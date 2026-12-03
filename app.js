@@ -402,7 +402,9 @@
       open_sell_modal: 'Opened Sell ID Form',
       sell_valuation_submit: detail ? `Sell Valuation (${detail})` : 'Submitted Sell Valuation',
       checkout_open: detail ? `Opened UPI Pay (${detail})` : 'Opened UPI Checkout',
-      payment_verified: detail ? `Payment Verified (${detail})` : 'Payment Verified'
+      payment_verified: detail ? `Payment Verified (${detail})` : 'Payment Verified',
+      ai_chat_open: 'Opened AI Store Assistant',
+      ai_chat_query: detail ? `AI Chat: "${detail}"` : 'AI Store Chat Query'
     };
     const label = actionLabels[type] || type;
     if (currentDeviceId) {
@@ -2877,6 +2879,439 @@
     });
 
     // Cloud/Backup tabs removed; keep init clean
+    initAiStoreChatbot();
+  }
+
+  /* ===================== AI STORE ASSISTANT CHATBOX ===================== */
+
+  const AI_LANG_KEY = 'gz_ai_lang_v1';
+
+  const AI_COPY = {
+    hinglish: {
+      placeholder: 'Budget likho (e.g. under 2000), Sakura, ya buy steps...',
+      welcome: (count, phone) =>
+        `Namaste! Main **GamerZone AI** hoon. Store me abhi **${count} verified FF IDs** available hain.\n\nAap apna budget (jaise **"under 2000"**), bundle (**Sakura / Cobra / Evo**), payment steps, ya **Proofs** pooch sakte ho — ya seedha WhatsApp Desk (**+${phone}**) par baat kar sakte ho.`,
+      chips: [
+        { label: 'IDs Under ₹2000', prompt: 'under 2000' },
+        { label: 'Rare / Sakura IDs', prompt: 'sakura' },
+        { label: 'All Stock', prompt: 'all ids' },
+        { label: 'How to Buy?', prompt: 'kaise kharide' },
+        { label: 'Safe / Proof?', prompt: 'proof trusted' },
+        { label: 'Sell My ID', prompt: 'sell my id' },
+        { label: 'Official Desk', prompt: 'contact number' }
+      ],
+      inspectBtn: 'Inspect',
+      buyBtn: 'Buy QR',
+      soldTag: 'SOLD',
+      stockHeader: (n) => `Live inventory se **${n} matching verified IDs** mili:`,
+      noStockMatch: (q) =>
+        `"**${q}**" ke liye exact match abhi stock me nahi mila, lekin neeche hamari available verified IDs dekho ya Official Desk se custom ID demand bhejo.`,
+      howToBuy:
+        `**2-Step Verified Checkout (Zero Scam):**\n1️⃣ Kisi bhi ID par **Buy via Paytm / UPI QR** dabao.\n2️⃣ Optional details bharo (ya Skip karo) aur **Dynamic Paytm Business QR** scan karke pay karo.\n3️⃣ **Check & Confirm Payment** dabate hi UTR auto-verify hoke WhatsApp (+91 9211914305) par full ID transfer milta hai.`,
+      trustProof:
+        `**100% Verified & Trusted Store:**\nHar deal ka live payment + delivery proof **Deal Proofs** page par uploaded hai. Official transactions sirf **Paytm Business UPI** aur verified WhatsApp **+91 9211914305** se hote hain.`,
+      sellInfo:
+        `**Apni Free Fire ID Sell Karna Chahte Ho?**\nLevel, Bind type (Google/FB/VK), Evo Guns aur expected price **Sell Your ID** form me daalo — instant valuation & direct WhatsApp link mil jayega.`,
+      termsInfo:
+        `**Bind & Refund Policy:**\nSaari IDs clean bind & full access recovery check ke saath milti hain. Payment confirm hone se pehle ya baad ki saari rules **Terms** page par clear hain.`,
+      contactInfo: (phone, email) =>
+        `**GamerZone FF Official Desk:**\n📱 WhatsApp: **+${phone}**\n📧 Email: **${email}**\nSirf inhi official handles se deal karein — kisi random DM par bharosa na karein.`,
+      fallback: (count) =>
+        `Main aapki ID search, budget filter, UPI QR payment steps, proofs aur selling me help kar sakta hoon. Abhi **${count} IDs** available hain — neeche live picks dekho ya type karo jaise **"under 3000"** ya **"evo"**.`,
+      btnIds: 'All IDs Dekho',
+      btnProofs: 'Deal Proofs',
+      btnProcess: 'How It Works',
+      btnSell: 'Sell ID Form',
+      btnTerms: 'Rules & Terms',
+      btnDesk: 'Official Desk',
+      btnWa: 'Chat on WhatsApp ↗'
+    },
+    hi: {
+      placeholder: 'बजट लिखें (जैसे under 2000), Sakura, या खरीदने के स्टेप्स...',
+      welcome: (count, phone) =>
+        `नमस्ते! मैं **GamerZone AI** हूँ। स्टोर में अभी **${count} वेरिफाइड FF IDs** उपलब्ध हैं।\n\nआप अपना बजट (जैसे **"under 2000"**), बंडल (**Sakura / Cobra / Evo**), पेमेंट स्टेप्स या **प्रूफ** पूछ सकते हैं, या सीधे WhatsApp (**+${phone}**) पर बात कर सकते हैं।`,
+      chips: [
+        { label: '₹2000 से कम IDs', prompt: 'under 2000' },
+        { label: 'Rare / Sakura IDs', prompt: 'sakura' },
+        { label: 'पूरा स्टॉक', prompt: 'all ids' },
+        { label: 'कैसे खरीदें?', prompt: 'kaise kharide' },
+        { label: 'भरोसा / प्रूफ?', prompt: 'proof trusted' },
+        { label: 'ID बेचनी है', prompt: 'sell my id' },
+        { label: 'ऑफिशियल डेस्क', prompt: 'contact number' }
+      ],
+      inspectBtn: 'देखें',
+      buyBtn: 'QR से खरीदें',
+      soldTag: 'बिक गई',
+      stockHeader: (n) => `लाइव स्टॉक में **${n} वेरिफाइड IDs** मिली हैं:`,
+      noStockMatch: (q) =>
+        `"**${q}**" से सटीक मैच अभी उपलब्ध नहीं है, लेकिन नीचे उपलब्ध वेरिफाइड IDs देखें या WhatsApp डेस्क पर कस्टम डिमांड भेजें।`,
+      howToBuy:
+        `**2-स्टेप वेरिफाइड चेकआउट:**\n1️⃣ किसी भी ID पर **Buy via Paytm / UPI QR** दबाएँ।\n2️⃣ वैकल्पिक जानकारी भरें (या Skip करें) और **Paytm Business QR** स्कैन करके भुगतान करें।\n3️⃣ **Check & Confirm Payment** दबाते ही UTR वेरिफाई होकर WhatsApp (+91 9211914305) पर ID डिलीवरी मिलती है।`,
+      trustProof:
+        `**100% सुरक्षित और वेरिफाइड स्टोर:**\nहर डील का पेमेंट और डिलीवरी प्रूफ **Deal Proofs** पेज पर उपलब्ध है। सभी पेमेंट केवल वेरिफाइड **Paytm Business UPI** और WhatsApp **+91 9211914305** से होते हैं।`,
+      sellInfo:
+        `**अपनी Free Fire ID बेचें:**\n**Sell Your ID** फॉर्म में लेवल, बाइंड टाइप, Evo गन और अपनी कीमत भरें — तुरंत वैल्यूएशन और डायरेक्ट WhatsApp लिंक मिल जाएगा।`,
+      termsInfo:
+        `**बाइंड और नियम:**\nसभी IDs क्लीन बाइंड और फुल एक्सेस जांच के साथ दी जाती हैं। पूरे नियम **Terms** पेज पर पढ़ें।`,
+      contactInfo: (phone, email) =>
+        `**GamerZone FF ऑफिशियल डेस्क:**\n📱 WhatsApp: **+${phone}**\n📧 ईमेल: **${email}**\nकेवल इन्हीं आधिकारिक नंबर/ईमेल से डील करें।`,
+      fallback: (count) =>
+        `मैं आपको ID खोजने, बजट फ़िल्टर, पेमेंट स्टेप्स, प्रूफ और ID बेचने में मदद कर सकता हूँ। अभी **${count} IDs** उपलब्ध हैं — नीचे देखें या **"under 3000"** लिखें।`,
+      btnIds: 'सभी IDs देखें',
+      btnProofs: 'डील प्रूफ देखें',
+      btnProcess: 'खरीदने की प्रक्रिया',
+      btnSell: 'ID बेचें फॉर्म',
+      btnTerms: 'नियम व शर्तें',
+      btnDesk: 'ऑफिशियल डेस्क',
+      btnWa: 'WhatsApp पर चैट करें ↗'
+    },
+    en: {
+      placeholder: 'Ask budget (e.g. under 2000), Sakura, buy steps...',
+      welcome: (count, phone) =>
+        `Welcome! I am **GamerZone AI**. We currently have **${count} verified FF IDs** in stock.\n\nAsk me by budget (e.g. **"under 2000"**), rare skins (**Sakura / Cobra / Evo**), payment steps, or **Deal Proofs** — or connect directly via WhatsApp (**+${phone}**).`,
+      chips: [
+        { label: 'IDs Under ₹2000', prompt: 'under 2000' },
+        { label: 'Rare / Sakura IDs', prompt: 'sakura' },
+        { label: 'All Stock', prompt: 'all ids' },
+        { label: 'How to Buy?', prompt: 'how to buy' },
+        { label: 'Safe / Proof?', prompt: 'proof trusted' },
+        { label: 'Sell My ID', prompt: 'sell my id' },
+        { label: 'Official Desk', prompt: 'contact number' }
+      ],
+      inspectBtn: 'Inspect',
+      buyBtn: 'Buy QR',
+      soldTag: 'SOLD',
+      stockHeader: (n) => `Found **${n} verified IDs** matching your request:`,
+      noStockMatch: (q) =>
+        `No exact available match for "**${q}**" right now, so here are our top live IDs (or message our Official Desk for custom requests).`,
+      howToBuy:
+        `**2-Step Verified Checkout:**\n1️⃣ Tap **Buy via Paytm / UPI QR** on any ID.\n2️⃣ Fill optional contact details (or Skip) and pay using the **Dynamic Paytm Business QR**.\n3️⃣ Tap **Check & Confirm Payment** to verify your UTR and receive account transfer on WhatsApp (+91 9211914305).`,
+      trustProof:
+        `**100% Verified & Trusted Store:**\nEvery completed delivery and payment receipt is showcased on our **Deal Proofs** page. Official payments run strictly through verified **Paytm Business UPI** & WhatsApp **+91 9211914305**.`,
+      sellInfo:
+        `**Want to Sell Your Free Fire ID?**\nOpen the **Sell Your ID** form, enter level, bind type, Evo guns, and expected price to generate an instant valuation & direct WhatsApp quote.`,
+      termsInfo:
+        `**Account Transfer & Rules:**\nAll accounts are screened for clean bind status and complete recovery safety. Review full guidelines on the **Terms** page.`,
+      contactInfo: (phone, email) =>
+        `**GamerZone FF Official Desk:**\n📱 WhatsApp: **+${phone}**\n📧 Email: **${email}**\nAlways verify these official handles before sending funds.`,
+      fallback: (count) =>
+        `I can search **${count} live verified IDs** by budget or bundle, explain UPI QR checkout, show deal proofs, or open the Sell ID form. Try typing **"under 2500"** or **"evo"**!`,
+      btnIds: 'Browse All IDs',
+      btnProofs: 'View Proofs',
+      btnProcess: 'How It Works',
+      btnSell: 'Sell ID Form',
+      btnTerms: 'Rules & Terms',
+      btnDesk: 'Official Desk',
+      btnWa: 'Chat on WhatsApp ↗'
+    }
+  };
+
+  function formatAiText(raw) {
+    return esc(String(raw || ''))
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br />');
+  }
+
+  function buildAiMiniCardMarkup(item, copy) {
+    const cover = esc((item.images && item.images[0]) || '');
+    const title = esc(item.title || 'Verified FF ID');
+    const code = esc(item.code || item.id || '');
+    const meta = esc(`LVL ${item.level || '—'} • ${item.bind || 'Clean'} • ${item.category || 'ID'}`);
+    const isSold = String(item.status || '').toLowerCase() === 'sold';
+    const actionBtn = isSold
+      ? `<button type="button" class="ai-mini-btn" disabled>${esc(copy.soldTag)}</button>`
+      : `<button type="button" class="ai-mini-btn is-buy" data-pay-id="${esc(item.id)}">${esc(copy.buyBtn)}</button>`;
+
+    return `
+      <div class="ai-mini-id-card">
+        <img class="ai-mini-thumb" src="${cover}" alt="${title}" loading="lazy" />
+        <div class="ai-mini-info">
+          <div class="ai-mini-top">
+            <span class="ai-mini-code">${code}</span>
+            <span class="ai-mini-price">${esc(formatINR(item.price))}</span>
+          </div>
+          <div class="ai-mini-title" title="${title}">${title}</div>
+          <div class="ai-mini-meta">${meta}</div>
+          <div class="ai-mini-btns">
+            <button type="button" class="ai-mini-btn" data-inspect-id="${esc(item.id)}">${esc(copy.inspectBtn)}</button>
+            ${actionBtn}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function findAiInventoryMatches(queryText) {
+    const q = String(queryText || '').toLowerCase().trim();
+    const allIds = Array.isArray(state && state.ids) ? state.ids : [];
+    const available = allIds.filter((item) => String(item.status || '').toLowerCase() !== 'sold');
+    const pool = available.length ? available : allIds;
+
+    // 1. Price / budget extraction: "under 2000", "2000 tak", "below 1500", "₹3000"
+    const budgetMatch = q.match(/(?:under|below|less than|within|upto|up to|max|tak|ke andar|kam|₹|rs\.?)\s*(\d{2,6})|(\d{3,6})\s*(?:tak|ke andar|under|below|rs|inr)/i);
+    if (budgetMatch) {
+      const cap = Number(budgetMatch[1] || budgetMatch[2] || 0);
+      if (cap > 0) {
+        return pool
+          .filter((item) => Number(item.price || 0) <= cap)
+          .sort((a, b) => Number(b.price || 0) - Number(a.price || 0))
+          .slice(0, 4);
+      }
+    }
+
+    // 2. Cheap / budget intent
+    if (/(cheap|budget|sasta|sasti|low price|kam price|min price)/i.test(q)) {
+      return [...pool].sort((a, b) => Number(a.price || 0) - Number(b.price || 0)).slice(0, 4);
+    }
+
+    // 3. Explicit "all ids" / "show stock"
+    if (/(all id|all ids|show stock|available|stock dikhao|id dikhao|list|store)/i.test(q)) {
+      return pool.slice(0, 4);
+    }
+
+    // 4. Token keyword match against code, title, category, bundles, evoGuns, bind, description
+    const stopWords = new Set(['id', 'ids', 'ff', 'free', 'fire', 'chahiye', 'chaiye', 'dikhao', 'show', 'me', 'hai', 'kya', 'best', 'good', 'account', 'bhai', 'sir']);
+    const tokens = q
+      .replace(/[^\w\s-]/g, ' ')
+      .split(/\s+/)
+      .filter((t) => t.length >= 2 && !stopWords.has(t));
+
+    if (!tokens.length) return [];
+
+    const scored = pool
+      .map((item) => {
+        const hay = [
+          item.code,
+          item.title,
+          item.category,
+          item.rank,
+          item.bind,
+          item.description,
+          ...(item.bundles || []),
+          ...(item.evoGuns || [])
+        ]
+          .join(' ')
+          .toLowerCase();
+        let score = 0;
+        for (const tok of tokens) {
+          if (hay.includes(tok)) score += 1;
+        }
+        return { item, score };
+      })
+      .filter((row) => row.score > 0)
+      .sort((a, b) => b.score - a.score || Number(a.item.price || 0) - Number(b.item.price || 0));
+
+    return scored.slice(0, 4).map((row) => row.item);
+  }
+
+  function buildAiReply(userText, lang) {
+    const copy = AI_COPY[lang] || AI_COPY.hinglish;
+    const q = String(userText || '').toLowerCase().trim();
+    const waPhone = normalizeWhatsAppPhone((state && state.settings && state.settings.whatsapp) || '919211914305');
+    const email = (state && state.settings && state.settings.email) || 'alokbarman135577@gmail.com';
+    const waHref = `https://wa.me/${waPhone}?text=${encodeURIComponent('Hi GamerZone FF! Mujhe verified FF ID ke baare me help chahiye.')}`;
+    const available = (Array.isArray(state && state.ids) ? state.ids : []).filter(
+      (i) => String(i.status || '').toLowerCase() !== 'sold'
+    );
+
+    const actions = [];
+    let cards = [];
+    let text = '';
+
+    const matchedIds = findAiInventoryMatches(q);
+
+    if (/(sell|bechna|bechni|valuation|apni id|sell my)/i.test(q)) {
+      text = copy.sellInfo;
+      actions.push({ label: copy.btnSell, section: 'sell' });
+      actions.push({ label: copy.btnWa, href: waHref, isWa: true });
+    } else if (/(how to buy|kaise|kharid|process|qr|paytm|upi|utr|payment|pay|order|delivery|step)/i.test(q)) {
+      text = copy.howToBuy;
+      actions.push({ label: copy.btnIds, section: 'ids' });
+      actions.push({ label: copy.btnProcess, section: 'process' });
+    } else if (/(proof|scam|trust|trusted|real|fake|legit|safe|bharosa|guarantee)/i.test(q)) {
+      text = copy.trustProof;
+      actions.push({ label: copy.btnProofs, section: 'proofs' });
+      actions.push({ label: copy.btnDesk, section: 'contact' });
+    } else if (/(bind|refund|term|rule|policy|facebook|google|vk|recovery)/i.test(q)) {
+      text = copy.termsInfo;
+      actions.push({ label: copy.btnTerms, section: 'terms' });
+      actions.push({ label: copy.btnIds, section: 'ids' });
+    } else if (/(contact|whatsapp|number|call|email|owner|admin|desk|support|help)/i.test(q)) {
+      text = copy.contactInfo(waPhone, email);
+      actions.push({ label: copy.btnWa, href: waHref, isWa: true });
+      actions.push({ label: copy.btnDesk, section: 'contact' });
+    } else if (matchedIds.length) {
+      text = copy.stockHeader(matchedIds.length);
+      cards = matchedIds;
+      actions.push({ label: copy.btnIds, section: 'ids' });
+    } else if (/^(hi|hello|hey|hlo|namaste|namaskar|bhai|bro|yo)[\s!.]*$/i.test(q)) {
+      text = copy.welcome(available.length, waPhone);
+      cards = available.slice(0, 2);
+      actions.push({ label: copy.btnIds, section: 'ids' });
+      actions.push({ label: copy.btnProofs, section: 'proofs' });
+    } else {
+      text = /(under|below|sakura|cobra|evo|hip|criminal|angel|prime|max|\d{3,6})/i.test(q)
+        ? copy.noStockMatch(userText.trim())
+        : copy.fallback(available.length);
+      cards = available.slice(0, 2);
+      actions.push({ label: copy.btnIds, section: 'ids' });
+      actions.push({ label: copy.btnWa, href: waHref, isWa: true });
+    }
+
+    return { text, cards, actions };
+  }
+
+  function initAiStoreChatbot() {
+    const launcher = $('#aiChatLauncher');
+    const drawer = $('#aiChatDrawer');
+    const closeBtn = $('#aiChatCloseBtn');
+    const langTabs = $('#aiChatLangTabs');
+    const msgBox = $('#aiChatMessages');
+    const chipsBox = $('#aiChatQuickChips');
+    const form = $('#aiChatForm');
+    const input = $('#aiChatInput');
+    const unreadDot = $('#aiChatUnreadDot');
+    if (!launcher || !drawer || !msgBox || !chipsBox || !form || !input) return;
+
+    let currentLang = localStorage.getItem(AI_LANG_KEY) || 'hinglish';
+    if (!AI_COPY[currentLang]) currentLang = 'hinglish';
+    let hasGreeted = false;
+
+    function scrollBottom() {
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function appendUserBubble(text) {
+      const row = document.createElement('div');
+      row.className = 'ai-msg-row is-user';
+      row.innerHTML = `<div class="ai-msg-bubble">${formatAiText(text)}</div>`;
+      msgBox.appendChild(row);
+      scrollBottom();
+    }
+
+    function appendBotBubble(payload, lang) {
+      const copy = AI_COPY[lang] || AI_COPY.hinglish;
+      const row = document.createElement('div');
+      row.className = 'ai-msg-row is-bot';
+
+      let html = `<div class="ai-msg-bubble">${formatAiText(payload.text)}</div>`;
+      if (payload.cards && payload.cards.length) {
+        html += `<div class="ai-mini-cards">${payload.cards.map((c) => buildAiMiniCardMarkup(c, copy)).join('')}</div>`;
+      }
+      if (payload.actions && payload.actions.length) {
+        html += `<div class="ai-msg-actions">${payload.actions
+          .map((act) => {
+            if (act.href) {
+              return `<a class="ai-action-link is-wa" href="${esc(act.href)}" target="_blank" rel="noopener">${esc(act.label)}</a>`;
+            }
+            return `<button type="button" class="ai-action-link" data-section="${esc(act.section)}">${esc(act.label)}</button>`;
+          })
+          .join('')}</div>`;
+      }
+
+      row.innerHTML = html;
+      msgBox.appendChild(row);
+      scrollBottom();
+    }
+
+    function renderLanguageUi() {
+      const copy = AI_COPY[currentLang] || AI_COPY.hinglish;
+      input.placeholder = copy.placeholder;
+      langTabs?.querySelectorAll('.ai-lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.aiLang === currentLang);
+      });
+      chipsBox.innerHTML = copy.chips
+        .map((c) => `<button type="button" class="ai-chip-btn" data-ai-prompt="${esc(c.prompt)}">${esc(c.label)}</button>`)
+        .join('');
+    }
+
+    function showWelcome(forceNew = false) {
+      if (hasGreeted && !forceNew) return;
+      hasGreeted = true;
+      const copy = AI_COPY[currentLang] || AI_COPY.hinglish;
+      const waPhone = normalizeWhatsAppPhone((state && state.settings && state.settings.whatsapp) || '919211914305');
+      const availableCount = (Array.isArray(state && state.ids) ? state.ids : []).filter(
+        (i) => String(i.status || '').toLowerCase() !== 'sold'
+      ).length;
+      appendBotBubble(
+        {
+          text: copy.welcome(availableCount, waPhone),
+          cards: [],
+          actions: [
+            { label: copy.btnIds, section: 'ids' },
+            { label: copy.btnProofs, section: 'proofs' }
+          ]
+        },
+        currentLang
+      );
+    }
+
+    function setAiChatOpen(open) {
+      drawer.classList.toggle('hidden', !open);
+      launcher.classList.toggle('hidden', open);
+      launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        unreadDot?.classList.add('is-read');
+        if (!hasGreeted) showWelcome(false);
+        trackEvent('ai_chat_open');
+        setTimeout(() => {
+          scrollBottom();
+          if (window.innerWidth >= 768) input.focus();
+        }, 60);
+      }
+    }
+
+    function submitQuery(rawPrompt) {
+      const clean = String(rawPrompt || '').trim();
+      if (!clean) return;
+      appendUserBubble(clean);
+      trackEvent('ai_chat_query', clean.slice(0, 60));
+      const reply = buildAiReply(clean, currentLang);
+      appendBotBubble(reply, currentLang);
+    }
+
+    renderLanguageUi();
+
+    launcher.addEventListener('click', () => setAiChatOpen(true));
+    closeBtn?.addEventListener('click', () => setAiChatOpen(false));
+
+    langTabs?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ai-lang]');
+      if (!btn) return;
+      const next = btn.dataset.aiLang;
+      if (!AI_COPY[next] || next === currentLang) return;
+      currentLang = next;
+      localStorage.setItem(AI_LANG_KEY, currentLang);
+      renderLanguageUi();
+      showWelcome(true);
+    });
+
+    chipsBox.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-ai-prompt]');
+      if (!chip) return;
+      submitQuery(chip.dataset.aiPrompt);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      submitQuery(q);
+    });
+
+    // Auto-close drawer when user clicks Inspect / Buy QR / Section button inside chat
+    drawer.addEventListener('click', (e) => {
+      if (e.target.closest('[data-inspect-id], [data-pay-id], [data-section]')) {
+        setAiChatOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
+        setAiChatOpen(false);
+      }
+    });
   }
 
   function initFirebaseApp() {
