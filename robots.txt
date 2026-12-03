@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gamerzone-ff.web.app/sitemap.xml
+Sitemap: https://gamerzoneid.store/sitemap.xml
