@@ -274,11 +274,9 @@
 
   function renderHeaderAndSettings() {
     const availableCount = state.ids.filter((x) => x.status === 'available').length;
-    $('#headerAvailableCount').textContent = availableCount;
-    $('#statAvailableNow').textContent = availableCount;
-    $('#statTotalDeals').textContent = state.settings.dealCount || '480+';
-    $('#announcementText').textContent = state.settings.announcement;
-    $('#heroTagline').textContent = state.settings.tagline;
+    if ($('#statAvailableNow')) $('#statAvailableNow').textContent = availableCount;
+    if ($('#statTotalDeals')) $('#statTotalDeals').textContent = state.settings.dealCount || '480+';
+    if ($('#heroTagline')) $('#heroTagline').textContent = state.settings.tagline;
 
     const waHref = buildWhatsAppUrl(null);
     const waPhone = normalizeWhatsAppPhone(state.settings.whatsapp);
@@ -534,6 +532,78 @@
     return list;
   }
 
+  function buildIdCardMarkup(item, idx) {
+    const statusMeta = getStatusMeta(item.status);
+    const images = item.images && item.images.length ? item.images : [
+      makeIdBannerSvg({
+        code: item.code,
+        tierLabel: 'FREE FIRE ACCOUNT',
+        headline: item.title,
+        level: String(item.level || 60),
+        rank: item.rank || 'Heroic',
+        highlightA: (item.evoGuns && item.evoGuns[0]) || 'Verified Vault',
+        highlightB: `${item.bind} Bind • Ready to Transfer`
+      })
+    ];
+
+    const allTags = [
+      ...(item.evoGuns || []).slice(0, 2).map((g) => ({ label: g, evo: true })),
+      ...(item.bundles || []).slice(0, 2).map((b) => ({ label: b, evo: false }))
+    ];
+    const visibleTags = allTags.slice(0, 3);
+    const extraCount = (item.evoGuns || []).length + (item.bundles || []).length - visibleTags.length;
+    const topTags = [
+      ...visibleTags.map((t) => `<span class="tag-item ${t.evo ? 'evo' : ''}">${esc(t.label)}</span>`),
+      extraCount > 0 ? `<span class="tag-item">+${extraCount} more</span>` : ''
+    ].join('');
+
+    const discount = calcDiscountPct(item.price, item.originalPrice);
+
+    return `
+      <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 8) * 55}ms">
+        <div class="id-thumb" data-inspect-id="${esc(item.id)}">
+          <img src="${esc(images[0])}" alt="${esc(item.title)}" loading="lazy" />
+          <div class="thumb-scrim"></div>
+          <div class="badge-row-overlay">
+            <span class="status-badge ${statusMeta.cls}">${statusMeta.label}</span>
+            <span class="photo-count-badge">${images.length} Photo${images.length > 1 ? 's' : ''}</span>
+          </div>
+          <div class="thumb-bottom-overlay">
+            <span>${esc(item.code)} • ${esc(item.bind)} Bind</span>
+            <span>UID ${esc(item.uid || 'Protected')}</span>
+          </div>
+        </div>
+        <div class="id-card-body">
+          <h3 class="id-card-title" data-inspect-id="${esc(item.id)}">${esc(item.title)}</h3>
+          <div class="inline-specs">
+            <span>LVL ${esc(item.level)}</span>
+            ${item.likes ? `<span class="dot-sep">•</span><span>${esc(item.likes)} Likes</span>` : ''}
+            <span class="dot-sep">•</span>
+            <span>${esc(item.rank || 'Heroic')}</span>
+          </div>
+          ${topTags ? `<div class="highlight-tags">${topTags}</div>` : ''}
+          <div class="id-card-footer">
+            <div class="price-block">
+              <div class="price-row-top">
+                <span class="price-now">${formatINR(item.price)}</span>
+                ${discount > 0 ? `<span class="discount-pill">${discount}% OFF</span>` : ''}
+              </div>
+              ${item.originalPrice > item.price ? `<span class="price-old">${formatINR(item.originalPrice)}</span>` : ''}
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-inspect-id="${esc(item.id)}">Details</button>
+              ${
+                item.status === 'sold'
+                  ? `<button type="button" class="btn btn-ghost btn-sm" disabled>Sold</button>`
+                  : `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${esc(item.id)}">Buy</button>`
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
   function renderIdsGrid() {
     const grid = $('#idsGrid');
     const empty = $('#idsEmptyState');
@@ -544,83 +614,61 @@
     if (!list.length) {
       grid.innerHTML = '';
       empty.classList.remove('hidden');
-      return;
+    } else {
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map((item, idx) => buildIdCardMarkup(item, idx)).join('');
     }
 
-    empty.classList.add('hidden');
-    grid.innerHTML = list
-      .map((item, idx) => {
-        const statusMeta = getStatusMeta(item.status);
-        const images = item.images && item.images.length ? item.images : [
-          makeIdBannerSvg({
-            code: item.code,
-            tierLabel: 'FREE FIRE ACCOUNT',
-            headline: item.title,
-            level: String(item.level || 60),
-            rank: item.rank || 'Heroic',
-            highlightA: (item.evoGuns && item.evoGuns[0]) || 'Verified Vault',
-            highlightB: `${item.bind} Bind • Ready to Transfer`
-          })
-        ];
+    // Also show top IDs on Home Page
+    const homeIdsEl = $('#homeIdsPreview');
+    const homeIdsWrap = $('#homeIdsSection');
+    if (homeIdsEl && homeIdsWrap) {
+      const homeSlice = [...state.ids]
+        .sort((a, b) => (a.status === 'available' ? -1 : 1) - (b.status === 'available' ? -1 : 1))
+        .slice(0, 3);
+      homeIdsWrap.classList.toggle('hidden', homeSlice.length === 0);
+      homeIdsEl.innerHTML = homeSlice.map((item, idx) => buildIdCardMarkup(item, idx)).join('');
+    }
+  }
 
-        const allTags = [
-          ...(item.evoGuns || []).slice(0, 2).map((g) => ({ label: g, evo: true })),
-          ...(item.bundles || []).slice(0, 2).map((b) => ({ label: b, evo: false }))
-        ];
-        const visibleTags = allTags.slice(0, 3);
-        const extraCount = (item.evoGuns || []).length + (item.bundles || []).length - visibleTags.length;
-        const topTags = [
-          ...visibleTags.map((t) => `<span class="tag-item ${t.evo ? 'evo' : ''}">${esc(t.label)}</span>`),
-          extraCount > 0 ? `<span class="tag-item">+${extraCount} more</span>` : ''
-        ].join('');
-
-        const discount = calcDiscountPct(item.price, item.originalPrice);
-
-        return `
-          <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 8) * 55}ms">
-            <div class="id-thumb" data-inspect-id="${esc(item.id)}">
-              <img src="${esc(images[0])}" alt="${esc(item.title)}" loading="lazy" />
-              <div class="thumb-scrim"></div>
-              <div class="badge-row-overlay">
-                <span class="status-badge ${statusMeta.cls}">${statusMeta.label}</span>
-                <span class="photo-count-badge">${images.length} Photo${images.length > 1 ? 's' : ''}</span>
-              </div>
-              <div class="thumb-bottom-overlay">
-                <span>${esc(item.code)} • ${esc(item.bind)} Bind</span>
-                <span>UID ${esc(item.uid || 'Protected')}</span>
-              </div>
-            </div>
-            <div class="id-card-body">
-              <h3 class="id-card-title" data-inspect-id="${esc(item.id)}">${esc(item.title)}</h3>
-              <div class="inline-specs">
-                <span>LVL ${esc(item.level)}</span>
-                ${item.likes ? `<span class="dot-sep">•</span><span>${esc(item.likes)} Likes</span>` : ''}
-                <span class="dot-sep">•</span>
-                <span>${esc(item.rank || 'Heroic')}</span>
-              </div>
-              ${topTags ? `<div class="highlight-tags">${topTags}</div>` : ''}
-              <div class="id-card-footer">
-                <div class="price-block">
-                  <div class="price-row-top">
-                    <span class="price-now">${formatINR(item.price)}</span>
-                    ${discount > 0 ? `<span class="discount-pill">${discount}% OFF</span>` : ''}
-                  </div>
-                  ${item.originalPrice > item.price ? `<span class="price-old">${formatINR(item.originalPrice)}</span>` : ''}
-                </div>
-                <div class="card-actions">
-                  <button type="button" class="btn btn-outline btn-sm" data-inspect-id="${esc(item.id)}">Details</button>
-                  ${
-                    item.status === 'sold'
-                      ? `<button type="button" class="btn btn-ghost btn-sm" disabled>Sold</button>`
-                      : `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${esc(item.id)}">Buy</button>`
-                  }
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
+  function buildProofCardMarkup(proof, idx) {
+    const ytId = extractYouTubeThumbId(proof.image);
+    const imgSrc = proof.image || makeProofBannerSvg({
+      badge: getProofTypeLabel(proof.type).toUpperCase(),
+      title: proof.title,
+      amount: proof.amount ? formatINR(proof.amount) : 'VERIFIED',
+      buyer: proof.buyer,
+      refNo: proof.id.toUpperCase()
+    });
+    const ytFallback = ytId ? getYouTubeThumbUrl(ytId, 'hqdefault') : '';
+    return `
+      <article class="proof-card reveal-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-inspect-proof="${esc(proof.id)}">
+        <div class="proof-media">
+          <img
+            src="${esc(imgSrc)}"
+            alt="${esc(proof.title)}"
+            loading="lazy"
+            ${ytId ? `onload="if(this.naturalWidth<=120 && !this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}"` : ''}
+          />
+          <span class="proof-type-badge">${esc(getProofTypeLabel(proof.type))}</span>
+          ${ytId ? `
+            <span class="proof-video-badge">▶ HD VIDEO</span>
+            <div class="proof-play-overlay">
+              <span class="proof-play-btn" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              </span>
+            </div>` : ''}
+        </div>
+        <div class="proof-body">
+          <h3>${esc(proof.title)}</h3>
+          <p>${esc(proof.note || 'Verified deal completed via GamerZone FF.')}</p>
+          <div class="proof-meta">
+            <span>✓ ${esc(proof.buyer)}</span>
+            <span class="proof-stars" aria-label="5 stars">★★★★★</span>
+          </div>
+        </div>
+      </article>
+    `;
   }
 
   function renderProofsGrid() {
@@ -635,51 +683,19 @@
     if (!filtered.length) {
       grid.innerHTML = '';
       empty.classList.remove('hidden');
-      return;
+    } else {
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map((proof, idx) => buildProofCardMarkup(proof, idx)).join('');
     }
 
-    empty.classList.add('hidden');
-    grid.innerHTML = filtered
-      .map((proof, idx) => {
-        const ytId = extractYouTubeThumbId(proof.image);
-        const imgSrc = proof.image || makeProofBannerSvg({
-          badge: getProofTypeLabel(proof.type).toUpperCase(),
-          title: proof.title,
-          amount: proof.amount ? formatINR(proof.amount) : 'VERIFIED',
-          buyer: proof.buyer,
-          refNo: proof.id.toUpperCase()
-        });
-        const ytFallback = ytId ? getYouTubeThumbUrl(ytId, 'hqdefault') : '';
-        return `
-          <article class="proof-card reveal-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-inspect-proof="${esc(proof.id)}">
-            <div class="proof-media">
-              <img
-                src="${esc(imgSrc)}"
-                alt="${esc(proof.title)}"
-                loading="lazy"
-                ${ytId ? `onload="if(this.naturalWidth<=120 && !this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}"` : ''}
-              />
-              <span class="proof-type-badge">${esc(getProofTypeLabel(proof.type))}</span>
-              ${ytId ? `
-                <span class="proof-video-badge">▶ HD VIDEO</span>
-                <div class="proof-play-overlay">
-                  <span class="proof-play-btn" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-                  </span>
-                </div>` : ''}
-            </div>
-            <div class="proof-body">
-              <h3>${esc(proof.title)}</h3>
-              <p>${esc(proof.note || 'Verified deal completed via GamerZone FF.')}</p>
-              <div class="proof-meta">
-                <span>✓ ${esc(proof.buyer)}</span>
-                <span class="proof-stars" aria-label="5 stars">★★★★★</span>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
+    // Also show latest Deal Proofs on Home Page
+    const homeProofsEl = $('#homeProofsPreview');
+    const homeProofsWrap = $('#homeProofsSection');
+    if (homeProofsEl && homeProofsWrap) {
+      const homeProofSlice = state.proofs.slice(0, 3);
+      homeProofsWrap.classList.toggle('hidden', homeProofSlice.length === 0);
+      homeProofsEl.innerHTML = homeProofSlice.map((proof, idx) => buildProofCardMarkup(proof, idx)).join('');
+    }
   }
 
   function renderTerms() {

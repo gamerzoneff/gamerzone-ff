@@ -10,17 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261203b" />
+  <link rel="stylesheet" href="./styles.css?v=20261203c" />
 </head>
 <body>
-  <!-- Subtle Top Announcement Strip -->
-  <div class="top-banner" id="topBanner">
-    <div class="container top-banner-inner">
-      <span class="pulse-dot" aria-hidden="true"></span>
-      <p id="announcementText">100% Verified Bind Accounts • Live Video Check Available Before Payment • Instant Handover</p>
-    </div>
-  </div>
-
   <!-- Minimal Sticky Header -->
   <header class="site-header">
     <div class="container header-inner">
@@ -48,10 +40,6 @@
       </nav>
 
       <div class="header-actions">
-        <a href="#ids" class="live-pill" data-section="ids" title="View available IDs">
-          <span class="live-dot"></span>
-          <span><span id="headerAvailableCount">0</span> In Stock</span>
-        </a>
         <button type="button" class="btn btn-ghost btn-sm" id="openOrdersBtn" aria-label="My Orders">
           <span>My Orders</span>
         </button>
@@ -151,6 +139,34 @@
               <span>Video Verified</span>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Featured Available IDs Preview on Home -->
+      <div class="section home-preview-section" id="homeIdsSection">
+        <div class="container">
+          <div class="section-head" style="margin-bottom:18px;">
+            <div>
+              <span class="section-kicker">FEATURED STOCK ON HOME</span>
+              <h2 class="section-title">Available <span class="grad-emerald-gold">Free Fire IDs</span></h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-section="ids">View All IDs →</button>
+          </div>
+          <div class="ids-grid" id="homeIdsPreview"></div>
+        </div>
+      </div>
+
+      <!-- Latest Deal Proofs Preview on Home -->
+      <div class="section home-preview-section" id="homeProofsSection">
+        <div class="container">
+          <div class="section-head" style="margin-bottom:18px;">
+            <div>
+              <span class="section-kicker">VERIFIED PROOFS ON HOME</span>
+              <h2 class="section-title">Latest <span class="grad-emerald-indigo">Deal Proofs</span></h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-section="proofs">View All Proofs →</button>
+          </div>
+          <div class="proofs-grid" id="homeProofsPreview"></div>
         </div>
       </div>
 
@@ -1398,9 +1414,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="./config.js?v=20261203b"></script>
-  <script src="./demo-assets.js?v=20261203b"></script>
-  <script src="./db.js?v=20261203b"></script>
-  <script src="./app.js?v=20261203b"></script>
+  <script src="./config.js?v=20261203c"></script>
+  <script src="./demo-assets.js?v=20261203c"></script>
+  <script src="./db.js?v=20261203c"></script>
+  <script src="./app.js?v=20261203c"></script>
 </body>
 </html>
