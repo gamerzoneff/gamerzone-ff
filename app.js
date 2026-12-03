@@ -52,6 +52,7 @@
   let activeIdFilter = 'all';
   let activeProofFilter = 'all';
   let adminStatusFilter = 'all';
+  let adminOrderFilter = 'all';
   let searchQuery = '';
   let sortMode = 'featured';
   let pendingCoverImage = '';
@@ -1289,9 +1290,19 @@
       item_code: activeCheckoutOrder.item_code,
       item_title: activeCheckoutOrder.item_title,
       price: activeCheckoutOrder.price,
-      note: `Awaiting Paytm UPI payment (${activeCheckoutOrder.upi_id})`,
+      note: `QR Generated (${activeCheckoutOrder.upi_id}) • Awaiting payment confirmation`,
       created_at: activeCheckoutOrder.created_at
-    }).catch(() => {});
+    })
+      .then(() => {
+        if ($('#tab-orders')?.classList.contains('active')) {
+          renderAdminOrdersList();
+        }
+      })
+      .catch((err) => {
+        console.warn('Pending order cloud sync skipped:', err?.message || err);
+      });
+
+    trackAction('qr_generated', `${activeCheckoutOrder.item_code} (${activeCheckoutOrder.order_code})`);
 
     renderDynamicUpiQr(activeCheckoutOrder.upi_uri);
     showCheckoutStep(2);
@@ -1551,7 +1562,7 @@
         if (!$('#adminView').classList.contains('hidden') && $('#tab-analytics')?.classList.contains('active')) {
           renderAnalyticsPanel();
         }
-      }, 10000);
+      }, 120000);
     }
     if (tabName === 'settings') hydrateSettingsForm();
   }
@@ -1662,6 +1673,14 @@
     $('#anLiveNow').textContent = liveDevices.length;
     $('#anTotalOpens').textContent = totalOpens;
     $('#anTopState').textContent = topState;
+    if ($('#anLastUpdatedLabel')) {
+      const timeLabel = new Date(now).toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      $('#anLastUpdatedLabel').textContent = `Updated: ${timeLabel}`;
+    }
 
     const stateRows = stateEntries.slice(0, 8).map(([st, cnt]) => {
       const pct = devices.length ? Math.round((cnt / devices.length) * 100) : 0;
@@ -1724,39 +1743,94 @@
   async function renderAdminOrdersList() {
     const listEl = $('#adminOrdersList');
     const countEl = $('#adminOrdersCount');
+    const pendingEl = $('#adminPendingOrdersCount');
     if (!listEl) return;
 
     const { orders } = await loadCustomerOrders({ isAdmin: true });
+    const pendingCount = orders.filter((o) => (o.status || 'pending') === 'pending').length;
     if (countEl) countEl.textContent = orders.length;
+    if (pendingEl) pendingEl.textContent = pendingCount;
 
-    if (!orders.length) {
-      listEl.innerHTML = `<p class="muted-text">No customer orders yet. Orders appear here when customers click Buy or when you add one manually.</p>`;
+    const query = ($('#adminOrderSearch')?.value || '').trim().toLowerCase();
+    const filtered = orders.filter((o) => {
+      const st = o.status || 'pending';
+      const matchFilter = adminOrderFilter === 'all' || st === adminOrderFilter;
+      const hay = `${o.order_code || ''} ${o.item_code || ''} ${o.item_title || ''} ${o.customer_name || ''} ${o.customer_email || ''} ${o.device_id || ''}`.toLowerCase();
+      const matchQuery = !query || hay.includes(query);
+      return matchFilter && matchQuery;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<p class="muted-text" style="grid-column:1/-1;">${
+        orders.length
+          ? 'No orders match this filter or search.'
+          : 'Abhi koi QR order nahi bana hai. Jab bhi koi buyer QR generate karega, wo yahan live dikhega.'
+      }</p>`;
       return;
     }
 
-    listEl.innerHTML = orders
+    listEl.innerHTML = filtered
       .map((o) => {
-        const st = getOrderStatusMeta(o.status);
+        const statusKey = o.status || 'pending';
+        const st = getOrderStatusMeta(statusKey);
+        const buyerLabel = o.customer_name || 'Guest Buyer';
+        const contactLabel = o.customer_email || 'Guest Checkout';
+        const cardStateClass =
+          statusKey === 'pending' ? 'is-pending' : statusKey === 'paid' || statusKey === 'delivered' ? 'is-paid' : '';
+
         return `
-          <div class="admin-row">
-            <div class="admin-row-info" style="flex:1;min-width:0;">
-              <h4>${esc(o.order_code)} — ${esc(o.item_title)}</h4>
-              <div class="admin-row-sub">
-                ${esc(o.customer_email || o.device_id || 'Guest')} • ${formatINR(o.price)} • ${formatTimeAgo(o.created_at)}
+          <article class="admin-order-card ${cardStateClass}">
+            <div class="admin-order-head">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                  <span class="order-status-pill ${st.cls}">${esc(st.label)}</span>
+                  <span class="media-hint">${esc(o.order_code || o.id)}</span>
+                </div>
+                <h4>${esc(o.item_code ? `#${o.item_code} — ` : '')}${esc(o.item_title)}</h4>
               </div>
-              ${o.note ? `<div class="admin-row-sub" style="margin-top:2px;">Note: ${esc(o.note)}</div>` : ''}
+              <span class="admin-order-price">${formatINR(o.price)}</span>
             </div>
-            <div class="admin-row-actions">
-              <select class="input-control input-sm" style="width:auto;" data-order-status-select="${esc(o.id)}">
-                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
-                <option value="paid" ${o.status === 'paid' ? 'selected' : ''}>Escrow Paid</option>
-                <option value="handover" ${o.status === 'handover' ? 'selected' : ''}>Handover</option>
-                <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
-                <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
-              </select>
+
+            <div class="admin-order-meta-grid">
+              <div class="admin-order-meta-item">
+                <span>Buyer Name</span>
+                <strong>${esc(buyerLabel)}</strong>
+              </div>
+              <div class="admin-order-meta-item">
+                <span>Email / Mode</span>
+                <strong>${esc(contactLabel)}</strong>
+              </div>
+              <div class="admin-order-meta-item">
+                <span>Device ID</span>
+                <strong>${esc(o.device_id || 'Unknown')}</strong>
+              </div>
+              <div class="admin-order-meta-item">
+                <span>QR Generated</span>
+                <strong>${formatTimeAgo(o.created_at)}</strong>
+              </div>
+            </div>
+
+            ${o.note ? `<div class="admin-order-note">${esc(o.note)}</div>` : ''}
+
+            <div class="admin-order-actions">
+              ${
+                statusKey === 'pending' || statusKey === 'cancelled'
+                  ? `<button type="button" class="btn btn-confirm-pay btn-sm" data-confirm-order-pay="${esc(o.id)}">✓ Confirm Payment</button>`
+                  : ''
+              }
+              ${
+                statusKey === 'paid' || statusKey === 'handover'
+                  ? `<button type="button" class="btn btn-primary btn-sm" data-mark-order-delivered="${esc(o.id)}">✓ Mark Delivered</button>`
+                  : ''
+              }
+              ${
+                statusKey !== 'cancelled' && statusKey !== 'delivered'
+                  ? `<button type="button" class="btn btn-ghost btn-sm" data-cancel-order="${esc(o.id)}">Cancel</button>`
+                  : ''
+              }
               <button type="button" class="btn btn-danger btn-sm" data-delete-order="${esc(o.id)}">Delete</button>
             </div>
-          </div>
+          </article>
         `;
       })
       .join('');
@@ -2749,52 +2823,107 @@
       showToast('Please copy the full hardened SQL from supabase-schema.sql in your workspace!', 'info');
     });
 
-    // Admin Customer Orders Management
-    $('#adminOrderForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const orderObj = {
-        id: 'ord-' + Date.now(),
-        order_code: 'ORD-' + Date.now().toString(36).toUpperCase().slice(-7),
-        customer_email: $('#ordCustomerEmail').value.trim(),
-        customer_name: $('#ordCustomerName').value.trim(),
-        item_code: $('#ordItemCode').value.trim(),
-        item_title: $('#ordItemTitle').value.trim(),
-        price: Number($('#ordPrice').value) || 0,
-        status: $('#ordStatus').value,
-        note: $('#ordNote').value.trim(),
-        isAdminAction: true,
-        created_at: Date.now()
-      };
-      try {
-        await upsertCustomerOrder(orderObj);
-        $('#adminOrderForm').reset();
-        await renderAdminOrdersList();
-        showToast(`Order ${orderObj.order_code} saved!`, 'success');
-      } catch (err) {
-        showToast(err.message || 'Could not save order.', 'error');
-      }
+    // Admin QR Orders & Payment Confirmation
+    $('#adminOrderFilterChips')?.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-admin-order-filter]');
+      if (!chip) return;
+      adminOrderFilter = chip.dataset.adminOrderFilter || 'all';
+      $$('#adminOrderFilterChips .chip-btn').forEach((c) => c.classList.toggle('active', c === chip));
+      renderAdminOrdersList();
     });
 
-    $('#refreshAdminOrdersBtn')?.addEventListener('click', renderAdminOrdersList);
-
-    $('#adminOrdersList')?.addEventListener('change', async (e) => {
-      const sel = e.target.closest('[data-order-status-select]');
-      if (!sel) return;
-      const ordId = sel.dataset.orderStatusSelect;
-      const { orders } = await loadCustomerOrders({ isAdmin: true });
-      const target = orders.find((o) => o.id === ordId);
-      if (!target) return;
-      target.status = sel.value;
-      target.isAdminAction = true;
-      try {
-        await upsertCustomerOrder(target);
-        showToast(`Order ${target.order_code} updated to ${sel.value.toUpperCase()}`, 'success');
-      } catch (err) {
-        showToast(err.message || 'Status update failed.', 'error');
-      }
+    $('#adminOrderSearch')?.addEventListener('input', () => {
+      renderAdminOrdersList();
     });
+
+    $('#refreshAdminOrdersBtn')?.addEventListener('click', async () => {
+      await renderAdminOrdersList();
+      showToast('QR orders refreshed.', 'info');
+    });
+
+    async function markOrderItemAsSold(targetOrder) {
+      if (!targetOrder) return;
+      const matched = state.ids.find(
+        (x) => x.id === targetOrder.item_id || (targetOrder.item_code && x.code === targetOrder.item_code)
+      );
+      if (matched && matched.status !== 'sold') {
+        matched.status = 'sold';
+        await upsertIdListing(matched, state.ids);
+        await saveStoreState(state);
+        renderAllStorefront();
+        renderAdminDashboard();
+      }
+    }
 
     $('#adminOrdersList')?.addEventListener('click', async (e) => {
+      const confirmBtn = e.target.closest('[data-confirm-order-pay]');
+      if (confirmBtn) {
+        const ordId = confirmBtn.dataset.confirmOrderPay;
+        confirmBtn.disabled = true;
+        try {
+          const { orders } = await loadCustomerOrders({ isAdmin: true });
+          const target = orders.find((o) => o.id === ordId);
+          if (!target) return;
+          const cleanNote = String(target.note || '').replace(/\s*•?\s*Awaiting payment confirmation/i, '').trim();
+          target.status = 'paid';
+          target.note = cleanNote ? `${cleanNote} • Payment confirmed by Admin` : 'Payment confirmed by Admin';
+          target.isAdminAction = true;
+          await upsertCustomerOrder(target);
+          await markOrderItemAsSold(target);
+          await renderAdminOrdersList();
+          showToast(`Payment confirmed for ${target.order_code}! ID marked SOLD.`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Could not confirm payment.', 'error');
+        } finally {
+          confirmBtn.disabled = false;
+        }
+        return;
+      }
+
+      const deliveredBtn = e.target.closest('[data-mark-order-delivered]');
+      if (deliveredBtn) {
+        const ordId = deliveredBtn.dataset.markOrderDelivered;
+        deliveredBtn.disabled = true;
+        try {
+          const { orders } = await loadCustomerOrders({ isAdmin: true });
+          const target = orders.find((o) => o.id === ordId);
+          if (!target) return;
+          target.status = 'delivered';
+          target.note = `${target.note ? target.note + ' • ' : ''}ID Delivered`;
+          target.isAdminAction = true;
+          await upsertCustomerOrder(target);
+          await markOrderItemAsSold(target);
+          await renderAdminOrdersList();
+          showToast(`Order ${target.order_code} marked DELIVERED!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Could not update delivery status.', 'error');
+        } finally {
+          deliveredBtn.disabled = false;
+        }
+        return;
+      }
+
+      const cancelBtn = e.target.closest('[data-cancel-order]');
+      if (cancelBtn) {
+        const ordId = cancelBtn.dataset.cancelOrder;
+        cancelBtn.disabled = true;
+        try {
+          const { orders } = await loadCustomerOrders({ isAdmin: true });
+          const target = orders.find((o) => o.id === ordId);
+          if (!target) return;
+          target.status = 'cancelled';
+          target.isAdminAction = true;
+          await upsertCustomerOrder(target);
+          await renderAdminOrdersList();
+          showToast(`Order ${target.order_code} cancelled.`, 'info');
+        } catch (err) {
+          showToast(err.message || 'Could not cancel order.', 'error');
+        } finally {
+          cancelBtn.disabled = false;
+        }
+        return;
+      }
+
       const del = e.target.closest('[data-delete-order]');
       if (!del) return;
       try {

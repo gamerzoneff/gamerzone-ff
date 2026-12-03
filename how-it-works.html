@@ -141,19 +141,19 @@
   <meta name="theme-color" content="#060911" />
   <meta name="msapplication-TileColor" content="#060911" />
   <meta name="msapplication-TileImage" content="/assets/icon-192.png" />
-  <link rel="icon" href="/favicon.ico?v=20261203r" sizes="any" />
-  <link rel="shortcut icon" href="/favicon.ico?v=20261203r" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203r" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203r" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203r" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203r" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203r" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203r" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203r" />
+  <link rel="icon" href="/favicon.ico?v=20261203s" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico?v=20261203s" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203s" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203s" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203s" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203s" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203s" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203s" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203s" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261203r" />
+  <link rel="stylesheet" href="/styles.css?v=20261203s" />
 </head>
 <body class="is-booting">
   <!-- Boot Loading Screen with Dancing Character -->
@@ -1296,72 +1296,37 @@
         </div>
       </div>
 
-      <!-- TAB 3B: Customer Orders Management -->
+      <!-- TAB 3B: QR Orders & Payment Confirmation -->
       <div class="admin-panel" id="tab-orders">
-        <div class="admin-two-col">
-          <div class="admin-card">
-            <h2>Add / Update Customer Order</h2>
-            <p class="muted-text">Create an order for a customer so they can track live status inside "My Orders".</p>
-
-            <form id="adminOrderForm" class="admin-form">
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="ordCustomerEmail">Customer Email *</label>
-                  <input type="email" id="ordCustomerEmail" class="input-control" placeholder="buyer@gmail.com" required />
-                </div>
-                <div class="form-group">
-                  <label for="ordCustomerName">Customer Name</label>
-                  <input type="text" id="ordCustomerName" class="input-control" placeholder="e.g. Rahul_FF" />
-                </div>
+        <div class="admin-card">
+          <div class="admin-card-head" style="margin-bottom:12px;">
+            <div>
+              <div class="admin-orders-title-row">
+                <h2>QR Orders &amp; Payment Approval (<span id="adminOrdersCount">0</span>)</h2>
+                <span class="orders-pending-pill"><span id="adminPendingOrdersCount">0</span> Pending</span>
               </div>
-
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="ordItemTitle">Free Fire ID Title *</label>
-                  <input type="text" id="ordItemTitle" class="input-control" placeholder="e.g. #GZ-101 Sakura + 5 Evo" required />
-                </div>
-                <div class="form-group">
-                  <label for="ordPrice">Deal Price (₹) *</label>
-                  <input type="number" id="ordPrice" class="input-control" min="0" placeholder="3999" required />
-                </div>
-              </div>
-
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="ordStatus">Order Status</label>
-                  <select id="ordStatus" class="input-control">
-                    <option value="pending">Pending Verification</option>
-                    <option value="paid">Escrow Paid</option>
-                    <option value="handover">Handover In Progress</option>
-                    <option value="delivered">Delivered / Completed</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="ordItemCode">ID Code</label>
-                  <input type="text" id="ordItemCode" class="input-control" placeholder="GZ-101" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="ordNote">Delivery / Status Note</label>
-                <input type="text" id="ordNote" class="input-control" placeholder="e.g. Payment received, Gmail & OTP handed over on call." />
-              </div>
-
-              <button type="submit" class="btn btn-primary btn-full">Save Order</button>
-            </form>
-          </div>
-
-          <div class="admin-card">
-            <div class="admin-card-head" style="margin-bottom:8px;">
-              <div>
-                <h2>All Customer Orders (<span id="adminOrdersCount">0</span>)</h2>
-                <p class="muted-text">Update order status in 1 click.</p>
-              </div>
-              <button type="button" class="btn btn-ghost btn-sm" id="refreshAdminOrdersBtn">Refresh</button>
+              <p class="muted-text">Jab bhi koi buyer Paytm QR banata hai, order turant yahan dikhega. Payment check karke 1 click mein Confirm karein.</p>
             </div>
-            <div class="admin-list" id="adminOrdersList"></div>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshAdminOrdersBtn">↻ Refresh Orders</button>
           </div>
+
+          <div class="admin-orders-toolbar">
+            <div class="filter-chips" id="adminOrderFilterChips">
+              <button type="button" class="chip-btn active" data-admin-order-filter="all">All Orders</button>
+              <button type="button" class="chip-btn" data-admin-order-filter="pending">Pending QR</button>
+              <button type="button" class="chip-btn" data-admin-order-filter="paid">Confirmed Paid</button>
+              <button type="button" class="chip-btn" data-admin-order-filter="delivered">Delivered</button>
+              <button type="button" class="chip-btn" data-admin-order-filter="cancelled">Cancelled</button>
+            </div>
+            <input
+              type="search"
+              id="adminOrderSearch"
+              class="input-control admin-search-input"
+              placeholder="Search order code, ID code, buyer name..."
+            />
+          </div>
+
+          <div class="admin-orders-grid" id="adminOrdersList"></div>
         </div>
       </div>
 
@@ -1373,12 +1338,13 @@
             <h2 style="margin:2px 0 4px;">Live Traffic, State &amp; User Actions</h2>
             <p class="muted-text" style="margin:0;">Real-time unique devices, Indian state breakdown, aur live kaun kya option khol raha hai.</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="an-toolbar-meta">
             <span class="live-pill" style="padding:6px 12px;">
               <span class="live-dot"></span>
-              <span>Auto-Refresh ON</span>
+              <span>Auto-Refresh: 2 min</span>
             </span>
-            <button type="button" class="btn btn-outline btn-sm" id="refreshAnalyticsBtn">Refresh Now</button>
+            <span class="an-updated-pill" id="anLastUpdatedLabel">Updated: --</span>
+            <button type="button" class="btn btn-primary btn-sm" id="refreshAnalyticsBtn">↻ Refresh Analytics</button>
           </div>
         </div>
 
@@ -1867,9 +1833,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="/config.js?v=20261203r"></script>
-  <script src="/demo-assets.js?v=20261203r"></script>
-  <script src="/db.js?v=20261203r"></script>
-  <script src="/app.js?v=20261203r"></script>
+  <script src="/config.js?v=20261203s"></script>
+  <script src="/demo-assets.js?v=20261203s"></script>
+  <script src="/db.js?v=20261203s"></script>
+  <script src="/app.js?v=20261203s"></script>
 </body>
 </html>

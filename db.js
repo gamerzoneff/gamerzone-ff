@@ -1110,7 +1110,13 @@
           return { schemaReady: false, orders: local };
         }
         ordersSchemaReady = true;
-        return { schemaReady: true, orders: data || [] };
+        const cloudOrders = Array.isArray(data) ? data : [];
+        const seenIds = new Set(cloudOrders.map((o) => o.id));
+        const unsyncedLocal = local.filter((o) => o && o.id && !seenIds.has(o.id));
+        const merged = [...cloudOrders, ...unsyncedLocal].sort(
+          (a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0)
+        );
+        return { schemaReady: true, orders: merged };
       }
 
       if (!email && !deviceId) {

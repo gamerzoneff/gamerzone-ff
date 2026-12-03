@@ -4981,3 +4981,204 @@ body.is-booting {
   65% { transform: scaleX(0.78); }
   100% { transform: scaleX(1); }
 }
+
+/* ================= ADMIN QR ORDERS & 2-MIN ANALYTICS POLISH ================= */
+.admin-orders-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.orders-pending-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(245, 184, 46, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(245, 184, 46, 0.42);
+}
+
+.admin-orders-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-orders-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .admin-orders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.admin-order-card {
+  background: linear-gradient(155deg, rgba(20, 22, 33, 0.96), rgba(12, 13, 21, 0.98));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-order-card.is-pending {
+  border-color: rgba(245, 184, 46, 0.48);
+  box-shadow: 0 0 18px rgba(245, 184, 46, 0.08);
+}
+
+.admin-order-card.is-paid {
+  border-color: rgba(34, 197, 94, 0.45);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.08);
+}
+
+.admin-order-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-order-head h4 {
+  margin: 0 0 3px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.admin-order-price {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #4ade80;
+  white-space: nowrap;
+}
+
+.admin-order-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 0.78rem;
+}
+
+.admin-order-meta-item {
+  min-width: 0;
+}
+
+.admin-order-meta-item span {
+  display: block;
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.admin-order-meta-item strong {
+  display: block;
+  color: var(--text-primary);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-order-note {
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.025);
+  border-left: 3px solid var(--ember);
+  padding: 7px 10px;
+  border-radius: 6px;
+  word-break: break-word;
+}
+
+.admin-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.btn-confirm-pay {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #ffffff;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
+}
+
+.btn-confirm-pay:hover {
+  filter: brightness(1.08);
+}
+
+.an-toolbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.an-updated-pill {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.analytics-header-banner {
+  background: linear-gradient(135deg, rgba(239, 35, 60, 0.12), rgba(245, 184, 46, 0.06), rgba(15, 17, 26, 0.96));
+  border: 1px solid rgba(239, 35, 60, 0.26);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.an-bar-fill.emerald {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.32);
+}
+
+@media (max-width: 640px) {
+  .admin-order-card {
+    padding: 13px;
+  }
+
+  .admin-order-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .an-toolbar-meta {
+    width: 100%;
+  }
+
+  .an-toolbar-meta #refreshAnalyticsBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}
