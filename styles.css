@@ -1661,6 +1661,61 @@ body:has(dialog[open]) {
   }
 }
 
+/* Horizontal Proofs Carousel on Home (idsell.store / ffid.shop style) */
+.proof-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.proofs-rail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 12px;
+  scrollbar-width: thin;
+}
+
+.proofs-rail::-webkit-scrollbar {
+  height: 6px;
+}
+
+.proofs-rail::-webkit-scrollbar-thumb {
+  background: rgba(239, 35, 60, 0.35);
+  border-radius: 999px;
+}
+
+.proofs-rail .proof-card {
+  flex: 0 0 276px;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .proofs-rail {
+    gap: 16px;
+  }
+  .proofs-rail .proof-card {
+    flex: 0 0 318px;
+  }
+}
+
+@media (min-width: 960px) {
+  .proofs-rail .proof-card {
+    flex: 0 0 344px;
+  }
+}
+
+.section-hairline {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(239, 35, 60, 0.45), transparent);
+}
+
 .proof-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);

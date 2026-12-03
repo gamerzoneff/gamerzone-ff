@@ -273,9 +273,6 @@
   /* ===================== STOREFRONT RENDERING ===================== */
 
   function renderHeaderAndSettings() {
-    const availableCount = state.ids.filter((x) => x.status === 'available').length;
-    if ($('#statAvailableNow')) $('#statAvailableNow').textContent = availableCount;
-    if ($('#statTotalDeals')) $('#statTotalDeals').textContent = state.settings.dealCount || '480+';
     if ($('#heroTagline')) $('#heroTagline').textContent = state.settings.tagline;
 
     const waHref = buildWhatsAppUrl(null);
@@ -690,11 +687,11 @@
       grid.innerHTML = filtered.map((proof, idx) => buildProofCardMarkup(proof, idx)).join('');
     }
 
-    // Also show latest Deal Proofs on Home Page
+    // Also show horizontal Customer Proofs slider ABOVE Available IDs on Home Page
     const homeProofsEl = $('#homeProofsPreview');
     const homeProofsWrap = $('#homeProofsSection');
     if (homeProofsEl && homeProofsWrap) {
-      const homeProofSlice = state.proofs.slice(0, 3);
+      const homeProofSlice = state.proofs.slice(0, 12);
       homeProofsWrap.classList.toggle('hidden', homeProofSlice.length === 0);
       homeProofsEl.innerHTML = homeProofSlice.map((proof, idx) => buildProofCardMarkup(proof, idx)).join('');
     }
@@ -2060,16 +2057,6 @@
 
     $('#openOrdersBtn')?.addEventListener('click', openCustomerOrdersModal);
 
-    $('#heroQuickSearchForm')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = ($('#heroSearchInput')?.value || '').trim();
-      searchQuery = val;
-      $('#idSearchInput').value = val;
-      if (val) trackEvent('search', val);
-      renderIdsGrid();
-      navigateStorePage('ids');
-    });
-
     $('#categoryQuickGrid')?.addEventListener('click', (e) => {
       const card = e.target.closest('[data-quick-cat]');
       if (!card) return;
@@ -2105,7 +2092,6 @@
       activeIdFilter = 'all';
       searchQuery = '';
       $('#idSearchInput').value = '';
-      if ($('#heroSearchInput')) $('#heroSearchInput').value = '';
       $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === 'all'));
       $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.remove('active'));
       renderIdsGrid();
@@ -2121,10 +2107,10 @@
     });
 
     $('#proofPrevBtn')?.addEventListener('click', () => {
-      $('#proofsGrid')?.scrollBy({ left: -330, behavior: 'smooth' });
+      $('#homeProofsPreview')?.scrollBy({ left: -340, behavior: 'smooth' });
     });
     $('#proofNextBtn')?.addEventListener('click', () => {
-      $('#proofsGrid')?.scrollBy({ left: 330, behavior: 'smooth' });
+      $('#homeProofsPreview')?.scrollBy({ left: 340, behavior: 'smooth' });
     });
 
     // Batman Dark Knight Login Interactive Cowl

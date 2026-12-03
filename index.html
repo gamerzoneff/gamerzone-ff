@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261203f" />
+  <link rel="stylesheet" href="./styles.css?v=20261203g" />
 </head>
 <body>
   <!-- Minimal Sticky Header -->
@@ -111,36 +111,31 @@
             <span><em class="chk-indigo">🛡️</em> DIRECT ESCROW SUPPORT</span>
             <span><em class="chk-gold">⚡</em> INSTANT CONTACT &amp; DELIVERY</span>
           </div>
-
-          <form class="hero-search-bar hero-search-centered" id="heroQuickSearchForm">
-            <svg class="hero-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="heroSearchInput" class="hero-search-input" placeholder="Search Sakura, Cobra MP40, Red Criminal, Level 75+..." autocomplete="off" />
-            <button type="submit" class="btn btn-primary btn-sm">Find IDs</button>
-          </form>
-
-          <div class="hero-metrics-bar hero-metrics-centered">
-            <div class="metric-item">
-              <strong id="statTotalDeals">480+</strong>
-              <span>Verified Deals</span>
-            </div>
-            <div class="metric-divider" aria-hidden="true"></div>
-            <div class="metric-item">
-              <strong id="statAvailableNow">0</strong>
-              <span>IDs In Stock</span>
-            </div>
-            <div class="metric-divider" aria-hidden="true"></div>
-            <div class="metric-item">
-              <strong>&lt; 15 min</strong>
-              <span>Bind Handover</span>
-            </div>
-            <div class="metric-divider" aria-hidden="true"></div>
-            <div class="metric-item">
-              <strong>100%</strong>
-              <span>Video Verified</span>
-            </div>
-          </div>
         </div>
       </div>
+
+      <!-- Verified Customer Proofs Carousel ABOVE IDs (idsell.store / ffid.shop style) -->
+      <div class="section home-preview-section home-proofs-showcase" id="homeProofsSection">
+        <div class="container">
+          <div class="section-head" style="margin-bottom:18px;">
+            <div>
+              <span class="kicker-pill-emerald">🔥 100% VERIFIED CUSTOMER PROOFS</span>
+              <h2 class="section-title">Customer Proofs <span class="grad-emerald-indigo">&amp; Video Vouches</span></h2>
+              <p class="section-sub" style="margin-top:4px;">Real deal handover videos &amp; buyer feedback — tap any card to watch video proof.</p>
+            </div>
+            <div class="proof-head-actions">
+              <div class="carousel-nav-btns">
+                <button type="button" class="icon-nav-btn" id="proofPrevBtn" aria-label="Scroll proofs left">‹</button>
+                <button type="button" class="icon-nav-btn" id="proofNextBtn" aria-label="Scroll proofs right">›</button>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-section="proofs">View All Proofs →</button>
+            </div>
+          </div>
+          <div class="proofs-rail" id="homeProofsPreview"></div>
+        </div>
+      </div>
+
+      <div class="section-hairline" aria-hidden="true"></div>
 
       <!-- Featured Available IDs Preview on Home -->
       <div class="section home-preview-section" id="homeIdsSection">
@@ -153,20 +148,6 @@
             <button type="button" class="btn btn-outline btn-sm" data-section="ids">View All IDs →</button>
           </div>
           <div class="ids-grid" id="homeIdsPreview"></div>
-        </div>
-      </div>
-
-      <!-- Latest Deal Proofs Preview on Home -->
-      <div class="section home-preview-section" id="homeProofsSection">
-        <div class="container">
-          <div class="section-head" style="margin-bottom:18px;">
-            <div>
-              <span class="section-kicker">VERIFIED PROOFS ON HOME</span>
-              <h2 class="section-title">Latest <span class="grad-emerald-indigo">Deal Proofs</span></h2>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" data-section="proofs">View All Proofs →</button>
-          </div>
-          <div class="proofs-grid" id="homeProofsPreview"></div>
         </div>
       </div>
 
@@ -247,10 +228,6 @@
             <span class="kicker-pill-emerald">🔥 REAL BUYER VIDEOS &amp; DELIVERY PROOFS</span>
             <h2 class="section-title section-title-xl">VERIFIED CUSTOMER DEALS <span class="grad-emerald-indigo">&amp; PROOFS SHOWCASE</span></h2>
             <p class="section-sub" style="margin-top:6px;">Watch real buyer delivery videos, UPI receipts, and verified handover proofs from our customers.</p>
-          </div>
-          <div class="carousel-nav-btns hidden">
-            <button type="button" class="icon-nav-btn" id="proofPrevBtn" aria-label="Scroll proofs left">‹</button>
-            <button type="button" class="icon-nav-btn" id="proofNextBtn" aria-label="Scroll proofs right">›</button>
           </div>
         </div>
 
@@ -1461,9 +1438,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="./config.js?v=20261203f"></script>
-  <script src="./demo-assets.js?v=20261203f"></script>
-  <script src="./db.js?v=20261203f"></script>
-  <script src="./app.js?v=20261203f"></script>
+  <script src="./config.js?v=20261203g"></script>
+  <script src="./demo-assets.js?v=20261203g"></script>
+  <script src="./db.js?v=20261203g"></script>
+  <script src="./app.js?v=20261203g"></script>
 </body>
 </html>
