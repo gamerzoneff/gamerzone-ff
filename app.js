@@ -309,6 +309,44 @@
     if ($('#catCountBudget')) $('#catCountBudget').textContent = budgetCnt;
   }
 
+  const STORE_PAGES = ['home', 'proofs', 'ids', 'process', 'terms', 'sell', 'contact'];
+  let activeStorePage = 'home';
+
+  function navigateStorePage(pageName, updateHash = true) {
+    const target = STORE_PAGES.includes(pageName) ? pageName : 'home';
+    activeStorePage = target;
+
+    if (!$('#adminView').classList.contains('hidden')) {
+      closeAdminConsole();
+    }
+
+    $$('.store-page').forEach((sec) => {
+      const match = sec.dataset.storePage === target;
+      sec.classList.toggle('hidden', !match);
+      if (match) sec.classList.add('is-visible');
+    });
+
+    $$('.desktop-nav .nav-link').forEach((a) => a.classList.toggle('active', a.dataset.section === target));
+    $$('#mobilePageBar .mp-tab').forEach((b) => b.classList.toggle('active', b.dataset.section === target));
+    $$('#mobileBottomNav .mobile-nav-item[data-section]').forEach((item) => {
+      item.classList.toggle('active', item.dataset.section === target);
+    });
+
+    if (updateHash) {
+      const nextHash = `#${target}`;
+      if (window.location.hash !== nextHash) {
+        try {
+          history.replaceState(null, '', nextHash);
+        } catch {
+          window.location.hash = nextHash;
+        }
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    trackEvent('page_view', `Page: ${target}`);
+  }
+
   function loadAnalytics() {
     try {
       const raw = localStorage.getItem(ANALYTICS_KEY);
@@ -979,7 +1017,7 @@
 
     $('#customerBrowseIdsBtn')?.addEventListener('click', () => {
       $('#customerAccountDialog').close();
-      document.getElementById('ids')?.scrollIntoView({ behavior: 'smooth' });
+      navigateStorePage('ids');
     });
 
     $('#customerSwitchLoginBtn')?.addEventListener('click', () => {
@@ -1337,6 +1375,7 @@
     }
 
     $('#storeView').classList.add('hidden');
+    $('#mobilePageBar')?.classList.add('hidden');
     $('#mobileBottomNav').classList.add('hidden');
     $('#adminView').classList.remove('hidden');
     $('#adminMobileNav')?.classList.remove('hidden');
@@ -1355,6 +1394,7 @@
     $('#adminView').classList.add('hidden');
     $('#adminMobileNav')?.classList.add('hidden');
     $('#storeView').classList.remove('hidden');
+    $('#mobilePageBar')?.classList.remove('hidden');
     $('#mobileBottomNav').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1917,32 +1957,27 @@
       const navTarget = e.target.closest('[data-section]');
       if (navTarget) {
         e.preventDefault();
-        if (!$('#adminView').classList.contains('hidden')) {
-          closeAdminConsole();
-        }
-        const sectionId = navTarget.dataset.section;
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-        if (navTarget.classList.contains('mobile-nav-item')) {
-          $$('.mobile-nav-item').forEach((item) => item.classList.remove('active'));
-          navTarget.classList.add('active');
-        }
+        navigateStorePage(navTarget.dataset.section);
       }
     });
 
-    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog', 'upiCheckoutDialog', 'contactSellerDialog', 'sellIdDialog'].forEach((dialogId) => {
+    window.addEventListener('hashchange', () => {
+      const h = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+      if (h === 'admin') {
+        openAdminConsole();
+      } else if (STORE_PAGES.includes(h)) {
+        navigateStorePage(h, false);
+      }
+    });
+
+    $('#floatingWaBtn')?.addEventListener('click', () => navigateStorePage('contact'));
+
+    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog', 'upiCheckoutDialog'].forEach((dialogId) => {
       const dlg = document.getElementById(dialogId);
       dlg?.addEventListener('click', (e) => {
         if (e.target === dlg) dlg.close();
       });
     });
-
-    const openContactSellerModal = () => {
-      trackEvent('open_contact_desk');
-      $('#contactSellerDialog')?.showModal();
-    };
-    $('#heroContactWaBtn')?.addEventListener('click', openContactSellerModal);
-    $('#floatingWaBtn')?.addEventListener('click', openContactSellerModal);
-    $('#footerWaLink')?.addEventListener('click', openContactSellerModal);
 
     $('#copyOfficialWaBtn')?.addEventListener('click', () => {
       const num = '+' + normalizeWhatsAppPhone(state.settings.whatsapp);
@@ -1954,14 +1989,6 @@
       navigator.clipboard?.writeText(em);
       showToast(`Email copied: ${em}`, 'success');
     });
-
-    const openSellIdModal = () => {
-      trackEvent('open_sell_modal');
-      $('#sellResultBox')?.classList.add('hidden');
-      $('#sellIdDialog')?.showModal();
-    };
-    $('#sellHeroWaBtn')?.addEventListener('click', openSellIdModal);
-    $('#sellBannerWaBtn')?.addEventListener('click', openSellIdModal);
 
     $('#sellIdValuationForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1976,7 +2003,7 @@
       const box = $('#sellResultBox');
       if (box) {
         box.innerHTML = `
-          <strong>✅ Sell Request Ready on Homepage!</strong><br />
+          <strong>✅ Sell Request Ready!</strong><br />
           ${esc(summary)}<br /><br />
           <a href="${esc(waLink)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">Optional: Send Directly on WhatsApp ↗</a>
         `;
@@ -2020,7 +2047,7 @@
       $('#idSearchInput').value = val;
       if (val) trackEvent('search', val);
       renderIdsGrid();
-      document.getElementById('ids')?.scrollIntoView({ behavior: 'smooth' });
+      navigateStorePage('ids');
     });
 
     $('#categoryQuickGrid')?.addEventListener('click', (e) => {
@@ -2907,8 +2934,13 @@
       }
     }, 45000);
 
-    if (window.location.hash === '#admin') {
+    const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    if (initialHash === 'admin') {
       openAdminConsole();
+    } else if (STORE_PAGES.includes(initialHash)) {
+      navigateStorePage(initialHash, false);
+    } else {
+      navigateStorePage('home', false);
     }
   }
 
