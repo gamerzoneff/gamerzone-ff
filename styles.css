@@ -2991,8 +2991,11 @@ body:has(dialog[open]) {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(239, 35, 60, 0.14) 0%, rgba(16, 23, 38, 0.96) 55%, rgba(10, 14, 24, 0.98) 100%);
+  border: 1px solid rgba(239, 35, 60, 0.28);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .admin-badge-row {
@@ -3041,13 +3044,17 @@ body:has(dialog[open]) {
 .admin-topbar-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .admin-tabs {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 2px 0 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(12, 18, 30, 0.92);
+  border: 1px solid var(--border-subtle);
   scrollbar-width: none;
 }
 
@@ -3057,28 +3064,31 @@ body:has(dialog[open]) {
 
 .admin-tab {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 9px 14px;
   min-height: 40px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-secondary);
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
 }
 
 .admin-tab:hover {
-  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
 }
 
 .admin-tab.active {
-  background: var(--ember);
-  border-color: var(--ember);
+  background: linear-gradient(135deg, #ef233c, #b91c2c);
+  border-color: rgba(255, 110, 125, 0.5);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(255, 85, 26, 0.25);
+  box-shadow: 0 6px 18px rgba(239, 35, 60, 0.32);
 }
 
 .admin-panel {
@@ -3103,10 +3113,24 @@ body:has(dialog[open]) {
 }
 
 .kpi-card {
-  background: var(--bg-card);
+  position: relative;
+  text-align: left;
+  background: linear-gradient(160deg, rgba(16, 23, 38, 0.98), rgba(10, 14, 24, 0.98));
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 15px 16px;
+  transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+button.kpi-clickable {
+  cursor: pointer;
+  width: 100%;
+}
+
+button.kpi-clickable:hover {
+  border-color: rgba(239, 35, 60, 0.58);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(239, 35, 60, 0.14);
 }
 
 .kpi-label {
@@ -3121,6 +3145,83 @@ body:has(dialog[open]) {
   font-size: clamp(1.35rem, 3.2vw, 1.75rem);
   font-weight: 700;
   margin-top: 4px;
+}
+
+.kpi-sub {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--text-muted);
+}
+
+.admin-shortcut-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 540px) {
+  .admin-shortcut-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.admin-shortcut-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.15s ease;
+}
+
+.admin-shortcut-tile:hover {
+  border-color: rgba(239, 35, 60, 0.55);
+  background: rgba(239, 35, 60, 0.09);
+  transform: translateY(-2px);
+}
+
+.admin-shortcut-tile.is-primary {
+  background: linear-gradient(135deg, rgba(239, 35, 60, 0.2), rgba(18, 22, 34, 0.96));
+  border-color: rgba(239, 35, 60, 0.5);
+}
+
+.tile-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: rgba(239, 35, 60, 0.16);
+  border: 1px solid rgba(239, 35, 60, 0.35);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.admin-shortcut-tile > div {
+  min-width: 0;
+}
+
+.admin-shortcut-tile strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.admin-shortcut-tile span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
 }
 
 .admin-quick-grid,

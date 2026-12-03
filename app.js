@@ -1930,15 +1930,12 @@
     const cfg = getCloudStatus().cfg || {};
     $('#settingWhatsapp').value = state.settings.whatsapp || '919211914305';
     if ($('#settingEmail')) $('#settingEmail').value = state.settings.email || 'alokbarman135577@gmail.com';
-    $('#settingInstagram').value = state.settings.instagram || '';
     if ($('#settingUpiId')) $('#settingUpiId').value = state.settings.upiId || cfg.upiId || 'paytmqr68l0hc@ptys';
     if ($('#settingUpiName')) {
       const savedName = (state.settings.upiName || cfg.upiName || '').trim();
       $('#settingUpiName').value = (!savedName || /^gamerzone(\s*ff)?$/i.test(savedName)) ? 'Alok Barman' : savedName;
     }
     if ($('#settingVerifierUrl')) $('#settingVerifierUrl').value = state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '';
-    $('#settingDealCount').value = state.settings.dealCount || '';
-    $('#settingAnnouncement').value = state.settings.announcement || '';
     $('#settingTagline').value = state.settings.tagline || '';
     $('#settingNewPasscode').value = '';
 
@@ -2884,12 +2881,9 @@
       e.preventDefault();
       state.settings.whatsapp = normalizeWhatsAppPhone($('#settingWhatsapp').value.trim());
       if ($('#settingEmail')) state.settings.email = $('#settingEmail').value.trim();
-      state.settings.instagram = $('#settingInstagram').value.trim();
       if ($('#settingUpiId')) state.settings.upiId = $('#settingUpiId').value.trim() || 'paytmqr68l0hc@ptys';
       if ($('#settingUpiName')) state.settings.upiName = $('#settingUpiName').value.trim() || 'Alok Barman';
       if ($('#settingVerifierUrl')) state.settings.paytmVerifierUrl = $('#settingVerifierUrl').value.trim();
-      state.settings.dealCount = $('#settingDealCount').value.trim();
-      state.settings.announcement = $('#settingAnnouncement').value.trim();
       state.settings.tagline = $('#settingTagline').value.trim();
 
       const newPin = $('#settingNewPasscode').value.trim();

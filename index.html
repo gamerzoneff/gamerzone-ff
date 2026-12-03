@@ -141,19 +141,19 @@
   <meta name="theme-color" content="#060911" />
   <meta name="msapplication-TileColor" content="#060911" />
   <meta name="msapplication-TileImage" content="/assets/icon-192.png" />
-  <link rel="icon" href="/favicon.ico?v=20261203o" sizes="any" />
-  <link rel="shortcut icon" href="/favicon.ico?v=20261203o" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203o" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203o" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203o" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203o" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203o" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203o" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203o" />
+  <link rel="icon" href="/favicon.ico?v=20261203q" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico?v=20261203q" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203q" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203q" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203q" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203q" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203q" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203q" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203q" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261203p" />
+  <link rel="stylesheet" href="/styles.css?v=20261203q" />
 </head>
 <body class="is-booting">
   <!-- Boot Loading Screen with Dancing Character -->
@@ -905,70 +905,142 @@
             <span class="admin-badge">ADMIN CONSOLE</span>
             <span class="cloud-badge" id="cloudStatusBadge">CLOUD LIVE</span>
           </div>
-          <h1>GamerZone FF Manager</h1>
+          <h1>GamerZone FF Control Center</h1>
         </div>
         <div class="admin-topbar-actions">
           <button type="button" class="btn btn-outline btn-sm" id="backToStoreBtn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             <span>Live Store</span>
           </button>
-          <button type="button" class="btn btn-ghost btn-sm" id="adminLogoutBtn">Lock</button>
+          <button type="button" class="btn btn-danger btn-sm" id="adminLogoutBtn">Lock Panel</button>
         </div>
       </div>
 
       <div class="admin-tabs" role="tablist">
-        <button type="button" class="admin-tab active" data-admin-tab="dashboard">Overview</button>
-        <button type="button" class="admin-tab" data-admin-tab="upload-id">+ Upload ID</button>
-        <button type="button" class="admin-tab" data-admin-tab="manage-ids">Manage IDs</button>
-        <button type="button" class="admin-tab" data-admin-tab="orders">Orders</button>
-        <button type="button" class="admin-tab" data-admin-tab="manage-proofs">Deal Proofs</button>
-        <button type="button" class="admin-tab" data-admin-tab="analytics">Live Analytics</button>
-        <button type="button" class="admin-tab" data-admin-tab="settings">Store &amp; Terms</button>
+        <button type="button" class="admin-tab active" data-admin-tab="dashboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="upload-id">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>Upload ID</span>
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="manage-ids">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M15 11h.01M18 13h.01"/></svg>
+          <span>Manage IDs</span>
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="manage-proofs">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <span>Deal Proofs</span>
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="orders">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Orders</span>
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="analytics">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
       </div>
 
       <!-- TAB 1: Dashboard Overview -->
       <div class="admin-panel active" id="tab-dashboard">
         <div class="admin-kpi-grid">
-          <div class="kpi-card">
+          <button type="button" class="kpi-card kpi-clickable" data-jump-tab="manage-ids">
             <span class="kpi-label">Available IDs</span>
             <strong class="kpi-value text-emerald" id="kpiAvailable">0</strong>
-          </div>
-          <div class="kpi-card">
+            <span class="kpi-sub">Tap to manage →</span>
+          </button>
+          <button type="button" class="kpi-card kpi-clickable" data-jump-tab="manage-ids">
             <span class="kpi-label">Sold IDs</span>
             <strong class="kpi-value text-amber" id="kpiSold">0</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Deal Proofs</span>
+            <span class="kpi-sub">Completed deals →</span>
+          </button>
+          <button type="button" class="kpi-card kpi-clickable" data-jump-tab="manage-proofs">
+            <span class="kpi-label">Video Proofs</span>
             <strong class="kpi-value" id="kpiProofs">0</strong>
-          </div>
-          <div class="kpi-card">
+            <span class="kpi-sub">Tap to add YouTube proof →</span>
+          </button>
+          <button type="button" class="kpi-card kpi-clickable" data-jump-tab="orders">
             <span class="kpi-label">Active Stock Value</span>
             <strong class="kpi-value text-ember" id="kpiStockValue">₹0</strong>
-          </div>
+            <span class="kpi-sub">Check orders →</span>
+          </button>
         </div>
 
         <div class="admin-quick-grid">
           <div class="admin-card">
-            <h3>Quick Actions</h3>
-            <p class="muted-text">Add Free Fire IDs with a cover thumbnail + vault gallery, upload buyer proofs, or check store analytics.</p>
-            <div class="quick-btn-group">
-              <button type="button" class="btn btn-primary" data-jump-tab="upload-id">+ Upload New FF ID</button>
-              <button type="button" class="btn btn-outline" data-jump-tab="manage-proofs">+ Add Deal Proof</button>
-              <button type="button" class="btn btn-ghost" data-jump-tab="analytics">View Analytics</button>
-              <button type="button" class="btn btn-ghost" data-jump-tab="settings">Store &amp; Terms</button>
+            <div class="admin-card-head" style="margin-bottom:12px;">
+              <div>
+                <h3>Quick Control Shortcuts</h3>
+                <p class="muted-text" style="margin:3px 0 0;">Har zaroori kaam seedha 1 tap par.</p>
+              </div>
+            </div>
+            <div class="admin-shortcut-grid">
+              <button type="button" class="admin-shortcut-tile is-primary" data-jump-tab="upload-id">
+                <span class="tile-ico">+</span>
+                <div>
+                  <strong>Upload New FF ID</strong>
+                  <span>Add title, price &amp; up to 20 photos</span>
+                </div>
+              </button>
+              <button type="button" class="admin-shortcut-tile" data-jump-tab="manage-ids">
+                <span class="tile-ico">🎮</span>
+                <div>
+                  <strong>Manage Inventory</strong>
+                  <span>Mark Sold / Available, Edit or Delete</span>
+                </div>
+              </button>
+              <button type="button" class="admin-shortcut-tile" data-jump-tab="manage-proofs">
+                <span class="tile-ico">▶</span>
+                <div>
+                  <strong>Upload Deal Proof</strong>
+                  <span>Just Name, YouTube Link &amp; Note</span>
+                </div>
+              </button>
+              <button type="button" class="admin-shortcut-tile" data-jump-tab="orders">
+                <span class="tile-ico">📦</span>
+                <div>
+                  <strong>Customer Orders</strong>
+                  <span>Check UPI orders &amp; delivery status</span>
+                </div>
+              </button>
+              <button type="button" class="admin-shortcut-tile" data-jump-tab="analytics">
+                <span class="tile-ico">📊</span>
+                <div>
+                  <strong>Live Visitors</strong>
+                  <span>Real-time traffic &amp; state breakdown</span>
+                </div>
+              </button>
+              <button type="button" class="admin-shortcut-tile" data-jump-tab="settings">
+                <span class="tile-ico">⚙</span>
+                <div>
+                  <strong>UPI, WhatsApp &amp; Terms</strong>
+                  <span>Update payee name, UPI ID &amp; rules</span>
+                </div>
+              </button>
             </div>
             <div id="emptyCloudSeedBox" class="seed-banner hidden">
               <div>
                 <strong>Database abhi khali hai (0 IDs)</strong>
-                <p class="muted-text" style="font-size:0.8rem;">Test karne ke liye 6 starter sample IDs &amp; 4 proofs 1 click me load kar sakte hain, ya seedha "+ Upload New FF ID" se apni real ID daalein.</p>
+                <p class="muted-text" style="font-size:0.8rem;">Test karne ke liye starter sample IDs load kar sakte hain, ya seedha "Upload New FF ID" se apni real ID daalein.</p>
               </div>
               <button type="button" class="btn btn-outline btn-sm" id="seedStarterDataBtn">Load 6 Starter IDs</button>
             </div>
           </div>
 
           <div class="admin-card">
-            <h3>Recent Listings</h3>
-            <p class="muted-text">Latest Free Fire accounts in your store.</p>
+            <div class="admin-card-head" style="margin-bottom:12px;">
+              <div>
+                <h3>Recent Listings</h3>
+                <p class="muted-text" style="margin:3px 0 0;">Latest Free Fire accounts in your store.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-jump-tab="manage-ids">All IDs →</button>
+            </div>
             <div class="admin-list" id="overviewRecentList"></div>
           </div>
         </div>
@@ -1333,61 +1405,61 @@
       <div class="admin-panel" id="tab-settings">
         <div class="admin-two-col">
           <div class="admin-card">
-            <h2>Store &amp; Contact Settings</h2>
-            <p class="muted-text">Configure your WhatsApp desk, social links, banner, and Admin passcode.</p>
+            <h2>Store, Contact &amp; UPI Settings</h2>
+            <p class="muted-text">Sirf kaam ki essential settings — WhatsApp, UPI QR details, aur Hero tagline.</p>
 
             <form id="settingsForm" class="admin-form">
-              <div class="form-group">
-                <label for="settingWhatsapp">WhatsApp Number (with country code, no +) *</label>
-                <input type="text" id="settingWhatsapp" class="input-control" placeholder="919211914305" required />
-              </div>
-
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="settingEmail">Official Support Email</label>
-                  <input type="email" id="settingEmail" class="input-control" placeholder="alokbarman135577@gmail.com" />
+              <div class="form-section-box">
+                <div class="form-section-head">
+                  <span class="step-pill">CONTACT</span>
+                  <h3>Official Support Desk</h3>
                 </div>
-                <div class="form-group">
-                  <label for="settingInstagram">Instagram Link</label>
-                  <input type="url" id="settingInstagram" class="input-control" placeholder="https://instagram.com/gamerzoneff" />
-                </div>
-              </div>
-
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="settingDealCount">Verified Deals Counter</label>
-                  <input type="text" id="settingDealCount" class="input-control" placeholder="480+" />
-                </div>
-                <div class="form-group">
-                  <label for="settingNewPasscode">Batcave 2FA Security PIN (Extra Admin Lock)</label>
-                  <input type="password" id="settingNewPasscode" class="input-control" placeholder="Set 4–8 char PIN (blank to keep)" />
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="settingWhatsapp">WhatsApp Number (no +) *</label>
+                    <input type="text" id="settingWhatsapp" class="input-control" placeholder="919211914305" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="settingEmail">Official Support Email</label>
+                    <input type="email" id="settingEmail" class="input-control" placeholder="alokbarman135577@gmail.com" />
+                  </div>
                 </div>
               </div>
 
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="settingUpiId">Paytm Business UPI ID</label>
-                  <input type="text" id="settingUpiId" class="input-control" placeholder="paytmqr68l0hc@ptys" />
+              <div class="form-section-box">
+                <div class="form-section-head">
+                  <span class="step-pill">PAYMENT</span>
+                  <h3>Paytm Business UPI QR</h3>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="settingUpiId">Paytm Business UPI ID</label>
+                    <input type="text" id="settingUpiId" class="input-control" placeholder="paytmqr68l0hc@ptys" />
+                  </div>
+                  <div class="form-group">
+                    <label for="settingUpiName">Banking / Payee Name (UPI QR)</label>
+                    <input type="text" id="settingUpiName" class="input-control" placeholder="Alok Barman" />
+                  </div>
                 </div>
                 <div class="form-group">
-                  <label for="settingUpiName">Banking / Payee Name (UPI QR)</label>
-                  <input type="text" id="settingUpiName" class="input-control" placeholder="Alok Barman" />
+                  <label for="settingVerifierUrl">Paytm Auto-Verifier URL (Optional)</label>
+                  <input type="url" id="settingVerifierUrl" class="input-control" placeholder="https://script.google.com/.../exec or https://.../verify-paytm-payment" />
                 </div>
               </div>
 
-              <div class="form-group">
-                <label for="settingVerifierUrl">Paytm Gmail Auto-Verifier URL</label>
-                <input type="url" id="settingVerifierUrl" class="input-control" placeholder="https://script.google.com/.../exec or https://.../verify-paytm-payment" />
-              </div>
-
-              <div class="form-group">
-                <label for="settingAnnouncement">Top Announcement Bar</label>
-                <input type="text" id="settingAnnouncement" class="input-control" />
-              </div>
-
-              <div class="form-group">
-                <label for="settingTagline">Hero Description</label>
-                <textarea id="settingTagline" class="input-control" rows="3"></textarea>
+              <div class="form-section-box">
+                <div class="form-section-head">
+                  <span class="step-pill">STORE &amp; LOCK</span>
+                  <h3>Hero Text &amp; Security PIN</h3>
+                </div>
+                <div class="form-group">
+                  <label for="settingTagline">Hero Description</label>
+                  <textarea id="settingTagline" class="input-control" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="settingNewPasscode">Extra Admin Security PIN (Optional)</label>
+                  <input type="password" id="settingNewPasscode" class="input-control" placeholder="Set 4–8 char PIN (blank to keep current)" />
+                </div>
               </div>
 
               <button type="submit" class="btn btn-primary btn-full">Save Store Settings</button>
@@ -1396,15 +1468,15 @@
 
           <div class="admin-card">
             <h2>Terms &amp; Conditions Editor</h2>
-            <p class="muted-text">Customize the rules displayed to buyers on the homepage.</p>
+            <p class="muted-text">Buyer rules &amp; escrow terms ko add ya remove karein.</p>
 
             <form id="addTermForm" class="admin-form term-add-form">
               <div class="form-group">
-                <label for="newTermTitle">Clause Title *</label>
+                <label for="newTermTitle">Rule Title *</label>
                 <input type="text" id="newTermTitle" class="input-control" placeholder="e.g. 7. Official Contact Verification" required />
               </div>
               <div class="form-group">
-                <label for="newTermBody">Clause Details *</label>
+                <label for="newTermBody">Rule Details *</label>
                 <textarea id="newTermBody" class="input-control" rows="2" placeholder="Write clear policy rule..." required></textarea>
               </div>
               <button type="submit" class="btn btn-outline btn-sm">+ Add Policy Rule</button>
@@ -1430,13 +1502,13 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M15 11h.01M18 13h.01"/></svg>
         <span>IDs</span>
       </button>
-      <button type="button" class="mobile-nav-item" data-admin-tab="manage-proofs">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-        <span>Proofs</span>
+      <button type="button" class="mobile-nav-item" data-admin-tab="orders">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+        <span>Orders</span>
       </button>
-      <button type="button" class="mobile-nav-item" data-admin-tab="analytics">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
-        <span>Analytics</span>
+      <button type="button" class="mobile-nav-item" data-admin-tab="manage-proofs">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <span>Proofs</span>
       </button>
     </nav>
   </section>
@@ -1762,9 +1834,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="/config.js?v=20261203p"></script>
-  <script src="/demo-assets.js?v=20261203p"></script>
-  <script src="/db.js?v=20261203p"></script>
-  <script src="/app.js?v=20261203p"></script>
+  <script src="/config.js?v=20261203q"></script>
+  <script src="/demo-assets.js?v=20261203q"></script>
+  <script src="/db.js?v=20261203q"></script>
+  <script src="/app.js?v=20261203q"></script>
 </body>
 </html>
