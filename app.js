@@ -306,13 +306,13 @@
 
   const STORE_PAGES = ['home', 'proofs', 'ids', 'process', 'terms', 'sell', 'contact'];
   const PAGE_ROUTES = {
-    home: { path: '/', title: 'Free Fire ID Buy & Sell India | GamerZone FF — Trusted FF ID Store', desc: 'Buy & sell verified Free Fire IDs safely in India at GamerZone FF (gamerzoneid.store). Browse Sakura, Hip Hop, Red Criminal, Cobra MP40 & Evo Max FF IDs with video deal proofs.' },
-    ids: { path: '/available-ids', title: 'Available Free Fire IDs for Sale India | GamerZone FF', desc: 'Browse verified Free Fire IDs under ₹1000, ₹2000 & Pro Evo Gun Max, Sakura, Hip Hop, Red Criminal accounts with clean bind transfer.' },
-    proofs: { path: '/deal-proofs', title: 'Customer Video Proofs & Handover Receipts | GamerZone FF', desc: 'Watch real customer Free Fire ID handover videos, UPI payment proofs, and verified buyer vouches on GamerZone FF.' },
-    sell: { path: '/sell-id', title: 'Sell Your Free Fire ID Online for Instant Payment | GamerZone FF', desc: 'Submit your Free Fire account level, rare bundles, and Evo guns on GamerZone FF for instant cash valuation and safe escrow payout.' },
-    process: { path: '/how-it-works', title: 'How Free Fire ID Escrow Handover Works Safely | GamerZone FF', desc: 'Learn our 4-step 100% safe Free Fire ID buy & sell escrow process with live lobby check and clean bind transfer.' },
-    terms: { path: '/terms', title: 'Escrow Rules, Bind Safety & Terms | GamerZone FF', desc: 'Official buyer protection, clean bind policy, and anti-scam terms and conditions at GamerZone FF.' },
-    contact: { path: '/contact', title: 'Contact Official WhatsApp & Support Desk | GamerZone FF', desc: 'Connect directly with GamerZone FF Official WhatsApp Desk (+91 9211914305) and support email for verified Free Fire ID deals.' }
+    home: { path: '/', title: 'GamerZone FF — Buy & Sell Free Fire IDs India (Verified)', desc: 'Buy & sell verified Free Fire IDs safely in India at GamerZone FF. Browse Sakura, Hip Hop, Red Criminal, Cobra MP40 & Evo Max FF IDs with video proofs & UPI pay.' },
+    ids: { path: '/available-ids', title: 'Buy Verified Free Fire IDs — Sakura, Evo Max | GamerZone FF', desc: 'Browse verified Free Fire IDs under ₹1000, ₹2000 & Pro Evo Gun Max, Sakura, Hip Hop, Red Criminal accounts with clean bind transfer.' },
+    proofs: { path: '/deal-proofs', title: 'Customer Deal Proofs & Handover Videos | GamerZone FF', desc: 'Watch real customer Free Fire ID handover videos, UPI payment proofs, and verified buyer vouches on GamerZone FF.' },
+    sell: { path: '/sell-id', title: 'Sell Your Free Fire ID for Instant Cash | GamerZone FF', desc: 'Submit your Free Fire account level, rare bundles, and Evo guns on GamerZone FF for instant cash valuation and safe escrow payout.' },
+    process: { path: '/how-it-works', title: 'Safe Free Fire ID Escrow Handover Process | GamerZone FF', desc: 'Learn our 4-step 100% safe Free Fire ID buy & sell escrow process with live lobby check and clean bind transfer.' },
+    terms: { path: '/terms', title: 'Buyer Safety Rules & Escrow Terms | GamerZone FF', desc: 'Official buyer protection, clean bind policy, and anti-scam terms and conditions at GamerZone FF.' },
+    contact: { path: '/contact', title: 'Contact Official WhatsApp Seller Desk | GamerZone FF', desc: 'Connect directly with GamerZone FF Official WhatsApp Desk (+91 9211914305) and support email for verified Free Fire ID deals.' }
   };
   const PATH_ALIAS_MAP = {
     '': 'home',
@@ -3415,6 +3415,8 @@
     });
 
     try {
+      const earlyRoute = resolveRouteTarget();
+      if (earlyRoute !== 'admin') applyPageSeoMeta(earlyRoute);
       currentDeviceId = getOrCreateDeviceId();
       initFirebaseApp();
       state = await loadStoreState();

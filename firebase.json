@@ -9,6 +9,7 @@
       "README.md",
       "backend/**",
       "backups/**",
+      "scripts/**",
       "tests/**",
       "start-local.ps1",
       "start-local.bat",
