@@ -281,39 +281,21 @@
     $('#heroTagline').textContent = state.settings.tagline;
 
     const waHref = buildWhatsAppUrl(null);
-    const sellHref = buildSellWhatsAppUrl();
-    const heroWa = $('#heroContactWaBtn');
-    if (heroWa) {
-      heroWa.href = waHref;
-      heroWa.dataset.waTrack = 'HERO_CONTACT';
-    }
-    const footerWa = $('#footerWaLink');
     const waPhone = normalizeWhatsAppPhone(state.settings.whatsapp);
-    footerWa.href = waHref;
-    footerWa.textContent = `WhatsApp Desk (+${waPhone})`;
-    footerWa.dataset.waTrack = 'GENERAL';
-    const floatWa = $('#floatingWaBtn');
-    if (floatWa) {
-      floatWa.href = waHref;
-      floatWa.dataset.waTrack = 'GENERAL';
-    }
-    const sellHero = $('#sellHeroWaBtn');
-    if (sellHero) {
-      sellHero.href = sellHref;
-      sellHero.dataset.waTrack = 'SELL_ID';
-    }
-    const sellBanner = $('#sellBannerWaBtn');
-    if (sellBanner) {
-      sellBanner.href = sellHref;
-      sellBanner.dataset.waTrack = 'SELL_ID';
+    const supportEmail = state.settings.email || 'alokbarman135577@gmail.com';
+    const footerWa = $('#footerWaLink');
+    if (footerWa) {
+      footerWa.textContent = `Official Desk (+${waPhone})`;
     }
     const emailEl = $('#footerEmailLink');
     if (emailEl) {
-      const supportEmail = state.settings.email || 'alokbarman135577@gmail.com';
       emailEl.href = `mailto:${supportEmail}`;
       emailEl.textContent = `Email: ${supportEmail}`;
     }
-    $('#footerIgLink').href = state.settings.instagram || '#';
+    if ($('#deskWaNumberDisplay')) $('#deskWaNumberDisplay').textContent = `+${waPhone}`;
+    if ($('#deskEmailDisplay')) $('#deskEmailDisplay').textContent = supportEmail;
+    if ($('#deskDirectWaLink')) $('#deskDirectWaLink').href = waHref;
+    if ($('#deskDirectEmailLink')) $('#deskDirectEmailLink').href = `mailto:${supportEmail}`;
     $('#currentYear').textContent = new Date().getFullYear();
 
     // Update Category Quick Card Counts
@@ -380,6 +362,9 @@
       search: detail ? `Searched: "${detail}"` : 'Searching IDs',
       open_login: 'Opened Login Modal',
       open_orders: 'Viewing My Orders',
+      open_contact_desk: 'Opened Seller Desk',
+      open_sell_modal: 'Opened Sell ID Form',
+      sell_valuation_submit: detail ? `Sell Valuation (${detail})` : 'Submitted Sell Valuation',
       checkout_open: detail ? `Opened UPI Pay (${detail})` : 'Opened UPI Checkout',
       payment_verified: detail ? `Payment Verified (${detail})` : 'Payment Verified'
     };
@@ -1930,20 +1915,76 @@
       }
 
       const navTarget = e.target.closest('[data-section]');
-      if (navTarget && !$('#adminView').classList.contains('hidden')) {
-        closeAdminConsole();
-      }
-      if (navTarget && navTarget.classList.contains('mobile-nav-item')) {
-        $$('.mobile-nav-item').forEach((item) => item.classList.remove('active'));
-        navTarget.classList.add('active');
+      if (navTarget) {
+        e.preventDefault();
+        if (!$('#adminView').classList.contains('hidden')) {
+          closeAdminConsole();
+        }
+        const sectionId = navTarget.dataset.section;
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+        if (navTarget.classList.contains('mobile-nav-item')) {
+          $$('.mobile-nav-item').forEach((item) => item.classList.remove('active'));
+          navTarget.classList.add('active');
+        }
       }
     });
 
-    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog', 'upiCheckoutDialog'].forEach((dialogId) => {
+    ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog', 'upiCheckoutDialog', 'contactSellerDialog', 'sellIdDialog'].forEach((dialogId) => {
       const dlg = document.getElementById(dialogId);
       dlg?.addEventListener('click', (e) => {
         if (e.target === dlg) dlg.close();
       });
+    });
+
+    const openContactSellerModal = () => {
+      trackEvent('open_contact_desk');
+      $('#contactSellerDialog')?.showModal();
+    };
+    $('#heroContactWaBtn')?.addEventListener('click', openContactSellerModal);
+    $('#floatingWaBtn')?.addEventListener('click', openContactSellerModal);
+    $('#footerWaLink')?.addEventListener('click', openContactSellerModal);
+
+    $('#copyOfficialWaBtn')?.addEventListener('click', () => {
+      const num = '+' + normalizeWhatsAppPhone(state.settings.whatsapp);
+      navigator.clipboard?.writeText(num);
+      showToast(`WhatsApp number copied: ${num}`, 'success');
+    });
+    $('#copyOfficialEmailBtn')?.addEventListener('click', () => {
+      const em = state.settings.email || 'alokbarman135577@gmail.com';
+      navigator.clipboard?.writeText(em);
+      showToast(`Email copied: ${em}`, 'success');
+    });
+
+    const openSellIdModal = () => {
+      trackEvent('open_sell_modal');
+      $('#sellResultBox')?.classList.add('hidden');
+      $('#sellIdDialog')?.showModal();
+    };
+    $('#sellHeroWaBtn')?.addEventListener('click', openSellIdModal);
+    $('#sellBannerWaBtn')?.addEventListener('click', openSellIdModal);
+
+    $('#sellIdValuationForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const lvl = $('#sellLevelInput').value.trim();
+      const bind = $('#sellBindInput').value;
+      const highlights = $('#sellHighlightsInput').value.trim();
+      const price = $('#sellPriceInput').value.trim();
+      const phone = $('#sellPhoneInput').value.trim();
+      const waPhone = normalizeWhatsAppPhone(state.settings.whatsapp);
+      const summary = `Sell FF ID Request -> Level ${lvl} | Bind: ${bind} | Items: ${highlights} | Expected: ₹${price} | Seller Contact: ${phone}`;
+      const waLink = `https://wa.me/${waPhone}?text=${encodeURIComponent('Hi GamerZone FF! ' + summary)}`;
+      const box = $('#sellResultBox');
+      if (box) {
+        box.innerHTML = `
+          <strong>✅ Sell Request Ready on Homepage!</strong><br />
+          ${esc(summary)}<br /><br />
+          <a href="${esc(waLink)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">Optional: Send Directly on WhatsApp ↗</a>
+        `;
+        box.classList.remove('hidden');
+      }
+      navigator.clipboard?.writeText(summary);
+      trackEvent('sell_valuation_submit', `LVL ${lvl} (${formatINR(price)})`);
+      showToast('Valuation summary ready & copied!', 'success');
     });
 
     $('#upiCheckoutDialog')?.addEventListener('close', stopPayVerifyPolling);
