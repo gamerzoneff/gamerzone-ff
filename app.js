@@ -305,9 +305,53 @@
   }
 
   const STORE_PAGES = ['home', 'proofs', 'ids', 'process', 'terms', 'sell', 'contact'];
+  const PAGE_ROUTES = {
+    home: { path: '/', title: 'Free Fire ID Buy & Sell India | GamerZone FF — Trusted FF ID Store', desc: 'Buy & sell verified Free Fire IDs safely in India at GamerZone FF (gamerzoneid.store). Browse Sakura, Hip Hop, Red Criminal, Cobra MP40 & Evo Max FF IDs with video deal proofs.' },
+    ids: { path: '/available-ids', title: 'Available Free Fire IDs for Sale India | GamerZone FF', desc: 'Browse verified Free Fire IDs under ₹1000, ₹2000 & Pro Evo Gun Max, Sakura, Hip Hop, Red Criminal accounts with clean bind transfer.' },
+    proofs: { path: '/deal-proofs', title: 'Customer Video Proofs & Handover Receipts | GamerZone FF', desc: 'Watch real customer Free Fire ID handover videos, UPI payment proofs, and verified buyer vouches on GamerZone FF.' },
+    sell: { path: '/sell-id', title: 'Sell Your Free Fire ID Online for Instant Payment | GamerZone FF', desc: 'Submit your Free Fire account level, rare bundles, and Evo guns on GamerZone FF for instant cash valuation and safe escrow payout.' },
+    process: { path: '/how-it-works', title: 'How Free Fire ID Escrow Handover Works Safely | GamerZone FF', desc: 'Learn our 4-step 100% safe Free Fire ID buy & sell escrow process with live lobby check and clean bind transfer.' },
+    terms: { path: '/terms', title: 'Escrow Rules, Bind Safety & Terms | GamerZone FF', desc: 'Official buyer protection, clean bind policy, and anti-scam terms and conditions at GamerZone FF.' },
+    contact: { path: '/contact', title: 'Contact Official WhatsApp & Support Desk | GamerZone FF', desc: 'Connect directly with GamerZone FF Official WhatsApp Desk (+91 9211914305) and support email for verified Free Fire ID deals.' }
+  };
+  const PATH_ALIAS_MAP = {
+    '': 'home',
+    home: 'home',
+    ids: 'ids',
+    'available-ids': 'ids',
+    'buy-ff-id': 'ids',
+    proofs: 'proofs',
+    'deal-proofs': 'proofs',
+    sell: 'sell',
+    'sell-id': 'sell',
+    process: 'process',
+    'how-it-works': 'process',
+    terms: 'terms',
+    contact: 'contact'
+  };
   let activeStorePage = 'home';
 
-  function navigateStorePage(pageName, updateHash = true) {
+  function resolveRouteTarget() {
+    const hashSlug = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+    if (hashSlug === 'admin') return 'admin';
+    if (STORE_PAGES.includes(hashSlug)) return hashSlug;
+    if (PATH_ALIAS_MAP[hashSlug]) return PATH_ALIAS_MAP[hashSlug];
+
+    const pathSlug = (window.location.pathname || '/').replace(/^\/+|\/+$/g, '').toLowerCase();
+    if (pathSlug === 'admin') return 'admin';
+    return PATH_ALIAS_MAP[pathSlug] || 'home';
+  }
+
+  function applyPageSeoMeta(target) {
+    const meta = PAGE_ROUTES[target] || PAGE_ROUTES.home;
+    document.title = meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', meta.desc);
+    const canonEl = document.querySelector('link[rel="canonical"]');
+    if (canonEl) canonEl.setAttribute('href', `https://gamerzoneid.store${meta.path}`);
+  }
+
+  function navigateStorePage(pageName, updateUrl = true) {
     const target = STORE_PAGES.includes(pageName) ? pageName : 'home';
     activeStorePage = target;
 
@@ -327,13 +371,15 @@
       item.classList.toggle('active', item.dataset.section === target);
     });
 
-    if (updateHash) {
-      const nextHash = `#${target}`;
-      if (window.location.hash !== nextHash) {
+    applyPageSeoMeta(target);
+
+    if (updateUrl) {
+      const nextPath = (PAGE_ROUTES[target] && PAGE_ROUTES[target].path) || '/';
+      if (window.location.pathname !== nextPath || window.location.hash) {
         try {
-          history.replaceState(null, '', nextHash);
+          history.pushState({ page: target }, '', nextPath);
         } catch {
-          window.location.hash = nextHash;
+          window.location.hash = `#${target}`;
         }
       }
     }
@@ -1963,14 +2009,16 @@
       }
     });
 
-    window.addEventListener('hashchange', () => {
-      const h = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-      if (h === 'admin') {
+    const handleRouteSync = () => {
+      const target = resolveRouteTarget();
+      if (target === 'admin') {
         openAdminConsole();
-      } else if (STORE_PAGES.includes(h)) {
-        navigateStorePage(h, false);
+      } else {
+        navigateStorePage(target, false);
       }
-    });
+    };
+    window.addEventListener('hashchange', handleRouteSync);
+    window.addEventListener('popstate', handleRouteSync);
 
     $('#floatingWaBtn')?.addEventListener('click', () => navigateStorePage('contact'));
 
@@ -3380,13 +3428,11 @@
         }
       }, 45000);
 
-      const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-      if (initialHash === 'admin') {
+      const initialRoute = resolveRouteTarget();
+      if (initialRoute === 'admin') {
         openAdminConsole();
-      } else if (STORE_PAGES.includes(initialHash)) {
-        navigateStorePage(initialHash, false);
       } else {
-        navigateStorePage('home', false);
+        navigateStorePage(initialRoute, false);
       }
     } finally {
       clearTimeout(failsafeTimer);

@@ -16,7 +16,7 @@
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="bingbot" content="index, follow" />
   <link rel="canonical" href="https://gamerzoneid.store/" />
-  <link rel="manifest" href="./site.webmanifest" />
+  <link rel="manifest" href="/site.webmanifest" />
 
   <!-- Open Graph / Social Search Preview -->
   <meta property="og:type" content="website" />
@@ -62,7 +62,7 @@
         "publisher": { "@id": "https://gamerzoneid.store/#organization" },
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "https://gamerzoneid.store/#ids",
+          "target": "https://gamerzoneid.store/available-ids",
           "query-input": "required name=search_term_string"
         }
       },
@@ -91,9 +91,10 @@
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://gamerzoneid.store/" },
-          { "@type": "ListItem", "position": 2, "name": "Deal Proofs", "item": "https://gamerzoneid.store/#proofs" },
-          { "@type": "ListItem", "position": 3, "name": "Available Free Fire IDs", "item": "https://gamerzoneid.store/#ids" },
-          { "@type": "ListItem", "position": 4, "name": "Sell Free Fire ID", "item": "https://gamerzoneid.store/#sell" }
+          { "@type": "ListItem", "position": 2, "name": "Deal Proofs", "item": "https://gamerzoneid.store/deal-proofs" },
+          { "@type": "ListItem", "position": 3, "name": "Available Free Fire IDs", "item": "https://gamerzoneid.store/available-ids" },
+          { "@type": "ListItem", "position": 4, "name": "Sell Free Fire ID", "item": "https://gamerzoneid.store/sell-id" },
+          { "@type": "ListItem", "position": 5, "name": "How It Works", "item": "https://gamerzoneid.store/how-it-works" }
         ]
       },
       {
@@ -141,7 +142,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261203l" />
+  <link rel="stylesheet" href="/styles.css?v=20261203m" />
 </head>
 <body class="is-booting">
   <!-- Boot Loading Screen with Dancing Character -->
@@ -242,7 +243,7 @@
   <!-- Minimal Sticky Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#home" class="brand" data-section="home">
+      <a href="/" class="brand" data-section="home">
         <span class="brand-emblem" aria-hidden="true">
           <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M18 2L32 9V19C32 27.2 26 32.6 18 35C10 32.6 4 27.2 4 19V9L18 2Z" fill="#160a10" stroke="#ef233c" stroke-width="2.2"/>
@@ -256,13 +257,13 @@
       </a>
 
       <nav class="desktop-nav" aria-label="Primary Navigation">
-        <a href="#home" class="nav-link active" data-section="home">Home</a>
-        <a href="#proofs" class="nav-link" data-section="proofs">Deal Proofs</a>
-        <a href="#ids" class="nav-link" data-section="ids">Available IDs</a>
-        <a href="#process" class="nav-link" data-section="process">How It Works</a>
-        <a href="#terms" class="nav-link" data-section="terms">Terms</a>
-        <a href="#sell" class="nav-link" data-section="sell">Sell ID</a>
-        <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+        <a href="/" class="nav-link active" data-section="home">Home</a>
+        <a href="/deal-proofs" class="nav-link" data-section="proofs">Deal Proofs</a>
+        <a href="/available-ids" class="nav-link" data-section="ids">Available IDs</a>
+        <a href="/how-it-works" class="nav-link" data-section="process">How It Works</a>
+        <a href="/terms" class="nav-link" data-section="terms">Terms</a>
+        <a href="/sell-id" class="nav-link" data-section="sell">Sell ID</a>
+        <a href="/contact" class="nav-link" data-section="contact">Contact</a>
       </nav>
 
       <div class="header-actions">
@@ -493,7 +494,7 @@
             </details>
             <details class="faq-item">
               <summary>How can I sell my Free Fire ID for instant cash?</summary>
-              <p>Open the <a href="#sell" data-section="sell">Sell Your FF ID</a> page, enter your account level, login bind type, Evo guns or rare bundles, and expected price to get an instant valuation and official WhatsApp desk review.</p>
+              <p>Open the <a href="/sell-id" data-section="sell">Sell Your FF ID</a> page, enter your account level, login bind type, Evo guns or rare bundles, and expected price to get an instant valuation and official WhatsApp desk review.</p>
             </details>
             <details class="faq-item">
               <summary>Are Sakura, Red Criminal, and Evo Gun Max Free Fire IDs verified?</summary>
@@ -841,17 +842,17 @@
 
         <div class="footer-col">
           <h4>Marketplace</h4>
-          <a href="#ids" data-section="ids">Available IDs</a>
-          <a href="#proofs" data-section="proofs">Deal Proofs</a>
-          <a href="#process" data-section="process">How It Works</a>
-          <a href="#terms" data-section="terms">Terms &amp; Conditions</a>
+          <a href="/available-ids" data-section="ids">Available IDs</a>
+          <a href="/deal-proofs" data-section="proofs">Deal Proofs</a>
+          <a href="/how-it-works" data-section="process">How It Works</a>
+          <a href="/terms" data-section="terms">Terms &amp; Conditions</a>
         </div>
 
         <div class="footer-col">
           <h4>Official Desk</h4>
           <button type="button" class="footer-link-btn" id="footerWaLink" data-section="contact">Official Desk (+91 9211914305)</button>
           <a href="mailto:alokbarman135577@gmail.com" id="footerEmailLink">Email: alokbarman135577@gmail.com</a>
-          <a href="#terms" id="footerIgLink" data-section="terms">Verified Escrow Terms</a>
+          <a href="/terms" id="footerIgLink" data-section="terms">Verified Escrow Terms</a>
           <button type="button" class="footer-link-btn" id="footerAdminBtn">Account Login</button>
         </div>
       </div>
@@ -859,15 +860,15 @@
       <div class="container footer-seo-wrap" aria-label="Popular Free Fire ID Searches">
         <span class="footer-seo-label">Popular Searches:</span>
         <div class="footer-seo-tags">
-          <a href="#ids" class="seo-tag-pill" data-section="ids">Free Fire ID Buy</a>
-          <a href="#sell" class="seo-tag-pill" data-section="sell">Free Fire ID Sell</a>
-          <a href="#ids" class="seo-tag-pill" data-section="ids">Buy Evo Gun Max FF ID</a>
-          <a href="#ids" class="seo-tag-pill" data-section="ids">Sakura &amp; Hip Hop FF Account</a>
-          <a href="#ids" class="seo-tag-pill" data-section="ids">Red Criminal Rare ID</a>
-          <a href="#ids" class="seo-tag-pill" data-section="ids">Budget FF IDs Under ₹2000</a>
-          <a href="#proofs" class="seo-tag-pill" data-section="proofs">Trusted FF ID Video Proofs</a>
-          <a href="#process" class="seo-tag-pill" data-section="process">Safe Free Fire Escrow India</a>
-          <a href="#contact" class="seo-tag-pill" data-section="contact">Trusted FF ID Seller Desk</a>
+          <a href="/available-ids" class="seo-tag-pill" data-section="ids">Free Fire ID Buy</a>
+          <a href="/sell-id" class="seo-tag-pill" data-section="sell">Free Fire ID Sell</a>
+          <a href="/available-ids" class="seo-tag-pill" data-section="ids">Buy Evo Gun Max FF ID</a>
+          <a href="/available-ids" class="seo-tag-pill" data-section="ids">Sakura &amp; Hip Hop FF Account</a>
+          <a href="/available-ids" class="seo-tag-pill" data-section="ids">Red Criminal Rare ID</a>
+          <a href="/available-ids" class="seo-tag-pill" data-section="ids">Budget FF IDs Under ₹2000</a>
+          <a href="/deal-proofs" class="seo-tag-pill" data-section="proofs">Trusted FF ID Video Proofs</a>
+          <a href="/how-it-works" class="seo-tag-pill" data-section="process">Safe Free Fire Escrow India</a>
+          <a href="/contact" class="seo-tag-pill" data-section="contact">Trusted FF ID Seller Desk</a>
         </div>
       </div>
 
@@ -1426,19 +1427,19 @@
 
   <!-- Mobile Bottom Navigation Bar -->
   <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
-    <a href="#home" class="mobile-nav-item active" data-section="home">
+    <a href="/" class="mobile-nav-item active" data-section="home">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       <span>Home</span>
     </a>
-    <a href="#proofs" class="mobile-nav-item" data-section="proofs">
+    <a href="/deal-proofs" class="mobile-nav-item" data-section="proofs">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
       <span>Proofs</span>
     </a>
-    <a href="#ids" class="mobile-nav-item" data-section="ids">
+    <a href="/available-ids" class="mobile-nav-item" data-section="ids">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
       <span>IDs</span>
     </a>
-    <a href="#contact" class="mobile-nav-item" data-section="contact">
+    <a href="/contact" class="mobile-nav-item" data-section="contact">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span>Desk</span>
     </a>
@@ -1745,9 +1746,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="./config.js?v=20261203h"></script>
-  <script src="./demo-assets.js?v=20261203h"></script>
-  <script src="./db.js?v=20261203h"></script>
-  <script src="./app.js?v=20261203h"></script>
+  <script src="/config.js?v=20261203m"></script>
+  <script src="/demo-assets.js?v=20261203m"></script>
+  <script src="/db.js?v=20261203m"></script>
+  <script src="/app.js?v=20261203m"></script>
 </body>
 </html>
