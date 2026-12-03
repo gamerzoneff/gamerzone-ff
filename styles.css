@@ -2009,6 +2009,45 @@ body:has(dialog[open]) {
   background: #07090c;
 }
 
+.footer-seo-wrap {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-seo-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.footer-seo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.seo-tag-pill {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 4px 10px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.seo-tag-pill:hover {
+  color: var(--text-primary);
+  border-color: rgba(239, 35, 60, 0.45);
+}
+
 .footer-grid {
   display: grid;
   grid-template-columns: 1fr;
