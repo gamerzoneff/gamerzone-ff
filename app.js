@@ -341,7 +341,7 @@
       }
     }
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
     trackEvent('page_view', `Page: ${target}`);
   }
 
@@ -1668,7 +1668,9 @@
   function renderIdPreviewStrip() {
     const strip = $('#idImagePreviewStrip');
     const label = $('#galleryCountLabel');
+    const clearBtn = $('#clearIdGalleryBtn');
     if (label) label.textContent = pendingGalleryImages.length;
+    clearBtn?.classList.toggle('hidden', pendingGalleryImages.length === 0);
 
     strip.innerHTML = pendingGalleryImages
       .map(
@@ -1892,10 +1894,11 @@
       if (rawFiles.length) showToast('Only JPG, PNG, WebP, or AVIF images under 10 MB are allowed (SVG blocked).', 'error');
       return;
     }
-    const remaining = Math.max(0, 10 - pendingGalleryImages.length);
+    const MAX_ID_SCREENSHOTS = 20;
+    const remaining = Math.max(0, MAX_ID_SCREENSHOTS - pendingGalleryImages.length);
     const slice = files.slice(0, remaining);
     if (files.length > remaining) {
-      showToast('Max 10 gallery screenshots per ID listing.', 'info');
+      showToast(`Max ${MAX_ID_SCREENSHOTS} gallery screenshots per ID listing.`, 'info');
     }
 
     const { hasCloudinary } = getCloudStatus();
@@ -1993,8 +1996,23 @@
     ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog', 'upiCheckoutDialog'].forEach((dialogId) => {
       const dlg = document.getElementById(dialogId);
       dlg?.addEventListener('click', (e) => {
-        if (e.target === dlg) dlg.close();
+        if (e.target !== dlg) return;
+        const rect = dlg.getBoundingClientRect();
+        const clickedBackdrop =
+          e.clientX > 0 &&
+          (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom);
+        if (clickedBackdrop) dlg.close();
       });
+    });
+
+    // Clear embedded media/HTML cleanly when Proof or Inspector dialogs close or cancel
+    $('#proofDialog')?.addEventListener('close', () => {
+      const el = $('#proofDialogContent');
+      if (el) el.innerHTML = '';
+    });
+    $('#idDetailDialog')?.addEventListener('close', () => {
+      const el = $('#idDetailContent');
+      if (el) el.innerHTML = '';
     });
 
     $('#copyOfficialWaBtn')?.addEventListener('click', () => {
@@ -2494,7 +2512,22 @@
       renderIdPreviewStrip();
     });
 
-    $('#cancelEditIdBtn').addEventListener('click', resetIdForm);
+    $('#clearIdGalleryBtn')?.addEventListener('click', () => {
+      if (!pendingGalleryImages.length) return;
+      pendingGalleryImages = [];
+      renderIdPreviewStrip();
+      showToast('All gallery screenshots cleared.', 'info');
+    });
+
+    $('#cancelEditIdBtn').addEventListener('click', () => {
+      const wasEditing = Boolean($('#editIdKey')?.value);
+      resetIdForm();
+      showToast('Edit cancelled.', 'info');
+      if (wasEditing) {
+        switchAdminTab('manage-ids');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
 
     $('#idForm').addEventListener('submit', async (e) => {
       e.preventDefault();

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261203d" />
+  <link rel="stylesheet" href="./styles.css?v=20261203e" />
 </head>
 <body>
   <!-- Minimal Sticky Header -->
@@ -809,13 +809,16 @@
                 <div class="media-subbox">
                   <div class="media-subbox-head">
                     <label>2. Multiple Screenshots (Vault / Guns)</label>
-                    <span class="media-hint"><span id="galleryCountLabel">0</span> / 10 added</span>
+                    <div class="media-subbox-actions">
+                      <span class="media-hint"><span id="galleryCountLabel">0</span> / 20 added</span>
+                      <button type="button" class="btn btn-ghost btn-sm hidden" id="clearIdGalleryBtn">Clear All</button>
+                    </div>
                   </div>
 
                   <div class="upload-dropzone compact clickable-zone" id="idUploadZone">
                     <input type="file" id="idImagesInput" accept="image/*" multiple class="file-input-hidden" />
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <p><strong>Tap to Select Multiple Screenshots</strong> (1–10 photos)</p>
+                    <p><strong>Tap to Select Multiple Screenshots</strong> (1–20 photos)</p>
                     <button type="button" class="btn btn-outline btn-sm" id="triggerIdFileBtn">Choose Screenshots</button>
                   </div>
 
@@ -1493,9 +1496,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="./config.js?v=20261203d"></script>
-  <script src="./demo-assets.js?v=20261203d"></script>
-  <script src="./db.js?v=20261203d"></script>
-  <script src="./app.js?v=20261203d"></script>
+  <script src="./config.js?v=20261203e"></script>
+  <script src="./demo-assets.js?v=20261203e"></script>
+  <script src="./db.js?v=20261203e"></script>
+  <script src="./app.js?v=20261203e"></script>
 </body>
 </html>
