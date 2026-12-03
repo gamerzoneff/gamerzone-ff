@@ -370,7 +370,7 @@
         email: 'alokbarman135577@gmail.com',
         instagram: 'https://instagram.com/gamerzoneff',
         upiId: 'paytmqr68l0hc@ptys',
-        upiName: 'GamerZone FF',
+        upiName: 'Alok Barman',
         paytmVerifierUrl: '',
         dealCount: '480+',
         announcement: '100% Verified Bind Accounts • Live Video Check Available Before Payment • Instant Handover',
@@ -562,7 +562,9 @@
               email: sRow.email || defaults.settings.email,
               instagram: sRow.instagram || defaults.settings.instagram,
               upiId: getCloudStatus().cfg.upiId || 'paytmqr68l0hc@ptys',
-              upiName: getCloudStatus().cfg.upiName || 'GamerZone FF',
+              upiName: (getCloudStatus().cfg.upiName && !/^gamerzone(\s*ff)?$/i.test(getCloudStatus().cfg.upiName))
+                ? getCloudStatus().cfg.upiName
+                : 'Alok Barman',
               paytmVerifierUrl: getCloudStatus().cfg.paytmVerifierUrl || '',
               deal_count: sRow.deal_count,
               dealCount: sRow.deal_count || defaults.settings.dealCount,
@@ -619,6 +621,7 @@
       global.GZConfig.saveCloudConfigOverride({
         ...curCfg,
         upiId: settings.upiId || curCfg.upiId || 'paytmqr68l0hc@ptys',
+        upiName: settings.upiName || curCfg.upiName || 'Alok Barman',
         paytmVerifierUrl: settings.paytmVerifierUrl !== undefined ? settings.paytmVerifierUrl : curCfg.paytmVerifierUrl
       });
     }

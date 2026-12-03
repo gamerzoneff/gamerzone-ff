@@ -1272,7 +1272,8 @@
 
     const cfg = getCloudStatus().cfg || {};
     const upiId = state.settings.upiId || cfg.upiId || 'paytmqr68l0hc@ptys';
-    const upiName = state.settings.upiName || cfg.upiName || 'GamerZone FF';
+    const rawUpiName = (state.settings.upiName || cfg.upiName || '').trim();
+    const upiName = (!rawUpiName || /^gamerzone(\s*ff)?$/i.test(rawUpiName)) ? 'Alok Barman' : rawUpiName;
     const amount = Number(item.price) || 0;
     const orderCode = 'ORD-' + Date.now().toString(36).toUpperCase().slice(-7);
     const createdAt = Date.now();
@@ -1296,6 +1297,7 @@
     $('#checkoutItemTitle').textContent = `${item.code} — ${item.title}`;
     $('#checkoutAmountLabel').textContent = formatINR(amount);
     $('#checkoutUpiId').textContent = upiId;
+    if ($('#checkoutPayeeNameLabel')) $('#checkoutPayeeNameLabel').textContent = upiName;
     $('#checkoutOrderCode').textContent = orderCode;
     $('#upiDeepLinkBtn').href = upiUri;
     $('#payBuyerName').value = currentCustomer?.displayName || '';
@@ -1885,6 +1887,10 @@
     if ($('#settingEmail')) $('#settingEmail').value = state.settings.email || 'alokbarman135577@gmail.com';
     $('#settingInstagram').value = state.settings.instagram || '';
     if ($('#settingUpiId')) $('#settingUpiId').value = state.settings.upiId || cfg.upiId || 'paytmqr68l0hc@ptys';
+    if ($('#settingUpiName')) {
+      const savedName = (state.settings.upiName || cfg.upiName || '').trim();
+      $('#settingUpiName').value = (!savedName || /^gamerzone(\s*ff)?$/i.test(savedName)) ? 'Alok Barman' : savedName;
+    }
     if ($('#settingVerifierUrl')) $('#settingVerifierUrl').value = state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '';
     $('#settingDealCount').value = state.settings.dealCount || '';
     $('#settingAnnouncement').value = state.settings.announcement || '';
@@ -2835,6 +2841,7 @@
       if ($('#settingEmail')) state.settings.email = $('#settingEmail').value.trim();
       state.settings.instagram = $('#settingInstagram').value.trim();
       if ($('#settingUpiId')) state.settings.upiId = $('#settingUpiId').value.trim() || 'paytmqr68l0hc@ptys';
+      if ($('#settingUpiName')) state.settings.upiName = $('#settingUpiName').value.trim() || 'Alok Barman';
       if ($('#settingVerifierUrl')) state.settings.paytmVerifierUrl = $('#settingVerifierUrl').value.trim();
       state.settings.dealCount = $('#settingDealCount').value.trim();
       state.settings.announcement = $('#settingAnnouncement').value.trim();

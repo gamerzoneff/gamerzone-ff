@@ -1359,9 +1359,14 @@
                   <input type="text" id="settingUpiId" class="input-control" placeholder="paytmqr68l0hc@ptys" />
                 </div>
                 <div class="form-group">
-                  <label for="settingVerifierUrl">Paytm Gmail Auto-Verifier URL</label>
-                  <input type="url" id="settingVerifierUrl" class="input-control" placeholder="https://script.google.com/.../exec or https://.../verify-paytm-payment" />
+                  <label for="settingUpiName">Banking / Payee Name (UPI QR)</label>
+                  <input type="text" id="settingUpiName" class="input-control" placeholder="Alok Barman" />
                 </div>
+              </div>
+
+              <div class="form-group">
+                <label for="settingVerifierUrl">Paytm Gmail Auto-Verifier URL</label>
+                <input type="url" id="settingVerifierUrl" class="input-control" placeholder="https://script.google.com/.../exec or https://.../verify-paytm-payment" />
               </div>
 
               <div class="form-group">
@@ -1591,7 +1596,7 @@
         <div class="checkout-summary-strip">
           <div>
             <div class="sum-meta">Order Ref: <strong id="checkoutOrderCode" style="color:var(--gold);">ORD-00000</strong></div>
-            <div class="sum-meta">Paytm Merchant Verified</div>
+            <div class="sum-meta">Paytm Merchant • <strong id="checkoutPayeeNameLabel" style="color:var(--text-primary);">Alok Barman</strong></div>
           </div>
           <div class="sum-amount" id="checkoutAmountLabel">₹0</div>
         </div>
@@ -1746,9 +1751,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="/config.js?v=20261203m"></script>
-  <script src="/demo-assets.js?v=20261203m"></script>
-  <script src="/db.js?v=20261203m"></script>
-  <script src="/app.js?v=20261203m"></script>
+  <script src="/config.js?v=20261203n"></script>
+  <script src="/demo-assets.js?v=20261203n"></script>
+  <script src="/db.js?v=20261203n"></script>
+  <script src="/app.js?v=20261203n"></script>
 </body>
 </html>
