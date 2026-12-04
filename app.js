@@ -597,6 +597,7 @@
       open_sell_modal: 'Opened Sell ID Form',
       sell_valuation_submit: detail ? `Sell Valuation (${detail})` : 'Submitted Sell Valuation',
       checkout_open: detail ? `Opened UPI Pay (${detail})` : 'Opened UPI Checkout',
+      qr_generated: detail ? `Generated QR (${detail})` : 'Generated Payment QR',
       payment_verified: detail ? `Payment Verified (${detail})` : 'Payment Verified',
       security_alert: detail ? `Security Alert: ${detail}` : 'Security Alert',
       ai_chat_open: 'Opened AI Store Assistant',
@@ -1437,6 +1438,15 @@
     const buyerName = $('#payBuyerName')?.value.trim() || '';
     const buyerEmail = $('#payBuyerEmail')?.value.trim() || '';
 
+    renderDynamicUpiQr(activeCheckoutOrder.upi_uri);
+    showCheckoutStep(2);
+
+    try {
+      trackEvent('qr_generated', `${activeCheckoutOrder.item_code} (${activeCheckoutOrder.order_code})`);
+    } catch {
+      // Never block QR display on telemetry
+    }
+
     createPendingCustomerOrder({
       id: activeCheckoutOrder.id,
       order_code: activeCheckoutOrder.order_code,
@@ -1458,11 +1468,6 @@
       .catch((err) => {
         console.warn('Pending order cloud sync skipped:', err?.message || err);
       });
-
-    trackAction('qr_generated', `${activeCheckoutOrder.item_code} (${activeCheckoutOrder.order_code})`);
-
-    renderDynamicUpiQr(activeCheckoutOrder.upi_uri);
-    showCheckoutStep(2);
 
     const cfg = getCloudStatus().cfg || {};
     const verifierUrl = (state.settings.paytmVerifierUrl || cfg.paytmVerifierUrl || '').trim();
