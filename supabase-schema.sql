@@ -168,6 +168,9 @@ create table if not exists public.live_events (
 
 alter table public.live_events enable row level security;
 
+create index if not exists idx_visitor_devices_last_seen on public.visitor_devices (last_seen desc);
+create index if not exists idx_live_events_created_at on public.live_events (created_at desc);
+
 drop policy if exists "Admin read live_events" on public.live_events;
 create policy "Admin read live_events" on public.live_events
   for select to authenticated using (public.is_admin());
@@ -540,3 +543,5 @@ begin
   return query select true, 'CONFIRMED'::text, v_order.order_code, v_order.item_id, v_order.item_code, v_order.item_title, v_order.price, 'paid'::text, v_utr;
 end;
 $$;
+
+notify pgrst, 'reload schema';

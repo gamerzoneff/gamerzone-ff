@@ -141,19 +141,19 @@
   <meta name="theme-color" content="#060911" />
   <meta name="msapplication-TileColor" content="#060911" />
   <meta name="msapplication-TileImage" content="/assets/icon-192.png" />
-  <link rel="icon" href="/favicon.ico?v=20261203u" sizes="any" />
-  <link rel="shortcut icon" href="/favicon.ico?v=20261203u" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203u" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261203u" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261203u" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261203u" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261203u" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261203u" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261203u" />
+  <link rel="icon" href="/favicon.ico?v=20261204a" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico?v=20261204a" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261204a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261204a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261204a" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261204a" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261204a" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261204a" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261204a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261203u" />
+  <link rel="stylesheet" href="/styles.css?v=20261204a" />
 </head>
 <body class="is-booting">
   <!-- Boot Loading Screen with Dancing Character -->
@@ -1349,16 +1349,27 @@
         </div>
 
         <div id="analyticsSqlAlert" class="seed-banner hidden" style="margin-top:14px;">
-          <div>
-            <strong>Cross-Device Live Tracking Enable Karein (1-Time Supabase SQL)</strong>
-            <p class="muted-text" style="font-size:0.8rem;">Abhi sirf is device ka data dikh raha hai. Sabhi visitors ke State, Device ID &amp; Live Actions dekhne ke liye updated <code>supabase-schema.sql</code> ko Supabase SQL Editor me run karein.</p>
+          <div style="flex:1;min-width:220px;">
+            <strong>Real Cross-Device Visitor &amp; QR Orders Enable Karein (1-Time Supabase Setup)</strong>
+            <p class="muted-text" style="font-size:0.8rem;margin:4px 0 0;">Abhi Supabase mein <code>visitor_devices</code> &amp; <code>live_events</code> tables missing hain, isliye sirf aapke phone/PC ka local data dikh raha hai. Sabhi real visitors capture karne ke liye <strong>Copy Complete SQL</strong> dabayein → Supabase SQL Editor mein paste karke <strong>Run</strong> karein.</p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="copyTrackingSqlBtn">Copy SQL</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm" id="copyTrackingSqlBtn">Copy Complete SQL</button>
+            <a href="https://supabase.com/dashboard/project/zjxopjomwhsexgxrhxdp/sql/new" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open Supabase SQL →</a>
+          </div>
         </div>
 
-        <div class="admin-kpi-grid" style="margin-top:16px;">
+        <div class="an-range-toolbar">
+          <div class="filter-chips" id="anRangeTabs">
+            <button type="button" class="chip-btn active" data-an-range="1d">Today (12:01 AM – 11:59 PM)</button>
+            <button type="button" class="chip-btn" data-an-range="7d">Last 7 Days Report</button>
+          </div>
+          <span class="an-window-badge" id="anRangeWindowLabel">Window: Today 12:01 AM – 11:59 PM IST</span>
+        </div>
+
+        <div class="admin-kpi-grid" style="margin-top:14px;">
           <div class="kpi-card">
-            <span class="kpi-label">Unique Visitors (Device IDs)</span>
+            <span class="kpi-label" id="anKpiUniqueLabel">Today Unique Visitors</span>
             <strong class="kpi-value text-emerald" id="anUniqueVisitors">0</strong>
           </div>
           <div class="kpi-card">
@@ -1366,7 +1377,7 @@
             <strong class="kpi-value text-ember" id="anLiveNow">0</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Total Website Opens</span>
+            <span class="kpi-label" id="anKpiOpensLabel">Today Website Opens</span>
             <strong class="kpi-value" id="anTotalOpens">0</strong>
           </div>
           <div class="kpi-card">
@@ -1375,7 +1386,17 @@
           </div>
         </div>
 
-        <div class="admin-two-col">
+        <div class="admin-card" style="margin-top:16px;">
+          <div class="admin-card-head" style="margin-bottom:8px;">
+            <div>
+              <h3>Last 7 Days Traffic (12:01 AM – 11:59 PM IST Daily)</h3>
+              <p class="muted-text" style="margin:2px 0 0;">Har din ke real unique visitors aur total website opens (IST timezone).</p>
+            </div>
+          </div>
+          <div class="analytics-bars" id="anDailyTrendBars"></div>
+        </div>
+
+        <div class="admin-two-col" style="margin-top:16px;">
           <div class="admin-card">
             <h3>Visitors by State (Kaunse State Se)</h3>
             <p class="muted-text">Unique devices grouped by detected state/region.</p>
@@ -1909,9 +1930,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="/config.js?v=20261203u"></script>
-  <script src="/demo-assets.js?v=20261203u"></script>
-  <script src="/db.js?v=20261203u"></script>
-  <script src="/app.js?v=20261203u"></script>
+  <script src="/config.js?v=20261204a"></script>
+  <script src="/demo-assets.js?v=20261204a"></script>
+  <script src="/db.js?v=20261204a"></script>
+  <script src="/app.js?v=20261204a"></script>
 </body>
 </html>

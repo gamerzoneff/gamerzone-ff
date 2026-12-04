@@ -32,6 +32,7 @@
     bindDeviceAccount,
     unbindDeviceAccount,
     fetchAdminLiveAnalytics,
+    getTrackingSetupSql,
     loadCustomerOrders,
     createPendingCustomerOrder,
     upsertCustomerOrder,
@@ -52,6 +53,7 @@
   let currentDeviceId = '';
   let currentGeo = { state: 'Unknown', city: '', country: 'India' };
   let analyticsRefreshTimer = null;
+  let analyticsRange = '1d';
   let authMode = 'signin';
   let currentCustomer = null;
   let pendingAdminStep2 = false;
@@ -1810,28 +1812,129 @@
       .join('');
   }
 
+  function getIstDateKey(ts = Date.now()) {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date(Number(ts) || Date.now()));
+  }
+
+  function getIstDayWindow(dateKey) {
+    const startMs = new Date(`${dateKey}T00:00:00.000+05:30`).getTime();
+    const endMs = new Date(`${dateKey}T23:59:59.999+05:30`).getTime();
+    const prettyDate = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short'
+    }).format(new Date(startMs));
+    return { dateKey, startMs, endMs, prettyDate };
+  }
+
+  function getLastNIstDays(count = 7) {
+    const todayKey = getIstDateKey(Date.now());
+    const todayNoonMs = new Date(`${todayKey}T12:00:00+05:30`).getTime();
+    const days = [];
+    for (let i = 0; i < count; i++) {
+      const k = getIstDateKey(todayNoonMs - i * 86400000);
+      const w = getIstDayWindow(k);
+      w.label =
+        i === 0
+          ? `Today (${w.prettyDate} • 12:01 AM–11:59 PM)`
+          : i === 1
+            ? `Yesterday (${w.prettyDate})`
+            : `${w.prettyDate}`;
+      days.push(w);
+    }
+    return days;
+  }
+
   async function renderAnalyticsPanel() {
-    const { schemaReady, devices, events } = await fetchAdminLiveAnalytics();
+    const days = getLastNIstDays(7);
+    const todayWin = days[0];
+    const weekStartMs = days[days.length - 1].startMs;
+    const { schemaReady, devices, events } = await fetchAdminLiveAnalytics({ sinceMs: weekStartMs });
     const sqlBanner = $('#analyticsSqlAlert');
     if (sqlBanner) sqlBanner.classList.toggle('hidden', schemaReady);
 
     const now = Date.now();
     const liveThreshold = now - 5 * 60 * 1000;
     const liveDevices = devices.filter((d) => Number(d.last_seen) >= liveThreshold);
-    const totalOpens = devices.reduce((s, d) => s + (Number(d.visit_count) || 1), 0);
 
-    // Group by State
+    const dayMetrics = days.map((win) => {
+      const dayEvents = events.filter((ev) => {
+        const ts = Number(ev.created_at) || 0;
+        return ts >= win.startMs && ts <= win.endMs;
+      });
+      const devSet = new Set();
+      dayEvents.forEach((ev) => {
+        if (ev.device_id) devSet.add(ev.device_id);
+      });
+      devices.forEach((d) => {
+        const ls = Number(d.last_seen) || 0;
+        const fs = Number(d.first_seen) || 0;
+        if ((ls >= win.startMs && ls <= win.endMs) || (fs >= win.startMs && fs <= win.endMs)) {
+          devSet.add(d.device_id);
+        }
+      });
+      const openEventsCount = dayEvents.filter((ev) => String(ev.action || '').startsWith('Opened Storefront')).length;
+      const opens = Math.max(openEventsCount, devSet.size);
+      return {
+        ...win,
+        uniqueCount: devSet.size,
+        opensCount: opens
+      };
+    });
+
+    const isSevenDay = analyticsRange === '7d';
+    const rangeStartMs = isSevenDay ? weekStartMs : todayWin.startMs;
+    const rangeEndMs = todayWin.endMs;
+
+    const scopedEvents = events.filter((ev) => {
+      const ts = Number(ev.created_at) || 0;
+      return ts >= rangeStartMs && ts <= rangeEndMs;
+    });
+
+    const scopedDeviceIds = new Set();
+    scopedEvents.forEach((ev) => {
+      if (ev.device_id) scopedDeviceIds.add(ev.device_id);
+    });
+    const scopedDevices = devices.filter((d) => {
+      const ls = Number(d.last_seen) || 0;
+      const fs = Number(d.first_seen) || 0;
+      const inRange = (ls >= rangeStartMs && ls <= rangeEndMs) || (fs >= rangeStartMs && fs <= rangeEndMs);
+      if (inRange) scopedDeviceIds.add(d.device_id);
+      return inRange || scopedDeviceIds.has(d.device_id);
+    });
+
+    const scopedOpenEvents = scopedEvents.filter((ev) => String(ev.action || '').startsWith('Opened Storefront')).length;
+    const totalOpensInRange = Math.max(scopedOpenEvents, scopedDeviceIds.size);
+
+    // Group by State for selected window
     const stateMap = {};
-    devices.forEach((d) => {
+    scopedDevices.forEach((d) => {
       const st = d.state && d.state !== '' ? d.state : 'Unknown';
       stateMap[st] = (stateMap[st] || 0) + 1;
     });
     const stateEntries = Object.entries(stateMap).sort((a, b) => b[1] - a[1]);
     const topState = stateEntries.length ? `${stateEntries[0][0]} (${stateEntries[0][1]})` : '—';
 
-    $('#anUniqueVisitors').textContent = devices.length;
+    if ($('#anKpiUniqueLabel')) {
+      $('#anKpiUniqueLabel').textContent = isSevenDay ? '7-Day Unique Visitors' : 'Today Unique Visitors';
+    }
+    if ($('#anKpiOpensLabel')) {
+      $('#anKpiOpensLabel').textContent = isSevenDay ? '7-Day Website Opens' : 'Today Website Opens';
+    }
+    if ($('#anRangeWindowLabel')) {
+      $('#anRangeWindowLabel').textContent = isSevenDay
+        ? `Window: ${days[days.length - 1].prettyDate} – ${todayWin.prettyDate} (7 Days IST)`
+        : `Window: ${todayWin.prettyDate} • 12:01 AM – 11:59 PM IST`;
+    }
+
+    $('#anUniqueVisitors').textContent = scopedDeviceIds.size;
     $('#anLiveNow').textContent = liveDevices.length;
-    $('#anTotalOpens').textContent = totalOpens;
+    $('#anTotalOpens').textContent = totalOpensInRange;
     $('#anTopState').textContent = topState;
     if ($('#anLastUpdatedLabel')) {
       const timeLabel = new Date(now).toLocaleTimeString('en-IN', {
@@ -1842,22 +1945,32 @@
       $('#anLastUpdatedLabel').textContent = `Updated: ${timeLabel}`;
     }
 
+    renderAnalyticsBars(
+      'anDailyTrendBars',
+      dayMetrics.map((m) => ({
+        label: m.label,
+        count: m.uniqueCount,
+        meta: `${m.uniqueCount} visitor${m.uniqueCount === 1 ? '' : 's'} • ${m.opensCount} opens`
+      })),
+      'gold'
+    );
+
     const stateRows = stateEntries.slice(0, 8).map(([st, cnt]) => {
-      const pct = devices.length ? Math.round((cnt / devices.length) * 100) : 0;
+      const pct = scopedDevices.length ? Math.round((cnt / scopedDevices.length) * 100) : 0;
       return { label: st, count: cnt, meta: `${cnt} visitor${cnt > 1 ? 's' : ''} (${pct}%)` };
     });
     renderAnalyticsBars(
       'anStateBars',
-      stateRows.length ? stateRows : [{ label: 'Waiting for visitors', count: 0, meta: '0' }],
+      stateRows.length ? stateRows : [{ label: 'Waiting for visitors in this window', count: 0, meta: '0' }],
       'emerald'
     );
 
     const devListEl = $('#anDevicesList');
     if (devListEl) {
-      if (!devices.length) {
-        devListEl.innerHTML = `<p class="muted-text">No visitors recorded yet.</p>`;
+      if (!scopedDevices.length) {
+        devListEl.innerHTML = `<p class="muted-text">No visitors recorded in this ${isSevenDay ? '7-day' : 'today (12:01 AM–11:59 PM)'} window yet.</p>`;
       } else {
-        devListEl.innerHTML = devices.slice(0, 12).map((d) => {
+        devListEl.innerHTML = scopedDevices.slice(0, 15).map((d) => {
           const isOnline = Number(d.last_seen) >= liveThreshold;
           const loc = [d.city, d.state].filter((x) => x && x !== 'Unknown').join(', ') || 'Location Detecting';
           return `
@@ -1881,10 +1994,10 @@
 
     const evListEl = $('#anLiveEventsList');
     if (evListEl) {
-      if (!events.length) {
-        evListEl.innerHTML = `<p class="muted-text">No live actions captured yet.</p>`;
+      if (!scopedEvents.length) {
+        evListEl.innerHTML = `<p class="muted-text">No live actions captured in this window yet.</p>`;
       } else {
-        evListEl.innerHTML = events.slice(0, 20).map((ev) => {
+        evListEl.innerHTML = scopedEvents.slice(0, 25).map((ev) => {
           const loc = [ev.city, ev.state].filter((x) => x && x !== 'Unknown').join(', ') || 'India';
           return `
             <div class="admin-row">
@@ -3091,6 +3204,14 @@
       showToast('Live analytics refreshed.', 'info');
     });
 
+    $('#anRangeTabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-an-range]');
+      if (!btn) return;
+      analyticsRange = btn.dataset.anRange === '7d' ? '7d' : '1d';
+      $$('#anRangeTabs .chip-btn').forEach((c) => c.classList.toggle('active', c === btn));
+      renderAnalyticsPanel();
+    });
+
     $('#anDevicesList')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-unbind-device]');
       if (!btn) return;
@@ -3099,12 +3220,15 @@
       showToast('Device account lock cleared.', 'info');
     });
 
-    $('#copyTrackingSqlBtn')?.addEventListener('click', () => {
-      const sqlSnippet = `-- Run the hardened schema in supabase-schema.sql inside Supabase SQL Editor
--- Includes: admin_users allowlist + is_admin(), hardened customer_orders RLS,
--- unique UTR index, and confirm_paytm_order_atomic() inventory reservation RPC.`;
-      navigator.clipboard?.writeText(sqlSnippet);
-      showToast('Please copy the full hardened SQL from supabase-schema.sql in your workspace!', 'info');
+    $('#copyTrackingSqlBtn')?.addEventListener('click', async () => {
+      const sqlText = typeof getTrackingSetupSql === 'function' ? getTrackingSetupSql() : '';
+      if (!sqlText) return;
+      try {
+        await navigator.clipboard?.writeText(sqlText);
+        showToast('Complete SQL copied! Supabase SQL Editor mein paste karke Run karein.', 'success');
+      } catch {
+        showToast('Clipboard blocked — open supabase-schema.sql from project files.', 'error');
+      }
     });
 
     // Admin QR Orders & Payment Confirmation
@@ -3993,9 +4117,24 @@
       initScrollReveals();
       await updateAuthUI();
 
-      detectVisitorGeo().then((geo) => {
+      const geoPromise = detectVisitorGeo().then((geo) => {
         currentGeo = geo;
-        trackEvent('page_view');
+        return geo;
+      });
+      await Promise.race([geoPromise, new Promise((r) => setTimeout(r, 1800))]);
+
+      const initialRoute = resolveRouteTarget();
+      if (initialRoute === 'admin') {
+        pingVisitorAndLog(currentDeviceId, currentGeo, 'Opened Admin Login', '', true);
+        openAdminConsole();
+      } else {
+        navigateStorePage(initialRoute, false);
+      }
+
+      geoPromise.then((geo) => {
+        if (geo && geo.state && geo.state !== 'Unknown') {
+          pingVisitorAndLog(currentDeviceId, geo, 'Location Verified', geo.state, false);
+        }
       });
 
       // Keep visitor "LIVE" status fresh every 45s while browsing
@@ -4004,13 +4143,6 @@
           pingVisitorAndLog(currentDeviceId, currentGeo, 'Active on Storefront', '', false);
         }
       }, 45000);
-
-      const initialRoute = resolveRouteTarget();
-      if (initialRoute === 'admin') {
-        openAdminConsole();
-      } else {
-        navigateStorePage(initialRoute, false);
-      }
     } finally {
       clearTimeout(failsafeTimer);
       const elapsed = Date.now() - bootStartedAt;
