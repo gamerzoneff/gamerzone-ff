@@ -4080,7 +4080,7 @@
   function observeScrollCards() {
     if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
     const targets = $$(
-      '#storeView .id-card, #proofsGrid .proof-card, #storeView .hub-card, #storeView .seo-guide-card, #storeView .process-card, #storeView .term-item, #storeView .faq-item, #storeView .home-preview-section .section-head, #storeView .hub-head'
+      '#storeView .id-card, #proofsGrid .proof-card, #storeView .vault-showcase-card, #storeView .hub-card, #storeView .seo-guide-card, #storeView .process-card, #storeView .term-item, #storeView .faq-item, #storeView .home-preview-section .section-head, #storeView .hub-head'
     );
     if (!('IntersectionObserver' in window)) {
       targets.forEach((el) => {
@@ -4224,9 +4224,8 @@
     const supportsScroll = CSS.supports('animation-timeline', 'scroll()');
     if (!supportsScroll && prefersMotion) {
       const progressBar = $('#scrollProgressBar');
-      const cloudLayers = $$('#cloudSkyStage .cloud-layer[data-parallax-x]');
-      const curtainLeft = $('.hero-cloud-curtain.is-left');
-      const curtainRight = $('.hero-cloud-curtain.is-right');
+      const wingLeft = $('.hero-art-wing.is-left');
+      const wingRight = $('.hero-art-wing.is-right');
       const heroCentered = $('.hero-centered');
       let rafPending = false;
 
@@ -4238,19 +4237,14 @@
         if (progressBar) {
           progressBar.style.transform = `scaleX(${pct})`;
         }
-        cloudLayers.forEach((layer) => {
-          const dx = (Number(layer.dataset.parallaxX) || 0) * pct;
-          const dy = (Number(layer.dataset.parallaxY) || 0) * pct;
-          layer.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-        });
         const heroPct = Math.min(1, y / 560);
-        if (curtainLeft) {
-          curtainLeft.style.transform = `translate3d(${-36 * heroPct}vw, ${-55 * heroPct}px, 0) scale(${1 + 0.3 * heroPct})`;
-          curtainLeft.style.opacity = String(0.96 - 0.9 * heroPct);
+        if (wingLeft) {
+          wingLeft.style.transform = `perspective(1000px) rotateY(${8 - 10 * heroPct}deg) translate3d(${-180 * heroPct}px, ${-90 * heroPct}px, 0) scale(${1 + 0.12 * heroPct})`;
+          wingLeft.style.opacity = String(0.9 - 0.85 * heroPct);
         }
-        if (curtainRight) {
-          curtainRight.style.transform = `translate3d(${36 * heroPct}vw, ${-55 * heroPct}px, 0) scale(${1 + 0.3 * heroPct})`;
-          curtainRight.style.opacity = String(0.96 - 0.9 * heroPct);
+        if (wingRight) {
+          wingRight.style.transform = `perspective(1000px) rotateY(${-8 + 10 * heroPct}deg) translate3d(${180 * heroPct}px, ${-90 * heroPct}px, 0) scale(${1 + 0.12 * heroPct})`;
+          wingRight.style.opacity = String(0.9 - 0.85 * heroPct);
         }
         if (heroCentered) {
           heroCentered.style.transform = `perspective(1000px) translate3d(0, ${-34 * heroPct}px, ${-60 * heroPct}px) scale(${1 - 0.12 * heroPct})`;

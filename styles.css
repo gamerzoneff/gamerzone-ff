@@ -800,7 +800,7 @@ body:has(dialog[open]) {
   background-image:
     linear-gradient(180deg, rgba(6, 9, 17, 0.56) 0%, rgba(18, 6, 12, 0.44) 38%, rgba(6, 9, 17, 0.94) 100%),
     radial-gradient(circle at 50% 35%, rgba(239, 35, 60, 0.16), transparent 65%),
-    url('/assets/hero-criminal.jpg');
+    url('/assets/ff-arena-backdrop.jpg');
   background-size: cover;
   background-position: center 20%;
   background-repeat: no-repeat;
@@ -5752,7 +5752,7 @@ body::before {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 229, 255, 0.14);
 }
 
-/* ================= INSTAGRAM-STYLE MOVING CLOUDS & 3D SCROLL MOTION ================= */
+/* ================= BATTLE ROYALE SCROLL MOTION, ART WINGS & VAULT SHOWCASE ================= */
 .scroll-progress-bar {
   position: fixed;
   top: 0;
@@ -5767,29 +5767,51 @@ body::before {
   transform: scaleX(0);
 }
 
-/* Make Hero & Sections Translucent So Sky Clouds Glide Visibly Through All Sections */
 .hero {
   background:
-    radial-gradient(circle at 50% -10%, rgba(0, 229, 255, 0.16), transparent 58%),
-    radial-gradient(circle at 20% 70%, rgba(255, 42, 84, 0.18), transparent 56%),
-    rgba(3, 5, 11, 0.36);
+    radial-gradient(circle at 50% -10%, rgba(0, 229, 255, 0.14), transparent 58%),
+    radial-gradient(circle at 20% 70%, rgba(255, 42, 84, 0.16), transparent 56%),
+    rgba(3, 5, 11, 0.56);
 }
 
 .hero-bg-photo {
-  opacity: 0.56;
+  opacity: 0.72;
 }
 
 .section {
   background: transparent;
 }
 
-/* Fixed Full-Viewport Volumetric Puffy Cloud Sky Stage */
-.cloud-sky-stage {
+/* Midnight Arena Laser Beams Stage (Zero Clouds) */
+.arena-bg-stage {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
   overflow: clip;
   pointer-events: none;
+}
+
+.arena-laser-beam {
+  position: absolute;
+  width: 44vw;
+  height: 44vw;
+  max-width: 560px;
+  max-height: 560px;
+  border-radius: 50%;
+  will-change: transform;
+  opacity: 0.35;
+}
+
+.arena-laser-beam.is-cyan {
+  top: -12%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.24), transparent 70%);
+}
+
+.arena-laser-beam.is-crimson {
+  bottom: -14%;
+  right: -10%;
+  background: radial-gradient(circle, rgba(255, 42, 84, 0.26), transparent 70%);
 }
 
 .site-header,
@@ -5800,80 +5822,46 @@ main#storeView,
   z-index: 2;
 }
 
-.cloud-svg-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
+/* 3D Scroll-Moving Battle Royale Key-Art Wings inside Hero (Desktop) */
+.hero-art-wing {
+  display: none;
 }
 
-.cloud-layer {
-  position: absolute;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  mix-blend-mode: screen;
-}
+@media (min-width: 1024px) {
+  .hero-art-wing {
+    display: block;
+    position: absolute;
+    bottom: 24px;
+    width: clamp(230px, 23vw, 340px);
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+    overflow: hidden;
+    z-index: 1;
+    pointer-events: none;
+    border: 1.5px solid rgba(0, 229, 255, 0.38);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 28px rgba(0, 229, 255, 0.2);
+    will-change: transform, opacity;
+  }
 
-.cloud-layer svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 12px 32px rgba(0, 229, 255, 0.18));
-}
+  .hero-art-wing img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-.cloud-back-left {
-  top: 6%;
-  left: -8%;
-  width: min(640px, 84vw);
-  opacity: 0.92;
-}
+  .hero-art-wing.is-left {
+    left: 24px;
+    transform: perspective(900px) rotateY(16deg) rotateZ(-3deg);
+    opacity: 0.74;
+  }
 
-.cloud-back-right {
-  top: 14%;
-  right: -10%;
-  width: min(660px, 86vw);
-  opacity: 0.9;
-}
-
-.cloud-mid-ribbon {
-  top: 48%;
-  left: 6%;
-  width: min(900px, 112vw);
-  opacity: 0.84;
-}
-
-.cloud-deep-mist {
-  bottom: 2%;
-  right: -6%;
-  width: min(740px, 95vw);
-  opacity: 0.88;
-}
-
-/* Sculpted Hero Parting Cloud Banks (Split Left & Right on Scroll) */
-.hero-cloud-curtain {
-  position: absolute;
-  bottom: -24px;
-  width: min(58vw, 660px);
-  z-index: 1;
-  pointer-events: none;
-  will-change: transform, opacity;
-  mix-blend-mode: screen;
-  opacity: 0.95;
-}
-
-.hero-cloud-curtain svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 0 36px rgba(0, 229, 255, 0.24));
-}
-
-.hero-cloud-curtain.is-left {
-  left: -10%;
-}
-
-.hero-cloud-curtain.is-right {
-  right: -10%;
+  .hero-art-wing.is-right {
+    right: 24px;
+    border-color: rgba(255, 42, 84, 0.45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 28px rgba(255, 42, 84, 0.24);
+    transform: perspective(900px) rotateY(-16deg) rotateZ(3deg);
+    opacity: 0.74;
+  }
 }
 
 .hero-centered {
@@ -5910,34 +5898,125 @@ main#storeView,
   color: var(--ember);
 }
 
+/* Battle Royale Visual Showcase Strip */
+.vault-showcase-section {
+  padding: 36px 0 42px;
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.03), transparent);
+}
+
+.vault-showcase-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 780px) {
+  .vault-showcase-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.vault-showcase-card {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, rgba(13, 19, 36, 0.94), rgba(6, 9, 19, 0.98));
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.vault-showcase-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--cyan);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.62), 0 0 26px rgba(0, 229, 255, 0.24);
+}
+
+.vault-showcase-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #060912;
+}
+
+.vault-showcase-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vault-showcase-card:hover .vault-showcase-media img {
+  transform: scale(1.08);
+}
+
+.vault-showcase-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(3, 5, 11, 0.12) 0%, rgba(3, 5, 11, 0.78) 100%);
+  pointer-events: none;
+}
+
+.vault-badge-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.16);
+  border: 1px solid rgba(0, 229, 255, 0.52);
+  color: #cffafe;
+  backdrop-filter: blur(8px);
+}
+
+.vault-badge-pill.is-crimson {
+  background: rgba(255, 42, 84, 0.22);
+  border-color: rgba(255, 42, 84, 0.6);
+  color: #ffe4e6;
+}
+
+.vault-badge-pill.is-gold {
+  background: rgba(255, 200, 61, 0.18);
+  border-color: rgba(255, 200, 61, 0.55);
+  color: #fef3c7;
+}
+
+.vault-showcase-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.vault-showcase-body h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.vault-showcase-body p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  flex: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .scroll-cue-arrow {
     animation: pulseBounce 1.4s ease-in-out infinite;
   }
-
-  @keyframes cloudDriftBack {
-    0% { transform: translate3d(-24px, 0, 0) scale(1); }
-    100% { transform: translate3d(34px, -16px, 0) scale(1.06); }
-  }
-  @keyframes cloudDriftMid {
-    0% { transform: translate3d(28px, 8px, 0) scale(1.03); }
-    100% { transform: translate3d(-36px, -18px, 0) scale(0.97); }
-  }
-  .cloud-back-left svg {
-    animation: cloudDriftBack 16s ease-in-out infinite alternate;
-  }
-  .cloud-back-right svg {
-    animation: cloudDriftMid 19s ease-in-out infinite alternate;
-  }
-  .cloud-mid-ribbon svg {
-    animation: cloudDriftBack 22s ease-in-out -5s infinite alternate;
-  }
-  .cloud-deep-mist svg {
-    animation: cloudDriftMid 18s ease-in-out -3s infinite alternate;
-  }
 }
 
-/* Native CSS Scroll-Driven Parallax & Hero Flight (Zero JS Lag on Modern Chrome/Safari/Edge) */
+/* Native CSS Scroll-Driven Parallax & Hero Depth Flight */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     @keyframes gzScrollProgressAnim {
@@ -5949,57 +6028,23 @@ main#storeView,
       animation-timeline: scroll(root);
     }
 
-    @keyframes cloudParallaxBackLeft {
-      from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(-210px, -260px, 0); }
+    @keyframes heroWingLeftScroll {
+      0% { transform: perspective(900px) rotateY(16deg) rotateZ(-3deg) translate3d(0, 0, 0); opacity: 0.78; }
+      100% { transform: perspective(900px) rotateY(28deg) rotateZ(-8deg) translate3d(-180px, -90px, 0) scale(1.12); opacity: 0.08; }
     }
-    @keyframes cloudParallaxBackRight {
-      from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(220px, -290px, 0); }
+    @keyframes heroWingRightScroll {
+      0% { transform: perspective(900px) rotateY(-16deg) rotateZ(3deg) translate3d(0, 0, 0); opacity: 0.78; }
+      100% { transform: perspective(900px) rotateY(-28deg) rotateZ(8deg) translate3d(180px, -90px, 0) scale(1.12); opacity: 0.08; }
     }
-    @keyframes cloudParallaxMidRibbon {
-      from { transform: translate3d(0, 0, 0) scale(1); }
-      to { transform: translate3d(-150px, -390px, 0) scale(1.12); }
-    }
-    @keyframes cloudParallaxDeepMist {
-      from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(160px, -320px, 0); }
-    }
-
-    .cloud-back-left {
-      animation: cloudParallaxBackLeft auto linear both;
+    .hero-art-wing.is-left {
+      animation: heroWingLeftScroll auto linear both;
       animation-timeline: scroll(root);
+      animation-range: 0px 540px;
     }
-    .cloud-back-right {
-      animation: cloudParallaxBackRight auto linear both;
+    .hero-art-wing.is-right {
+      animation: heroWingRightScroll auto linear both;
       animation-timeline: scroll(root);
-    }
-    .cloud-mid-ribbon {
-      animation: cloudParallaxMidRibbon auto linear both;
-      animation-timeline: scroll(root);
-    }
-    .cloud-deep-mist {
-      animation: cloudParallaxDeepMist auto linear both;
-      animation-timeline: scroll(root);
-    }
-
-    @keyframes heroCurtainLeftPart {
-      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.96; }
-      100% { transform: translate3d(-36vw, -55px, 0) scale(1.3); opacity: 0.06; }
-    }
-    @keyframes heroCurtainRightPart {
-      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.96; }
-      100% { transform: translate3d(36vw, -55px, 0) scale(1.3); opacity: 0.06; }
-    }
-    .hero-cloud-curtain.is-left {
-      animation: heroCurtainLeftPart auto linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 560px;
-    }
-    .hero-cloud-curtain.is-right {
-      animation: heroCurtainRightPart auto linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 560px;
+      animation-range: 0px 540px;
     }
 
     @keyframes heroContentDive {
@@ -6013,8 +6058,8 @@ main#storeView,
     }
 
     @keyframes heroBgScrollDepth {
-      0% { transform: scale(1.01) translate3d(0, 0, 0); opacity: 0.56; }
-      100% { transform: scale(1.18) translate3d(0, 56px, 0); opacity: 0.16; }
+      0% { transform: scale(1.01) translate3d(0, 0, 0); opacity: 0.72; }
+      100% { transform: scale(1.18) translate3d(0, 56px, 0); opacity: 0.24; }
     }
     .hero-bg-photo {
       animation: heroBgScrollDepth auto linear both;
