@@ -537,6 +537,7 @@
     }
 
     window.scrollTo(0, 0);
+    if (typeof observeScrollCards === 'function') observeScrollCards();
     trackEvent('page_view', `Page: ${resolvedTopic || target}`);
   }
 
@@ -759,7 +760,7 @@
     const discount = calcDiscountPct(item.price, item.originalPrice);
 
     return `
-      <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 8) * 55}ms">
+      <article class="id-card ${item.status === 'sold' ? 'is-sold' : ''}">
         <div class="id-thumb" data-inspect-id="${esc(item.id)}">
           <img src="${esc(safeUrl(images[0]))}" alt="${esc(item.title)}" loading="lazy" />
           <div class="thumb-scrim"></div>
@@ -836,6 +837,7 @@
       homeIdsWrap.classList.toggle('hidden', homeSlice.length === 0);
       homeIdsEl.innerHTML = homeSlice.map((item, idx) => buildIdCardMarkup(item, idx)).join('');
     }
+    if (typeof observeScrollCards === 'function') observeScrollCards();
   }
 
   const HOME_SHUFFLE_SEED_KEY = 'gz_home_shuffle_seed_v1';
@@ -886,7 +888,7 @@
     });
     const ytFallback = ytId ? getYouTubeThumbUrl(ytId, 'hqdefault') : '';
     return `
-      <article class="proof-card reveal-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-inspect-proof="${esc(proof.id)}">
+      <article class="proof-card" data-inspect-proof="${esc(proof.id)}">
         <div class="proof-media">
           <img
             src="${esc(imgSrc)}"
@@ -940,6 +942,7 @@
       homeProofsWrap.classList.toggle('hidden', homeProofSlice.length === 0);
       homeProofsEl.innerHTML = homeProofSlice.map((proof, idx) => buildProofCardMarkup(proof, idx)).join('');
     }
+    if (typeof observeScrollCards === 'function') observeScrollCards();
   }
 
   function renderTerms() {
@@ -961,6 +964,7 @@
     renderIdsGrid();
     renderProofsGrid();
     renderTerms();
+    if (typeof observeScrollCards === 'function') observeScrollCards();
   }
 
   /* ===================== MODALS (ID & PROOF) ===================== */
@@ -4071,6 +4075,51 @@
     }
   }
 
+  let scrollWaveObserver = null;
+
+  function observeScrollCards() {
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    const targets = $$(
+      '#storeView .id-card, #proofsGrid .proof-card, #storeView .hub-card, #storeView .seo-guide-card, #storeView .process-card, #storeView .term-item, #storeView .faq-item, #storeView .home-preview-section .section-head, #storeView .hub-head'
+    );
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach((el) => {
+        el.classList.remove('gz-scroll-wait');
+        el.classList.add('gz-scroll-in');
+      });
+      return;
+    }
+
+    if (!scrollWaveObserver) {
+      scrollWaveObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.remove('gz-scroll-wait');
+              entry.target.classList.add('gz-scroll-in');
+              scrollWaveObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+      );
+    }
+
+    targets.forEach((el, idx) => {
+      if (el.closest('.store-page.hidden')) return;
+      if (el.dataset.scrollBound === '1') return;
+      el.dataset.scrollBound = '1';
+      el.style.transitionDelay = `${(idx % 3) * 75}ms`;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+        el.classList.add('gz-scroll-in');
+      } else {
+        el.classList.add('gz-scroll-wait');
+        scrollWaveObserver.observe(el);
+      }
+    });
+  }
+
   function initScrollReveals() {
     const sections = $$('.reveal-section');
     if (!('IntersectionObserver' in window)) {
@@ -4089,6 +4138,8 @@
       );
       sections.forEach((s) => obs.observe(s));
     }
+
+    observeScrollCards();
 
     // Accessible Pause/Play control for continuous marquee highlights strip
     const tickerPauseBtn = $('#tickerPauseBtn');
@@ -4116,14 +4167,67 @@
       );
     }
 
+    const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+    // Silky Lenis-Style Smooth Wheel Momentum Scroll on Desktop Storefront
+    if (prefersMotion && window.matchMedia('(pointer: fine)').matches) {
+      let targetScrollY = window.scrollY || 0;
+      let currentScrollY = targetScrollY;
+      let wheelRafId = 0;
+
+      const stepSmoothWheel = () => {
+        const diff = targetScrollY - currentScrollY;
+        if (Math.abs(diff) < 0.6) {
+          currentScrollY = targetScrollY;
+          window.scrollTo(0, targetScrollY);
+          wheelRafId = 0;
+          return;
+        }
+        currentScrollY += diff * 0.12;
+        window.scrollTo(0, currentScrollY);
+        wheelRafId = requestAnimationFrame(stepSmoothWheel);
+      };
+
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          if (e.ctrlKey || document.querySelector('dialog[open]') || !$('#adminView')?.classList.contains('hidden')) {
+            return;
+          }
+          const innerScroll = e.target.closest?.('.modal-body-scroll, .ai-chat-messages, .proofs-rail, .filter-chips');
+          if (innerScroll) return;
+
+          e.preventDefault();
+          const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          if (!wheelRafId) currentScrollY = window.scrollY || 0;
+          targetScrollY = Math.max(0, Math.min(maxY, (wheelRafId ? targetScrollY : currentScrollY) + e.deltaY * 1.15));
+          if (!wheelRafId) {
+            wheelRafId = requestAnimationFrame(stepSmoothWheel);
+          }
+        },
+        { passive: false }
+      );
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!wheelRafId) {
+            currentScrollY = window.scrollY || 0;
+            targetScrollY = currentScrollY;
+          }
+        },
+        { passive: true }
+      );
+    }
+
     // Fallback for browsers without CSS Scroll-Driven Animations (matches modern-web-guidance)
     const supportsScroll = CSS.supports('animation-timeline', 'scroll()');
-    const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
     if (!supportsScroll && prefersMotion) {
       const progressBar = $('#scrollProgressBar');
       const cloudLayers = $$('#cloudSkyStage .cloud-layer[data-parallax-x]');
       const curtainLeft = $('.hero-cloud-curtain.is-left');
       const curtainRight = $('.hero-cloud-curtain.is-right');
+      const heroCentered = $('.hero-centered');
       let rafPending = false;
 
       const updateScrollMotion = () => {
@@ -4139,14 +4243,18 @@
           const dy = (Number(layer.dataset.parallaxY) || 0) * pct;
           layer.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
         });
-        const heroPct = Math.min(1, y / 540);
+        const heroPct = Math.min(1, y / 560);
         if (curtainLeft) {
-          curtainLeft.style.transform = `translate3d(${-26 * heroPct}vw, ${-60 * heroPct}px, 0) scale(${1 + 0.16 * heroPct})`;
-          curtainLeft.style.opacity = String(0.9 - 0.82 * heroPct);
+          curtainLeft.style.transform = `translate3d(${-36 * heroPct}vw, ${-55 * heroPct}px, 0) scale(${1 + 0.3 * heroPct})`;
+          curtainLeft.style.opacity = String(0.96 - 0.9 * heroPct);
         }
         if (curtainRight) {
-          curtainRight.style.transform = `translate3d(${26 * heroPct}vw, ${-60 * heroPct}px, 0) scale(${1 + 0.16 * heroPct})`;
-          curtainRight.style.opacity = String(0.9 - 0.82 * heroPct);
+          curtainRight.style.transform = `translate3d(${36 * heroPct}vw, ${-55 * heroPct}px, 0) scale(${1 + 0.3 * heroPct})`;
+          curtainRight.style.opacity = String(0.96 - 0.9 * heroPct);
+        }
+        if (heroCentered) {
+          heroCentered.style.transform = `perspective(1000px) translate3d(0, ${-34 * heroPct}px, ${-60 * heroPct}px) scale(${1 - 0.12 * heroPct})`;
+          heroCentered.style.opacity = String(1 - 0.78 * heroPct);
         }
       };
 
