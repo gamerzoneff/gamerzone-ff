@@ -5,6 +5,9 @@
       "firebase.json",
       ".firebaserc",
       ".gitignore",
+      ".git/**",
+      ".github/**",
+      ".vscode/**",
       "supabase-schema.sql",
       "README.md",
       "backend/**",
@@ -13,10 +16,6 @@
       "tests/**",
       "start-local.ps1",
       "start-local.bat",
-      ".git/**",
-      ".github/**",
-      "**/.*",
-      "**/.*/**",
       "**/node_modules/**"
     ],
     "cleanUrls": true,
@@ -70,6 +69,50 @@
           {
             "key": "Content-Security-Policy",
             "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://gamerzone-ff.firebaseapp.com https://accounts.google.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://ipwho.is https://ipapi.co https://script.google.com https://script.googleusercontent.com https://*.onrender.com https://*.up.railway.app https://*.koyeb.app; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          }
+        ]
+      },
+      {
+        "source": "/assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(css|js|ico|svg|webp|png|jpg|jpeg|woff2)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/.well-known/*.json",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=utf-8"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/llms.txt",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain; charset=utf-8"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
           }
         ]
       }

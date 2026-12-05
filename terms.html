@@ -142,23 +142,26 @@
   <meta name="theme-color" content="#04060d" />
   <meta name="msapplication-TileColor" content="#04060d" />
   <meta name="msapplication-TileImage" content="/assets/icon-192.png" />
-  <link rel="icon" href="/favicon.ico?v=20261205g" sizes="any" />
-  <link rel="shortcut icon" href="/favicon.ico?v=20261205g" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261205g" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261205g" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261205g" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261205g" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261205g" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261205g" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261205g" />
+  <link rel="icon" href="/favicon.ico?v=20261205h" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico?v=20261205h" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261205h" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261205h" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261205h" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261205h" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261205h" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261205h" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261205h" />
+  <link rel="ard" href="https://gamerzoneid.store/.well-known/ard.json" />
+  <link rel="preload" as="image" href="/assets/hero-criminal.webp" imagesrcset="/assets/hero-criminal-mobile.webp 640w, /assets/hero-criminal.webp 1024w" imagesizes="100vw" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261205g" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/styles.min.css?v=20261205h" />
 </head>
-<body class="is-booting">
-  <!-- Boot Loading Screen with Dancing Character -->
-  <div id="gzLoader" class="gz-loader" role="status" aria-live="polite" aria-label="Loading GamerZone FF Store">
+<body>
+  <!-- Boot Loading Screen with Dancing Character (Non-blocking on initial SSR render) -->
+  <div id="gzLoader" class="gz-loader is-leaving hidden" role="status" aria-live="polite" aria-hidden="true" aria-label="Loading GamerZone FF Store">
     <div class="gz-loader-stage">
       <div class="gz-loader-glow" aria-hidden="true"></div>
 
@@ -306,7 +309,18 @@
     <!-- PAGE 1: Home Page -->
     <section class="store-page hidden" id="home" data-store-page="home">
       <div class="hero">
-        <div class="hero-bg-photo" aria-hidden="true"></div>
+        <div class="hero-bg-photo" aria-hidden="true">
+          <img
+            src="/assets/hero-criminal.webp"
+            srcset="/assets/hero-criminal-mobile.webp 640w, /assets/hero-criminal.webp 1024w"
+            sizes="100vw"
+            width="1024"
+            height="576"
+            alt=""
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
         <div class="hero-cyber-grid" aria-hidden="true"></div>
         <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
         <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
@@ -398,9 +412,9 @@
           <div class="proofs-rail" id="homeProofsPreview"><!-- SSR-HOME-PROOFS-START -->
         <article class="proof-card" data-inspect-proof="proof-1796280583731" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/jjQp2N3QbCc/maxresdefault.jpg" alt="Danish" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/jjQp2N3QbCc/hqdefault.jpg" alt="Danish" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">Danish</h3>
@@ -412,9 +426,9 @@
         </article>
         <article class="proof-card" data-inspect-proof="proof-1796280565849" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/VbjJ1nuHQKs/maxresdefault.jpg" alt="Ganesh" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/VbjJ1nuHQKs/hqdefault.jpg" alt="Ganesh" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">Ganesh</h3>
@@ -426,9 +440,9 @@
         </article>
         <article class="proof-card" data-inspect-proof="proof-1796280552323" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/5f122NTI0WA/maxresdefault.jpg" alt="Pintu" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/5f122NTI0WA/hqdefault.jpg" alt="Pintu" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">Pintu</h3>
@@ -440,9 +454,9 @@
         </article>
         <article class="proof-card" data-inspect-proof="proof-1796280535798" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/D6UfLUPXduE/maxresdefault.jpg" alt="Jayesh" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/D6UfLUPXduE/hqdefault.jpg" alt="Jayesh" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">Jayesh</h3>
@@ -454,9 +468,9 @@
         </article>
         <article class="proof-card" data-inspect-proof="proof-1796280520412" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/Ck6oAetSWu4/maxresdefault.jpg" alt="RONAK" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/Ck6oAetSWu4/hqdefault.jpg" alt="RONAK" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">RONAK</h3>
@@ -468,9 +482,9 @@
         </article>
         <article class="proof-card" data-inspect-proof="proof-1796280500286" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/yg2ZQbjeyGM/maxresdefault.jpg" alt="SONU" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/yg2ZQbjeyGM/hqdefault.jpg" alt="SONU" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">SONU</h3>
@@ -482,9 +496,9 @@
         </article>
         <article class="proof-card" data-inspect-proof="proof-1796280485138" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/NBhBiz5Rfdo/maxresdefault.jpg" alt="Pritam" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/NBhBiz5Rfdo/hqdefault.jpg" alt="Pritam" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">Pritam</h3>
@@ -496,9 +510,9 @@
         </article>
         <article class="proof-card" data-inspect-proof="proof-1796280469451" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/pnNqksWbbfA/maxresdefault.jpg" alt="JAY" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/pnNqksWbbfA/hqdefault.jpg" alt="JAY" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">JAY</h3>
@@ -510,9 +524,9 @@
         </article>
         <article class="proof-card" data-inspect-proof="proof-1796280448766" data-ssr="1">
           <div class="proof-media">
-            <img src="https://i.ytimg.com/vi/aVVBljtFnSU/maxresdefault.jpg" alt="Aryan" loading="lazy" />
-            <div class="proof-play-overlay"><span class="proof-play-btn">🔍</span></div>
-            <span class="proof-type-badge">VERIFIED</span>
+            <img src="https://img.youtube.com/vi/aVVBljtFnSU/hqdefault.jpg" alt="Aryan" width="480" height="270" loading="lazy" decoding="async" />
+            <div class="proof-play-overlay"><span class="proof-play-btn">▶</span></div>
+            <span class="proof-type-badge">VIDEO PROOF</span>
           </div>
           <div class="proof-body">
             <h3 class="proof-title">Aryan</h3>
@@ -540,7 +554,7 @@
           <div class="ids-grid" id="homeIdsPreview"><!-- SSR-HOME-IDS-START -->
         <article class="id-card" data-ssr="1">
           <div class="id-thumb" data-inspect-id="id-1796289716036">
-            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796289584/gamerzone-ff/sw65bqvt8d1lddjmebuw.jpg" alt="GREEN CRIMINAL BUNDEL ONE-MAN PUCH SHOTGUN  OP COLLECTION ID FOR SELL" loading="lazy" />
+            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796289584/gamerzone-ff/sw65bqvt8d1lddjmebuw.jpg" alt="GREEN CRIMINAL BUNDEL ONE-MAN PUCH SHOTGUN  OP COLLECTION ID FOR SELL" width="640" height="400" loading="lazy" decoding="async" />
             <div class="thumb-scrim"></div>
             <div class="badge-row-overlay">
               <span class="status-badge status-available">AVAILABLE</span>
@@ -571,7 +585,7 @@
         </article>
         <article class="id-card" data-ssr="1">
           <div class="id-thumb" data-inspect-id="id-1796286830011">
-            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796286683/gamerzone-ff/oztwijvqon7tsoteypvg.jpg" alt="60 LEVEL GALACTIC BUNNY BUNDEL 13 EVO SKINS OP" loading="lazy" />
+            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796286683/gamerzone-ff/oztwijvqon7tsoteypvg.jpg" alt="60 LEVEL GALACTIC BUNNY BUNDEL 13 EVO SKINS OP" width="640" height="400" loading="lazy" decoding="async" />
             <div class="thumb-scrim"></div>
             <div class="badge-row-overlay">
               <span class="status-badge status-available">AVAILABLE</span>
@@ -602,7 +616,7 @@
         </article>
         <article class="id-card" data-ssr="1">
           <div class="id-thumb" data-inspect-id="id-1796286428860">
-            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796286385/gamerzone-ff/xwbg4lxstoinpnfnycsd.jpg" alt="7 PRIME LEVEL ID AND 7 YEARS OLD OP COLLECTION ID FOR SALE IN LOW PRICE" loading="lazy" />
+            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796286385/gamerzone-ff/xwbg4lxstoinpnfnycsd.jpg" alt="7 PRIME LEVEL ID AND 7 YEARS OLD OP COLLECTION ID FOR SALE IN LOW PRICE" width="640" height="400" loading="lazy" decoding="async" />
             <div class="thumb-scrim"></div>
             <div class="badge-row-overlay">
               <span class="status-badge status-available">AVAILABLE</span>
@@ -633,7 +647,7 @@
         </article>
         <article class="id-card" data-ssr="1">
           <div class="id-thumb" data-inspect-id="id-1796285984448">
-            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796285761/gamerzone-ff/gcmahrbwns4rtwjhehdz.jpg" alt="GOLDEN SEASON 5 , RARE COLLECTION ID PRIME LEVEL 7  SELL" loading="lazy" />
+            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796285761/gamerzone-ff/gcmahrbwns4rtwjhehdz.jpg" alt="GOLDEN SEASON 5 , RARE COLLECTION ID PRIME LEVEL 7  SELL" width="640" height="400" loading="lazy" decoding="async" />
             <div class="thumb-scrim"></div>
             <div class="badge-row-overlay">
               <span class="status-badge status-available">AVAILABLE</span>
@@ -664,7 +678,7 @@
         </article>
         <article class="id-card" data-ssr="1">
           <div class="id-thumb" data-inspect-id="id-1796284471818">
-            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796284418/gamerzone-ff/qwlcgpfytg4ftyp2qezy.webp" alt="PRIME 5 LEVEL OP COLLECTION ID SALE IN LOW PRICE" loading="lazy" />
+            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796284418/gamerzone-ff/qwlcgpfytg4ftyp2qezy.webp" alt="PRIME 5 LEVEL OP COLLECTION ID SALE IN LOW PRICE" width="640" height="400" loading="lazy" decoding="async" />
             <div class="thumb-scrim"></div>
             <div class="badge-row-overlay">
               <span class="status-badge status-available">AVAILABLE</span>
@@ -695,7 +709,7 @@
         </article>
         <article class="id-card" data-ssr="1">
           <div class="id-thumb" data-inspect-id="id-1796282535833">
-            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796282435/gamerzone-ff/iqb8dv2f68wk2q3lt7mw.webp" alt="PRIME 8 LEVEL , 10 EVO MAX OP HARD COLLECTION ID FOR SALE LOW PRICE" loading="lazy" />
+            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796282435/gamerzone-ff/iqb8dv2f68wk2q3lt7mw.webp" alt="PRIME 8 LEVEL , 10 EVO MAX OP HARD COLLECTION ID FOR SALE LOW PRICE" width="640" height="400" loading="lazy" decoding="async" />
             <div class="thumb-scrim"></div>
             <div class="badge-row-overlay">
               <span class="status-badge status-available">AVAILABLE</span>
@@ -726,7 +740,7 @@
         </article>
         <article class="id-card" data-ssr="1">
           <div class="id-thumb" data-inspect-id="id-1796280275355">
-            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796280101/gamerzone-ff/uw3gxuhdo6bmc0nvujio.jpg" alt="PRIME 6 LEVEL  3 CRIMINAL BUNDEL  , SAMURAI BUNDEL , BUNNY BUNDEL" loading="lazy" />
+            <img src="https://res.cloudinary.com/o4hlbdhx/image/upload/f_auto,q_auto/v1796280101/gamerzone-ff/uw3gxuhdo6bmc0nvujio.jpg" alt="PRIME 6 LEVEL  3 CRIMINAL BUNDEL  , SAMURAI BUNDEL , BUNNY BUNDEL" width="640" height="400" loading="lazy" decoding="async" />
             <div class="thumb-scrim"></div>
             <div class="badge-row-overlay">
               <span class="status-badge status-available">AVAILABLE</span>
@@ -958,7 +972,7 @@
         <div class="proofs-grid" id="proofsGrid"><!-- SSR-PROOFS-START --><!-- SSR-PROOFS-END --></div>
 
         <div class="empty-state hidden" id="proofsEmptyState">
-          <h3>No proofs in this category yet</h3>
+          <h2 style="font-size:1.1rem;">No proofs in this category yet</h2>
           <p>Admins can upload new video or screenshot proofs anytime from the Admin Panel.</p>
         </div>
       </div>
@@ -1055,7 +1069,7 @@
 
         <div class="empty-state hidden" id="idsEmptyState">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <h3>No matching Free Fire IDs found</h3>
+          <h2 style="font-size:1.1rem;">No matching Free Fire IDs found</h2>
           <p>Try clearing your search or switching back to "All IDs".</p>
           <button type="button" class="btn btn-outline btn-sm" id="resetFiltersBtn">Reset Filters</button>
         </div>
@@ -1287,7 +1301,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Marketplace</h4>
+          <h3 class="footer-col-title">Marketplace</h3>
           <a href="/available-ids" data-section="ids">Available IDs</a>
           <a href="/deal-proofs" data-section="proofs">Deal Proofs</a>
           <a href="/how-it-works" data-section="process">How It Works</a>
@@ -1295,7 +1309,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Official Desk</h4>
+          <h3 class="footer-col-title">Official Desk</h3>
           <button type="button" class="footer-link-btn" id="footerWaLink" data-section="contact">Official Desk (+91 9211914305)</button>
           <a href="mailto:alokbarman135577@gmail.com" id="footerEmailLink">Email: alokbarman135577@gmail.com</a>
           <a href="/terms" id="footerIgLink" data-section="terms">Verified Escrow Terms</a>
@@ -2126,7 +2140,7 @@
           </svg>
         </div>
 
-        <h3 class="batman-title">GAMERZONE <span class="grad-gold-indigo">LOGIN</span></h3>
+        <h2 class="batman-title">GAMERZONE <span class="grad-gold-indigo">LOGIN</span></h2>
         <p class="batman-subtitle" id="batmanSubtitle">Sign in as Customer or Authorized Admin</p>
       </div>
 
@@ -2220,7 +2234,7 @@
       <div class="modal-head">
         <div>
           <span class="section-kicker" id="checkoutStepKicker">STEP 1 OF 2 • BUYER DETAILS (OPTIONAL)</span>
-          <h3 id="checkoutItemTitle" style="margin:3px 0 0;font-size:1.05rem;">Buy Free Fire ID</h3>
+          <h2 id="checkoutItemTitle" style="margin:3px 0 0;font-size:1.05rem;">Buy Free Fire ID</h2>
         </div>
         <button type="button" class="icon-close" data-close-dialog="upiCheckoutDialog" aria-label="Close">✕</button>
       </div>
@@ -2379,15 +2393,15 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="/config.js?v=20261205g"></script>
-  <script src="/demo-assets.js?v=20261205g"></script>
-  <script src="/db.js?v=20261205g"></script>
-  <script src="/seo-routes.js?v=20261205g"></script>
-  <script src="/app.js?v=20261205g"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+  <script defer src="/config.min.js?v=20261205h"></script>
+  <script defer src="/demo-assets.min.js?v=20261205h"></script>
+  <script defer src="/db.min.js?v=20261205h"></script>
+  <script defer src="/seo-routes.min.js?v=20261205h"></script>
+  <script defer src="/app.min.js?v=20261205h"></script>
 </body>
 </html>

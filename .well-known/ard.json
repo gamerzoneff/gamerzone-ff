@@ -1,0 +1,45 @@
+{
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "GamerZone FF",
+    "identifier": "gamerzoneid.store",
+    "documentationUrl": "https://gamerzoneid.store/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:gamerzoneid.store:catalog:free-fire-ids",
+      "displayName": "GamerZone FF Verified Free Fire Account Catalog",
+      "type": "text/html",
+      "url": "https://gamerzoneid.store/available-ids",
+      "description": "Searchable and filterable catalog of verified Indian server Free Fire and Free Fire Max accounts across budget, Evo Gun Max, and rare bundle categories.",
+      "representativeQueries": [
+        "browse available verified Free Fire IDs under 2000 INR",
+        "find Free Fire IDs with Cobra MP40 or Blue Flame Draco Evo guns",
+        "search Sakura, Hip Hop, and Red Criminal rare bundle accounts"
+      ]
+    },
+    {
+      "identifier": "urn:air:gamerzoneid.store:docs:llms-guide",
+      "displayName": "GamerZone FF Storefront & Category Documentation",
+      "type": "text/markdown",
+      "url": "https://gamerzoneid.store/llms.txt",
+      "description": "Structured directory of all 28 GamerZone FF storefront pages, buying/selling escrow rules, price tiers, and verified contact channels.",
+      "representativeQueries": [
+        "how does GamerZone FF escrow and clean bind transfer work",
+        "what price tiers and categories does GamerZone FF offer",
+        "how can I sell a Free Fire account on GamerZone FF"
+      ]
+    },
+    {
+      "identifier": "urn:air:gamerzoneid.store:sitemap:urls",
+      "displayName": "GamerZone FF Complete XML Sitemap",
+      "type": "application/xml",
+      "url": "https://gamerzoneid.store/sitemap.xml",
+      "description": "Canonical list of all 28 verified HTML pages on gamerzoneid.store covering budget IDs, Evo guns, rare bundles, proofs, and selling tools.",
+      "representativeQueries": [
+        "list all storefront landing pages on gamerzoneid.store",
+        "discover all category URLs for Free Fire IDs"
+      ]
+    }
+  ]
+}

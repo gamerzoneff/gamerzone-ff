@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { SEO_PAGES, BASE_URL } = require('../seo-routes.js');
 
 const rootDir = path.resolve(__dirname, '..');
@@ -20,7 +21,7 @@ function formatINR(n) {
 
 function extractYouTubeId(url) {
   const m = String(url || '').match(
-    /(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i
+    /(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/|(?:img\.youtube\.com|i\.ytimg\.com)\/vi\/)([A-Za-z0-9_-]{11})/i
   );
   return m ? m[1] : '';
 }
@@ -107,7 +108,7 @@ function renderSsrIdCards(items) {
       return `
         <article class="id-card" data-ssr="1">
           <div class="id-thumb" data-inspect-id="${escHtml(item.id)}">
-            <img src="${escHtml(thumb)}" alt="${title}" loading="lazy" />
+            <img src="${escHtml(thumb)}" alt="${title}" width="640" height="400" loading="lazy" decoding="async" />
             <div class="thumb-scrim"></div>
             <div class="badge-row-overlay">
               <span class="status-badge status-available">AVAILABLE</span>
@@ -153,7 +154,7 @@ function renderSsrProofCards(proofs) {
       return `
         <article class="proof-card" data-inspect-proof="${escHtml(p.id)}" data-ssr="1">
           <div class="proof-media">
-            <img src="${escHtml(thumb)}" alt="${escHtml(p.title || 'Verified Deal Proof')}" loading="lazy" />
+            <img src="${escHtml(thumb)}" alt="${escHtml(p.title || 'Verified Deal Proof')}" width="480" height="270" loading="lazy" decoding="async" />
             <div class="proof-play-overlay"><span class="proof-play-btn">${ytId ? '▶' : '🔍'}</span></div>
             <span class="proof-type-badge">${ytId ? 'VIDEO PROOF' : 'VERIFIED'}</span>
           </div>
@@ -381,6 +382,25 @@ async function main() {
   const sitemapXml = generateSitemapXml(today);
   fs.writeFileSync(path.join(rootDir, 'sitemap.xml'), sitemapXml, 'utf8');
   console.log(`Updated sitemap.xml with ${SEO_PAGES.length + 1} URLs.`);
+
+  // Minify CSS & JS bundles cleanly via esbuild so PageSpeed shows 0 unminified assets
+  const npxBin = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+  const assetPairs = [
+    ['styles.css', 'styles.min.css'],
+    ['config.js', 'config.min.js'],
+    ['demo-assets.js', 'demo-assets.min.js'],
+    ['db.js', 'db.min.js'],
+    ['seo-routes.js', 'seo-routes.min.js'],
+    ['app.js', 'app.min.js']
+  ];
+  for (const [srcFile, outFile] of assetPairs) {
+    execFileSync(
+      npxBin,
+      ['-y', 'esbuild', srcFile, '--minify', `--outfile=${outFile}`],
+      { cwd: rootDir, stdio: 'pipe', shell: process.platform === 'win32' }
+    );
+  }
+  console.log('Minified CSS & JS bundles:', assetPairs.map((x) => x[1]).join(', '));
 }
 
 main().catch((err) => {

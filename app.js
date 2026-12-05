@@ -802,7 +802,7 @@
     return `
       <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 8) * 55}ms">
         <div class="id-thumb" data-inspect-id="${esc(item.id)}">
-          <img src="${esc(safeUrl(images[0]))}" alt="${esc(item.title)}" loading="lazy" />
+          <img src="${esc(safeUrl(images[0]))}" alt="${esc(item.title)}" width="640" height="400" loading="lazy" decoding="async" />
           <div class="thumb-scrim"></div>
           <div class="badge-row-overlay">
             <span class="status-badge ${statusMeta.cls}">${statusMeta.label}</span>
@@ -918,22 +918,26 @@
 
   function buildProofCardMarkup(proof, idx) {
     const ytId = extractYouTubeThumbId(proof.image);
-    const imgSrc = proof.image || makeProofBannerSvg({
-      badge: getProofTypeLabel(proof.type).toUpperCase(),
-      title: proof.title,
-      amount: proof.amount ? formatINR(proof.amount) : 'VERIFIED',
-      buyer: proof.buyer,
-      refNo: proof.id.toUpperCase()
-    });
-    const ytFallback = ytId ? getYouTubeThumbUrl(ytId, 'hqdefault') : '';
+    const imgSrc = ytId
+      ? getYouTubeThumbUrl(ytId, 'hqdefault')
+      : proof.image ||
+        makeProofBannerSvg({
+          badge: getProofTypeLabel(proof.type).toUpperCase(),
+          title: proof.title,
+          amount: proof.amount ? formatINR(proof.amount) : 'VERIFIED',
+          buyer: proof.buyer,
+          refNo: proof.id.toUpperCase()
+        });
     return `
       <article class="proof-card reveal-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-inspect-proof="${esc(proof.id)}">
         <div class="proof-media">
           <img
             src="${esc(imgSrc)}"
             alt="${esc(proof.title)}"
+            width="480"
+            height="270"
             loading="lazy"
-            ${ytId ? `onload="if(this.naturalWidth<=120 && !this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(ytFallback)}';}"` : ''}
+            decoding="async"
           />
           <span class="proof-type-badge">${esc(getProofTypeLabel(proof.type))}</span>
           ${ytId ? `
@@ -4149,11 +4153,7 @@
   }
 
   async function init() {
-    const bootStartedAt = Date.now();
-    const failsafeTimer = setTimeout(dismissGzLoader, 3400);
-    $('#gzLoader')?.addEventListener('click', () => {
-      if (Date.now() - bootStartedAt >= 550) dismissGzLoader();
-    });
+    dismissGzLoader();
 
     try {
       const earlyRoute = resolveRouteTarget();
@@ -4167,13 +4167,6 @@
       renderAllStorefront();
       bindEvents();
       initScrollReveals();
-      await updateAuthUI();
-
-      const geoPromise = detectVisitorGeo().then((geo) => {
-        currentGeo = geo;
-        return geo;
-      });
-      await Promise.race([geoPromise, new Promise((r) => setTimeout(r, 1800))]);
 
       const initialRoute = resolveRouteTarget();
       if (initialRoute === 'admin') {
@@ -4183,7 +4176,10 @@
         navigateStorePage(initialRoute, false);
       }
 
-      geoPromise.then((geo) => {
+      updateAuthUI().catch(() => {});
+
+      detectVisitorGeo().then((geo) => {
+        currentGeo = geo;
         if (geo && geo.state && geo.state !== 'Unknown') {
           pingVisitorAndLog(currentDeviceId, geo, 'Location Verified', geo.state, false);
         }
@@ -4196,11 +4192,7 @@
         }
       }, 45000);
     } finally {
-      clearTimeout(failsafeTimer);
-      const elapsed = Date.now() - bootStartedAt;
-      const minDanceShowMs = 1400;
-      const waitMs = Math.max(0, minDanceShowMs - elapsed);
-      setTimeout(dismissGzLoader, waitMs);
+      dismissGzLoader();
     }
   }
 
