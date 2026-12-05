@@ -214,49 +214,96 @@ function resolveAbsoluteProductImages(item) {
   return valid.length ? valid.slice(0, 5) : [`${BASE_URL}/assets/hero-criminal.jpg`];
 }
 
-function buildCatalogSchemaTag(items, pageUrl, pageTitle, faqs = []) {
+function toIsoIst(val) {
+  let d = null;
+  if (typeof val === 'number' || /^\d+$/.test(String(val || '').trim())) {
+    const n = Number(val);
+    if (Number.isFinite(n) && n > 0) d = new Date(n);
+  } else if (val) {
+    const parsed = new Date(String(val));
+    if (!Number.isNaN(parsed.getTime())) d = parsed;
+  }
+  if (!d || Number.isNaN(d.getTime())) d = new Date('2026-12-01T00:00:00Z');
+  return d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+function buildCatalogSchemaTag(items, pageUrl, pageTitle, faqs = [], proofs = []) {
+  const realReviews = (Array.isArray(proofs) ? proofs : [])
+    .filter((p) => p && (p.buyer || p.title))
+    .slice(0, 3)
+    .map((p) => ({
+      '@type': 'Review',
+      author: {
+        '@type': 'Person',
+        name: String(p.buyer || 'Verified Buyer').trim()
+      },
+      datePublished: toIsoIst(p.date || p.created_at).slice(0, 10),
+      reviewBody: String(p.note || p.title || 'Verified Free Fire ID deal completed safely via GamerZone FF.').slice(0, 260),
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: '5',
+        bestRating: '5',
+        worstRating: '1'
+      }
+    }));
+
   const offers = items.slice(0, 12).map((item, idx) => {
     const evoTxt = Array.isArray(item.evo_guns) && item.evo_guns.length ? ` Evo: ${item.evo_guns.slice(0, 3).join(', ')}.` : '';
     const bundleTxt = Array.isArray(item.bundles) && item.bundles.length ? ` Vault: ${item.bundles.slice(0, 3).join(', ')}.` : '';
     const desc = (item.notes && String(item.notes).trim()) ||
       `Verified Indian Server Free Fire account ${item.code || ''} (Level ${item.level || 60}, ${item.rank || 'Heroic'}, ${item.bind || 'Facebook'} Bind).${evoTxt}${bundleTxt}`;
+    const productObj = {
+      '@type': 'Product',
+      name: item.title || `Free Fire ID ${item.code}`,
+      description: desc.slice(0, 300),
+      image: resolveAbsoluteProductImages(item),
+      sku: item.code || item.id,
+      mpn: item.code || item.id,
+      category: 'Gaming Account',
+      brand: { '@type': 'Brand', name: 'GamerZone FF' },
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: Number(item.price) || 0,
+        validFrom: toIsoIst(item.created_at),
+        priceValidUntil: '2027-12-31T23:59:59Z',
+        itemCondition: 'https://schema.org/UsedCondition',
+        availability: item.status === 'sold' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+        url: pageUrl,
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+            transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' }
+          }
+        },
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'IN',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'
+        }
+      }
+    };
+
+    if (realReviews.length > 0) {
+      productObj.review = realReviews[idx % realReviews.length];
+      productObj.aggregateRating = {
+        '@type': 'AggregateRating',
+        ratingValue: '5',
+        bestRating: '5',
+        worstRating: '1',
+        ratingCount: String(Math.max(1, proofs.length)),
+        reviewCount: String(Math.max(1, proofs.length))
+      };
+    }
+
     return {
       '@type': 'ListItem',
       position: idx + 1,
-      item: {
-        '@type': 'Product',
-        name: item.title || `Free Fire ID ${item.code}`,
-        description: desc.slice(0, 300),
-        image: resolveAbsoluteProductImages(item),
-        sku: item.code || item.id,
-        mpn: item.code || item.id,
-        category: 'Gaming Account',
-        brand: { '@type': 'Brand', name: 'GamerZone FF' },
-        offers: {
-          '@type': 'Offer',
-          priceCurrency: 'INR',
-          price: Number(item.price) || 0,
-          priceValidUntil: '2027-12-31',
-          itemCondition: 'https://schema.org/UsedCondition',
-          availability: item.status === 'sold' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-          url: pageUrl,
-          shippingDetails: {
-            '@type': 'OfferShippingDetails',
-            shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' },
-            shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
-            deliveryTime: {
-              '@type': 'ShippingDeliveryTime',
-              handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
-              transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' }
-            }
-          },
-          hasMerchantReturnPolicy: {
-            '@type': 'MerchantReturnPolicy',
-            applicableCountry: 'IN',
-            returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'
-          }
-        }
-      }
+      item: productObj
     };
   });
 
@@ -324,7 +371,9 @@ async function main() {
   const homeSchema = buildCatalogSchemaTag(
     availIds.length ? availIds : ids,
     `${BASE_URL}/`,
-    'GamerZone FF Featured Free Fire Accounts'
+    'GamerZone FF Featured Free Fire Accounts',
+    [],
+    proofs
   );
   baseHtml = replaceMarkerBlock(baseHtml, 'SSR-SCHEMA', homeSchema);
   baseHtml = replaceMarkerBlock(baseHtml, 'SSR-HOME-IDS', renderSsrIdCards(availIds.length ? availIds : ids));
@@ -371,7 +420,7 @@ async function main() {
         );
       }
       const topicIds = filterIdsForTopic(ids, p);
-      out = replaceMarkerBlock(out, 'SSR-SCHEMA', buildCatalogSchemaTag(topicIds, pageUrl, p.title, p.faqs));
+      out = replaceMarkerBlock(out, 'SSR-SCHEMA', buildCatalogSchemaTag(topicIds, pageUrl, p.title, p.faqs, proofs));
       out = replaceMarkerBlock(out, 'SSR-IDS', renderSsrIdCards(topicIds));
       const guideHtml = renderTopicGuideBlock(p);
       if (guideHtml) {
