@@ -1,100 +1,10 @@
 const fs = require('fs');
 const path = require('path');
+const { SEO_PAGES, BASE_URL } = require('../seo-routes.js');
 
 const rootDir = path.resolve(__dirname, '..');
 const SUPABASE_URL = 'https://zjxopjomwhsexgxrhxdp.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_f1iDw6-4wPA35dm-lLACXw_iGXTiVhw';
-
-const PAGES = [
-  {
-    file: 'available-ids.html',
-    section: 'ids',
-    filter: 'all',
-    url: 'https://gamerzoneid.store/available-ids',
-    title: 'Free Fire ID Buy Online India — Verified FF Account Store | GamerZone FF',
-    desc: 'Free Fire ID buy karna hai? Buy verified FF accounts online in India at GamerZone FF — clean bind transfer, instant UPI pay & live handover. FF ID kharidne ki trusted website.',
-    keywords: 'Free Fire ID Buy, FF ID Buy, Buy FF ID, Buy Free Fire ID, Buy FF Account, Free Fire Account Buy, FF Account Buy, Free Fire Buy, FF Buy, Free Fire ID Buy Online, FF ID Buy Online, Free Fire ID Purchase, Free Fire Account for Sale, FF ID For Sale, Free Fire ID Buy India, Buy Free Fire Account India, Free Fire ID Online Shopping, Best Free Fire ID Buy Website, Trusted Free Fire ID Shop, Free Fire ID Sale India, Free Fire ID Kharidna Hai, Free Fire ID Kaha Milegi, Free Fire ID Buy Karna Hai, FF ID Kharidne Ki Website, Free Fire ID Online Kharido, Free Fire Ki ID Buy, Free Fire ID Kaise Kharide, Free Fire Max ID Buy, Indian Server Free Fire ID Buy',
-    kicker: 'BUY VERIFIED FREE FIRE IDS ONLINE INDIA',
-    heading: 'BUY VERIFIED <span class="grad-emerald-gold">FREE FIRE IDS</span>',
-    subtitle: 'Free Fire ID online kharidne ke liye trusted Indian server store — clean bind handover aur Paytm UPI QR payment.'
-  },
-  {
-    file: 'cheap-free-fire-id.html',
-    section: 'ids',
-    filter: 'budget',
-    url: 'https://gamerzoneid.store/cheap-free-fire-id',
-    title: 'Cheap Free Fire ID Buy Under 100, 200, 500, 1000 & 2000 | GamerZone FF',
-    desc: 'Sasti Free Fire ID chahiye? Browse best cheap Free Fire IDs under ₹500, ₹1000 & ₹2000 in India with verified bind transfer and real payment proofs.',
-    keywords: 'Free Fire ID Buy Under 100, Free Fire ID Buy Under 200, Free Fire ID Under 500, Free Fire ID Under 1000, Free Fire ID Under 2000, Cheap Free Fire ID Buy, Low Price Free Fire ID, Best Free Fire ID Under 500, FF ID Under 500, FF ID Under 1000, FF ID Under 2000, Cheap FF ID, FF Account Under 1000, FF ID Price, Sasti Free Fire ID, Free Fire ID Kitne Ki Hai, FF ID Sasti Chahiye',
-    kicker: 'BUDGET & LOW PRICE FF ACCOUNTS',
-    heading: 'CHEAP FREE FIRE IDS <span class="grad-emerald-gold">UNDER ₹500 – ₹2000</span>',
-    subtitle: 'Low price aur sasti Free Fire ID deals (Under ₹500, ₹1000, ₹2000) clean bind aur live proof ke saath.'
-  },
-  {
-    file: 'evo-gun-free-fire-id.html',
-    section: 'ids',
-    filter: 'evo',
-    url: 'https://gamerzoneid.store/evo-gun-free-fire-id',
-    title: 'Evo Gun Free Fire ID Buy — Cobra MP40, Blue Flame Draco & High Level | GamerZone FF',
-    desc: 'Buy Free Fire Evo Gun Max IDs in India: Cobra MP40 ID, AK Blue Flame Draco ID, Level 70+ high level accounts & rare gun skins with verified transfer.',
-    keywords: 'Free Fire ID With Evo Guns, Free Fire ID With Rare Gun Skins, Free Fire High Level ID Buy, Free Fire Level 70 ID Buy, High Level FF ID, FF ID With Evo Gun, Cobra MP40 ID Buy, Evo Gun ID Buy, Free Fire Evo Gun Account, Blue Flame Draco ID Buy, AK Blue Flame Draco ID, MP40 Cobra ID, All Evo Gun ID Buy, Free Fire Max ID Buy, Indian Server Free Fire ID Buy',
-    kicker: 'EVO GUN MAX & HIGH LEVEL VAULTS',
-    heading: 'EVO GUN MAX &amp; <span class="grad-emerald-gold">COBRA MP40 FF IDS</span>',
-    subtitle: 'All Evo Gun Max IDs, AK Blue Flame Draco, Cobra MP40 aur Level 70+ High Level Indian server accounts.'
-  },
-  {
-    file: 'rare-bundle-free-fire-id.html',
-    section: 'ids',
-    filter: 'rare',
-    url: 'https://gamerzoneid.store/rare-bundle-free-fire-id',
-    title: 'Rare Bundle Free Fire ID Buy — Sakura, Hip Hop, Red Criminal & Old IDs | GamerZone FF',
-    desc: 'Buy OG Sakura Bundle, Hip Hop Bundle, Red/Blue/Yellow/Green Criminal, All Emotes & 7–8 Years Old rare Free Fire IDs safely at GamerZone FF.',
-    keywords: 'Free Fire ID With Rare Bundles, Free Fire ID With All Emotes, Free Fire Old ID Buy, Free Fire 7 Years Old ID, Free Fire 8 Years Old ID, Free Fire Rare Account Buy, Old FF ID Buy, Rare FF ID Buy, FF ID With All Emotes, FF ID With Rare Bundles, Sakura Bundle ID Buy, Hip Hop Bundle ID Buy, Red Criminal ID Buy, Blue Criminal ID Buy, Yellow Criminal ID Buy, Green Criminal ID Buy, Rare Bundle Free Fire ID, Free Fire Rare Collection ID',
-    kicker: 'OG SAKURA, CRIMINAL & OLD RARE COLLECTIONS',
-    heading: 'RARE BUNDLE &amp; <span class="grad-emerald-gold">SAKURA / CRIMINAL IDS</span>',
-    subtitle: 'Sakura, Hip Hop, Red/Blue/Yellow/Green Criminal bundles, All Emotes aur 7–8 years old rare Free Fire accounts.'
-  },
-  {
-    file: 'sell-id.html',
-    section: 'sell',
-    url: 'https://gamerzoneid.store/sell-id',
-    title: 'Free Fire ID Sell Online India — Sell Your FF Account for Cash | GamerZone FF',
-    desc: 'Apni Free Fire ID bechna hai? Get instant Free Fire account selling price & sell your FF ID online safely to trusted buyers in India via GamerZone FF.',
-    keywords: 'Free Fire ID Sell, FF ID Sell, Sell FF ID, Sell Free Fire ID, Sell Free Fire Account, Free Fire Account Sell, FF Account Sell, Free Fire Sell, FF Sell, FF ID Sell Online, Free Fire ID Selling Website, Free Fire ID Sell India, Sell My Free Fire ID, Free Fire Account Selling Price, Free Fire ID Buyer, Free Fire ID Bechna Hai, Free Fire ID Sell Karne Ki Website, Free Fire Ki ID Sell'
-  },
-  {
-    file: 'deal-proofs.html',
-    section: 'proofs',
-    url: 'https://gamerzoneid.store/deal-proofs',
-    title: 'Customer Deal Proofs & Handover Videos | GamerZone FF',
-    desc: 'Watch real customer Free Fire ID handover videos, UPI payment proofs, and verified buyer vouches on GamerZone FF — India’s trusted FF ID Shop.',
-    keywords: 'Trusted Free Fire ID Shop, Free Fire ID Video Proof, Free Fire ID Handover Proof, FF ID Store Reviews, GamerZone FF Proofs'
-  },
-  {
-    file: 'how-it-works.html',
-    section: 'process',
-    url: 'https://gamerzoneid.store/how-it-works',
-    title: 'Free Fire ID Kaise Kharide — Safe Escrow Process | GamerZone FF',
-    desc: 'Learn step-by-step Free Fire ID kaise kharide aur beche safely in India with live lobby check, clean bind transfer & escrow support.',
-    keywords: 'Free Fire ID Kaise Kharide, Safe Free Fire ID Escrow, FF ID Transfer Process, Clean Bind Free Fire ID'
-  },
-  {
-    file: 'terms.html',
-    section: 'terms',
-    url: 'https://gamerzoneid.store/terms',
-    title: 'Buyer Safety Rules & Escrow Terms | GamerZone FF',
-    desc: 'Official buyer protection, clean bind policy, and anti-scam terms and conditions at GamerZone FF Marketplace.',
-    keywords: 'GamerZone FF Terms, Free Fire ID Buyer Protection, Escrow Policy, Clean Bind Policy'
-  },
-  {
-    file: 'contact.html',
-    section: 'contact',
-    url: 'https://gamerzoneid.store/contact',
-    title: 'Contact Official WhatsApp Seller Desk | GamerZone FF',
-    desc: 'Connect directly with GamerZone FF Official WhatsApp Desk (+91 9211914305) for verified Free Fire ID buy, sell & price valuation.',
-    keywords: 'GamerZone FF Contact, Free Fire ID Seller WhatsApp, FF ID Buyer Support India, FF ID Price Inquiry'
-  }
-];
 
 function escHtml(s) {
   return String(s ?? '')
@@ -144,8 +54,17 @@ async function fetchLiveCatalog() {
   }
 }
 
-function filterIdsForTopic(ids, filter) {
+function filterIdsForTopic(ids, page) {
   const avail = ids.filter((x) => x.status !== 'sold');
+  const filter = page.filter || 'all';
+  const maxPrice = Number(page.maxPrice) || 0;
+
+  if (maxPrice > 0) {
+    const strict = avail.filter((x) => Number(x.price) > 0 && Number(x.price) <= maxPrice);
+    if (strict.length) return strict;
+    const budgetFallback = avail.filter((x) => Number(x.price) > 0 && Number(x.price) <= 2000);
+    return budgetFallback.length ? budgetFallback : avail.slice(0, 6);
+  }
   if (filter === 'budget') {
     const list = avail.filter((x) => Number(x.price) > 0 && Number(x.price) <= 2000);
     return list.length ? list : avail.slice(0, 6);
@@ -163,7 +82,7 @@ function filterIdsForTopic(ids, filter) {
     const list = avail.filter(
       (x) =>
         x.category === 'rare' ||
-        /sakura|hip|criminal|old|rare/i.test(`${x.title} ${(x.bundles || []).join(' ')}`)
+        /sakura|hip|criminal|old|rare|bunny|samurai/i.test(`${x.title} ${(x.bundles || []).join(' ')}`)
     );
     return list.length ? list : avail.slice(0, 6);
   }
@@ -175,9 +94,10 @@ function renderSsrIdCards(items) {
     .slice(0, 15)
     .map((item) => {
       const imgs = Array.isArray(item.images) && item.images.length ? item.images : ['/assets/hero-criminal.jpg'];
-      const thumb = String(imgs[0] || '/assets/hero-criminal.jpg').startsWith('http') || String(imgs[0]).startsWith('/')
-        ? imgs[0]
-        : '/assets/hero-criminal.jpg';
+      const thumb =
+        String(imgs[0] || '/assets/hero-criminal.jpg').startsWith('http') || String(imgs[0]).startsWith('/')
+          ? imgs[0]
+          : '/assets/hero-criminal.jpg';
       const title = escHtml(item.title || `Free Fire ID ${item.code || ''}`);
       const code = escHtml(item.code || 'GZ-ID');
       const bind = escHtml(item.bind || 'Facebook');
@@ -227,7 +147,9 @@ function renderSsrProofCards(proofs) {
       const ytId = extractYouTubeId(p.image);
       const thumb = ytId
         ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
-        : (p.image && (p.image.startsWith('http') || p.image.startsWith('/')) ? p.image : '/assets/hero-criminal.jpg');
+        : p.image && (p.image.startsWith('http') || p.image.startsWith('/'))
+          ? p.image
+          : '/assets/hero-criminal.jpg';
       return `
         <article class="proof-card" data-inspect-proof="${escHtml(p.id)}" data-ssr="1">
           <div class="proof-media">
@@ -247,7 +169,42 @@ function renderSsrProofCards(proofs) {
     .join('');
 }
 
-function buildCatalogSchemaTag(items, pageUrl, pageTitle) {
+function renderTopicGuideBlock(page) {
+  if (!page.guideTitle) return '';
+  const bullets = (page.guideBullets || []).map((b) => `<li>${escHtml(b)}</li>`).join('');
+  const faqHtml = (page.faqs || [])
+    .map(
+      (f) => `
+      <details class="faq-item">
+        <summary>${escHtml(f.q)}</summary>
+        <p>${escHtml(f.a)}</p>
+      </details>`
+    )
+    .join('');
+
+  return `
+          <div class="topic-guide-head">
+            <span class="kicker-pill-emerald">VERIFIED CATEGORY GUIDE • GAMERZONE FF INDIA</span>
+            <h2>${escHtml(page.guideTitle)}</h2>
+            <p>${escHtml(page.guideBody || '')}</p>
+          </div>
+          ${bullets ? `<ul class="topic-guide-bullets">${bullets}</ul>` : ''}
+          ${faqHtml ? `<div class="faq-grid" style="margin-bottom:16px;">${faqHtml}</div>` : ''}
+          <div class="topic-related-links">
+            <a href="/cheap-free-fire-id" class="seo-tag-pill" data-route-path="/cheap-free-fire-id">Cheap FF ID</a>
+            <a href="/free-fire-id-under-500" class="seo-tag-pill" data-route-path="/free-fire-id-under-500">Under ₹500</a>
+            <a href="/free-fire-id-under-1000" class="seo-tag-pill" data-route-path="/free-fire-id-under-1000">Under ₹1000</a>
+            <a href="/evo-gun-free-fire-id" class="seo-tag-pill" data-route-path="/evo-gun-free-fire-id">Evo Gun ID</a>
+            <a href="/cobra-mp40-id-buy" class="seo-tag-pill" data-route-path="/cobra-mp40-id-buy">Cobra MP40 ID</a>
+            <a href="/sakura-bundle-id-buy" class="seo-tag-pill" data-route-path="/sakura-bundle-id-buy">Sakura Bundle</a>
+            <a href="/red-criminal-id-buy" class="seo-tag-pill" data-route-path="/red-criminal-id-buy">Red Criminal ID</a>
+            <a href="/free-fire-high-level-id" class="seo-tag-pill" data-route-path="/free-fire-high-level-id">Level 70+ ID</a>
+            <a href="/free-fire-old-id-buy" class="seo-tag-pill" data-route-path="/free-fire-old-id-buy">7–8 Yrs Old ID</a>
+            <a href="/sell-id" class="seo-tag-pill" data-route-path="/sell-id">Sell FF ID</a>
+          </div>`;
+}
+
+function buildCatalogSchemaTag(items, pageUrl, pageTitle, faqs = []) {
   const offers = items.slice(0, 12).map((item, idx) => ({
     '@type': 'ListItem',
     position: idx + 1,
@@ -267,15 +224,59 @@ function buildCatalogSchemaTag(items, pageUrl, pageTitle) {
     }
   }));
 
-  const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: pageTitle,
-    url: pageUrl,
-    numberOfItems: offers.length,
-    itemListElement: offers
-  };
-  return `<script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+  const graph = [
+    {
+      '@type': 'ItemList',
+      name: pageTitle,
+      url: pageUrl,
+      numberOfItems: offers.length,
+      itemListElement: offers
+    }
+  ];
+
+  if (Array.isArray(faqs) && faqs.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    });
+  }
+
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>`;
+}
+
+function generateSitemapXml(today) {
+  const urls = [
+    `  <url>
+    <loc>${BASE_URL}/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>${BASE_URL}/assets/hero-criminal.jpg</image:loc>
+      <image:title>GamerZone FF — Free Fire ID Buy and Sell India</image:title>
+    </image:image>
+  </url>`
+  ];
+
+  for (const p of SEO_PAGES) {
+    urls.push(`  <url>
+    <loc>${BASE_URL}/${p.slug}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${p.changefreq || 'daily'}</changefreq>
+    <priority>${p.priority || '0.88'}</priority>
+  </url>`);
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${urls.join('\n')}
+</urlset>
+`;
 }
 
 async function main() {
@@ -283,11 +284,10 @@ async function main() {
   let baseHtml = fs.readFileSync(indexPath, 'utf8');
   const { ids, proofs } = await fetchLiveCatalog();
 
-  // Inject live SSR snapshot + ItemList JSON-LD into master index.html cleanly
   const availIds = ids.filter((x) => x.status !== 'sold');
   const homeSchema = buildCatalogSchemaTag(
     availIds.length ? availIds : ids,
-    'https://gamerzoneid.store/',
+    `${BASE_URL}/`,
     'GamerZone FF Featured Free Fire Accounts'
   );
   baseHtml = replaceMarkerBlock(baseHtml, 'SSR-SCHEMA', homeSchema);
@@ -296,9 +296,9 @@ async function main() {
   fs.writeFileSync(indexPath, baseHtml, 'utf8');
   console.log(`Updated index.html with ${availIds.length} live IDs & ${proofs.length} proofs SSR snapshot.`);
 
-  // Build all 9 dedicated topic & utility SEO pages
-  for (const p of PAGES) {
+  for (const p of SEO_PAGES) {
     let out = baseHtml;
+    const pageUrl = `${BASE_URL}/${p.slug}`;
     const t = escHtml(p.title);
     const d = escHtml(p.desc);
     const kw = escHtml(p.keywords || '');
@@ -308,41 +308,62 @@ async function main() {
     if (kw) {
       out = out.replace(/<meta name="keywords" content="[^"]*"\s*\/>/, `<meta name="keywords" content="${kw}" />`);
     }
-    out = out.replace(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${p.url}" />`);
+    out = out.replace(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${pageUrl}" />`);
     out = out.replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${t}" />`);
     out = out.replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${d}" />`);
-    out = out.replace(/<meta property="og:url" content="[^"]*"\s*\/>/, `<meta property="og:url" content="${p.url}" />`);
+    out = out.replace(/<meta property="og:url" content="[^"]*"\s*\/>/, `<meta property="og:url" content="${pageUrl}" />`);
     out = out.replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${t}" />`);
     out = out.replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${d}" />`);
 
-    if (p.kicker) {
-      out = out.replace(
-        /<span class="section-kicker" id="idsPageKicker">[^<]*<\/span>/,
-        `<span class="section-kicker" id="idsPageKicker">${escHtml(p.kicker)}</span>`
-      );
-    }
-    if (p.heading) {
-      out = out.replace(
-        /<h1 class="section-title" id="idsPageHeading">[\s\S]*?<\/h1>/,
-        `<h1 class="section-title" id="idsPageHeading">${p.heading}</h1>`
-      );
-    }
-    if (p.subtitle) {
-      out = out.replace(
-        /<p class="muted-text" id="idsPageSubtitle"[^>]*>[\s\S]*?<\/p>/,
-        `<p class="muted-text" id="idsPageSubtitle" style="margin:4px 0 0;font-size:0.86rem;">${escHtml(p.subtitle)}</p>`
-      );
-    }
-
     if (p.section === 'ids') {
-      const topicIds = filterIdsForTopic(ids, p.filter);
-      out = replaceMarkerBlock(out, 'SSR-SCHEMA', buildCatalogSchemaTag(topicIds, p.url, p.title));
+      if (p.kicker) {
+        out = out.replace(
+          /<span class="section-kicker" id="idsPageKicker">[^<]*<\/span>/,
+          `<span class="section-kicker" id="idsPageKicker">${escHtml(p.kicker)}</span>`
+        );
+      }
+      if (p.heading) {
+        out = out.replace(
+          /<h1 class="section-title" id="idsPageHeading">[\s\S]*?<\/h1>/,
+          `<h1 class="section-title" id="idsPageHeading">${p.heading}</h1>`
+        );
+      }
+      if (p.subtitle) {
+        out = out.replace(
+          /<p class="muted-text" id="idsPageSubtitle"[^>]*>[\s\S]*?<\/p>/,
+          `<p class="muted-text" id="idsPageSubtitle" style="margin:4px 0 0;font-size:0.86rem;">${escHtml(p.subtitle)}</p>`
+        );
+      }
+      const topicIds = filterIdsForTopic(ids, p);
+      out = replaceMarkerBlock(out, 'SSR-SCHEMA', buildCatalogSchemaTag(topicIds, pageUrl, p.title, p.faqs));
       out = replaceMarkerBlock(out, 'SSR-IDS', renderSsrIdCards(topicIds));
+      const guideHtml = renderTopicGuideBlock(p);
+      if (guideHtml) {
+        out = replaceMarkerBlock(out, 'SSR-TOPIC-GUIDE', guideHtml);
+      }
+    } else if (p.section === 'sell') {
+      if (p.kicker) {
+        out = out.replace(
+          /<span class="section-kicker" id="sellPageKicker">[^<]*<\/span>/,
+          `<span class="section-kicker" id="sellPageKicker">${escHtml(p.kicker)}</span>`
+        );
+      }
+      if (p.heading) {
+        out = out.replace(
+          /<h1 class="section-title" id="sellPageHeading">[\s\S]*?<\/h1>/,
+          `<h1 class="section-title" id="sellPageHeading">${p.heading}</h1>`
+        );
+      }
+      if (p.subtitle) {
+        out = out.replace(
+          /<p class="section-sub" id="sellPageSubtitle">[\s\S]*?<\/p>/,
+          `<p class="section-sub" id="sellPageSubtitle">${escHtml(p.subtitle)}</p>`
+        );
+      }
     } else if (p.section === 'proofs') {
       out = replaceMarkerBlock(out, 'SSR-PROOFS', renderSsrProofCards(proofs));
     }
 
-    // Hide #home and activate the matching static page section so Google sees the exact page's <h1> & content
     out = out.replace(
       /<section class="store-page active" id="home" data-store-page="home">/,
       '<section class="store-page hidden" id="home" data-store-page="home">'
@@ -355,6 +376,11 @@ async function main() {
     fs.writeFileSync(path.join(rootDir, p.file), out, 'utf8');
     console.log('Built SEO page:', p.file);
   }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const sitemapXml = generateSitemapXml(today);
+  fs.writeFileSync(path.join(rootDir, 'sitemap.xml'), sitemapXml, 'utf8');
+  console.log(`Updated sitemap.xml with ${SEO_PAGES.length + 1} URLs.`);
 }
 
 main().catch((err) => {
