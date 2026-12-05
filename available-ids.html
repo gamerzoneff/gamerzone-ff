@@ -142,21 +142,77 @@
   <meta name="theme-color" content="#04060d" />
   <meta name="msapplication-TileColor" content="#04060d" />
   <meta name="msapplication-TileImage" content="/assets/icon-192.png" />
-  <link rel="icon" href="/favicon.ico?v=20261205a" sizes="any" />
-  <link rel="shortcut icon" href="/favicon.ico?v=20261205a" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261205a" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261205a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261205a" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261205a" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261205a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261205a" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261205a" />
+  <link rel="icon" href="/favicon.ico?v=20261205c" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico?v=20261205c" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261205c" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=20261205c" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261205c" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=20261205c" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=20261205c" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=20261205c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=20261205c" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261205a" />
+  <link rel="stylesheet" href="/styles.css?v=20261205c" />
 </head>
 <body class="is-booting">
+  <!-- Scroll-Driven Cyber Progress Beam -->
+  <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- Volumetric Parallax Cloud & Nebula Sky Stage (Instagram-style Scroll Depth) -->
+  <div class="cloud-sky-stage" id="cloudSkyStage" aria-hidden="true">
+    <svg class="cloud-svg-defs" width="0" height="0" focusable="false">
+      <defs>
+        <radialGradient id="cloudCyanGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.22"/>
+          <stop offset="48%" stop-color="#3b82f6" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="#03050b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="cloudCrimsonGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff2a54" stop-opacity="0.24"/>
+          <stop offset="50%" stop-color="#7c3aed" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="#03050b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="cloudMistGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.14"/>
+          <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#03050b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <div class="cloud-layer cloud-back-left" data-parallax-x="-140" data-parallax-y="-180">
+      <svg viewBox="0 0 640 320" width="640" height="320" fill="none">
+        <ellipse cx="240" cy="170" rx="220" ry="110" fill="url(#cloudCyanGrad)"/>
+        <ellipse cx="410" cy="150" rx="200" ry="95" fill="url(#cloudMistGrad)"/>
+        <ellipse cx="300" cy="110" rx="160" ry="82" fill="url(#cloudMistGrad)"/>
+      </svg>
+    </div>
+
+    <div class="cloud-layer cloud-back-right" data-parallax-x="150" data-parallax-y="-210">
+      <svg viewBox="0 0 640 320" width="640" height="320" fill="none">
+        <ellipse cx="360" cy="165" rx="230" ry="115" fill="url(#cloudCrimsonGrad)"/>
+        <ellipse cx="210" cy="145" rx="185" ry="92" fill="url(#cloudMistGrad)"/>
+        <ellipse cx="330" cy="105" rx="150" ry="75" fill="url(#cloudCyanGrad)"/>
+      </svg>
+    </div>
+
+    <div class="cloud-layer cloud-mid-ribbon" data-parallax-x="-90" data-parallax-y="-310">
+      <svg viewBox="0 0 900 320" width="900" height="320" fill="none">
+        <ellipse cx="260" cy="175" rx="240" ry="105" fill="url(#cloudMistGrad)"/>
+        <ellipse cx="520" cy="155" rx="280" ry="115" fill="url(#cloudCyanGrad)"/>
+        <ellipse cx="700" cy="180" rx="200" ry="90" fill="url(#cloudCrimsonGrad)"/>
+      </svg>
+    </div>
+
+    <div class="cloud-layer cloud-deep-mist" data-parallax-x="110" data-parallax-y="-260">
+      <svg viewBox="0 0 760 300" width="760" height="300" fill="none">
+        <ellipse cx="380" cy="150" rx="340" ry="125" fill="url(#cloudMistGrad)"/>
+        <ellipse cx="250" cy="160" rx="190" ry="90" fill="url(#cloudCrimsonGrad)"/>
+      </svg>
+    </div>
+  </div>
   <!-- Boot Loading Screen with Dancing Character -->
   <div id="gzLoader" class="gz-loader" role="status" aria-live="polite" aria-label="Loading GamerZone FF Store">
     <div class="gz-loader-stage">
@@ -310,6 +366,9 @@
         <div class="hero-cyber-grid" aria-hidden="true"></div>
         <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
         <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+        <!-- Scroll-Parting Foreground Mist Clouds (Part Left & Right on Scroll) -->
+        <div class="hero-cloud-curtain is-left" aria-hidden="true"></div>
+        <div class="hero-cloud-curtain is-right" aria-hidden="true"></div>
 
         <div class="container hero-centered">
           <p class="hero-micro-line">
@@ -376,6 +435,38 @@
             <span><em class="chk-gold">✓</em> BUDGET IDS UNDER ₹500–₹2000</span>
           </div>
         </div>
+      </div>
+
+      <!-- Moving Cyber Marquee Ticker Strip -->
+      <div class="holo-ticker-wrap" aria-label="Live Storefront Highlights">
+        <div class="holo-ticker-viewport">
+          <div class="holo-ticker-track" id="liveTickerTrack">
+            <span class="ticker-item">⚡ LIVE VERIFIED FREE FIRE IDS</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">🔥 SAKURA &amp; HIP HOP VAULTS</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">💎 COBRA MP40 &amp; DRACO AK MAX</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">🛡️ 100% CLEAN BIND ESCROW</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">💰 BUDGET IDS FROM ₹499+</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">🎥 VIDEO PROOF BEFORE BUY</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">⚡ LIVE VERIFIED FREE FIRE IDS</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">🔥 SAKURA &amp; HIP HOP VAULTS</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">💎 COBRA MP40 &amp; DRACO AK MAX</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">🛡️ 100% CLEAN BIND ESCROW</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">💰 BUDGET IDS FROM ₹499+</span>
+            <span class="ticker-dot">◆</span>
+            <span class="ticker-item">🎥 VIDEO PROOF BEFORE BUY</span>
+          </div>
+        </div>
+        <button type="button" class="ticker-pause-btn" id="tickerPauseBtn" aria-label="Pause moving highlights ticker">Pause</button>
       </div>
 
       <!-- Verified Customer Proofs Carousel ABOVE IDs -->
@@ -2540,9 +2631,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="/config.js?v=20261205b"></script>
-  <script src="/demo-assets.js?v=20261205b"></script>
-  <script src="/db.js?v=20261205b"></script>
-  <script src="/app.js?v=20261205b"></script>
+  <script src="/config.js?v=20261205c"></script>
+  <script src="/demo-assets.js?v=20261205c"></script>
+  <script src="/db.js?v=20261205c"></script>
+  <script src="/app.js?v=20261205c"></script>
 </body>
 </html>

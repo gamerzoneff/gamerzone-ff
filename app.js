@@ -4075,20 +4075,93 @@
     const sections = $$('.reveal-section');
     if (!('IntersectionObserver' in window)) {
       sections.forEach((s) => s.classList.add('is-visible'));
-      return;
+    } else {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      );
+      sections.forEach((s) => obs.observe(s));
     }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target);
-          }
+
+    // Accessible Pause/Play control for continuous marquee highlights strip
+    const tickerPauseBtn = $('#tickerPauseBtn');
+    const tickerTrack = $('#liveTickerTrack');
+    if (tickerPauseBtn && tickerTrack) {
+      tickerPauseBtn.addEventListener('click', () => {
+        const paused = tickerTrack.classList.toggle('is-paused');
+        tickerPauseBtn.textContent = paused ? 'Play' : 'Pause';
+        tickerPauseBtn.setAttribute('aria-label', paused ? 'Play moving highlights ticker' : 'Pause moving highlights ticker');
+      });
+    }
+
+    // Desktop cursor holo spotlight across ID & Portal cards
+    if (window.matchMedia('(hover: hover)').matches && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      document.addEventListener(
+        'pointermove',
+        (e) => {
+          const card = e.target.closest?.('.id-card, .hub-card');
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
+          card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+        },
+        { passive: true }
+      );
+    }
+
+    // Fallback for browsers without CSS Scroll-Driven Animations (matches modern-web-guidance)
+    const supportsScroll = CSS.supports('animation-timeline', 'scroll()');
+    const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    if (!supportsScroll && prefersMotion) {
+      const progressBar = $('#scrollProgressBar');
+      const cloudLayers = $$('#cloudSkyStage .cloud-layer[data-parallax-x]');
+      const curtainLeft = $('.hero-cloud-curtain.is-left');
+      const curtainRight = $('.hero-cloud-curtain.is-right');
+      let rafPending = false;
+
+      const updateScrollMotion = () => {
+        rafPending = false;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const y = window.scrollY || 0;
+        const pct = Math.min(1, Math.max(0, y / maxScroll));
+        if (progressBar) {
+          progressBar.style.transform = `scaleX(${pct})`;
+        }
+        cloudLayers.forEach((layer) => {
+          const dx = (Number(layer.dataset.parallaxX) || 0) * pct;
+          const dy = (Number(layer.dataset.parallaxY) || 0) * pct;
+          layer.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
         });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-    );
-    sections.forEach((s) => obs.observe(s));
+        const heroPct = Math.min(1, y / 540);
+        if (curtainLeft) {
+          curtainLeft.style.transform = `translate3d(${-26 * heroPct}vw, ${-60 * heroPct}px, 0) scale(${1 + 0.16 * heroPct})`;
+          curtainLeft.style.opacity = String(0.9 - 0.82 * heroPct);
+        }
+        if (curtainRight) {
+          curtainRight.style.transform = `translate3d(${26 * heroPct}vw, ${-60 * heroPct}px, 0) scale(${1 + 0.16 * heroPct})`;
+          curtainRight.style.opacity = String(0.9 - 0.82 * heroPct);
+        }
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateScrollMotion);
+          }
+        },
+        { passive: true }
+      );
+      updateScrollMotion();
+    }
   }
 
   function dismissGzLoader() {

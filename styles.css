@@ -5751,3 +5751,375 @@ body::before {
   border-color: rgba(0, 229, 255, 0.45);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 229, 255, 0.14);
 }
+
+/* ================= INSTAGRAM-STYLE MOVING CLOUDS & SCROLL-DRIVEN MOTION ================= */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 98;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--cyan), var(--ember), var(--gold));
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.72), 0 0 8px rgba(255, 42, 84, 0.65);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* Fixed Full-Viewport Volumetric Sky Stage */
+.cloud-sky-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.site-header,
+.mobile-page-bar,
+main#storeView,
+#adminView {
+  position: relative;
+  z-index: 2;
+}
+
+.cloud-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.cloud-layer {
+  position: absolute;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.cloud-layer svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cloud-back-left {
+  top: 4%;
+  left: -12%;
+  width: min(640px, 78vw);
+  opacity: 0.78;
+}
+
+.cloud-back-right {
+  top: 10%;
+  right: -14%;
+  width: min(660px, 82vw);
+  opacity: 0.76;
+}
+
+.cloud-mid-ribbon {
+  top: 42%;
+  left: 8%;
+  width: min(920px, 110vw);
+  opacity: 0.65;
+}
+
+.cloud-deep-mist {
+  bottom: -6%;
+  right: -8%;
+  width: min(760px, 95vw);
+  opacity: 0.72;
+}
+
+/* Foreground Hero Parting Mist Clouds */
+.hero-cloud-curtain {
+  position: absolute;
+  top: -15%;
+  width: min(62vw, 720px);
+  height: 130%;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0.85;
+}
+
+.hero-cloud-curtain.is-left {
+  left: -14%;
+  background:
+    radial-gradient(ellipse 68% 42% at 32% 38%, rgba(226, 232, 240, 0.14), transparent 72%),
+    radial-gradient(ellipse 60% 48% at 44% 68%, rgba(0, 229, 255, 0.18), transparent 75%),
+    radial-gradient(ellipse 52% 36% at 24% 82%, rgba(255, 42, 84, 0.14), transparent 76%);
+}
+
+.hero-cloud-curtain.is-right {
+  right: -14%;
+  background:
+    radial-gradient(ellipse 68% 44% at 66% 36%, rgba(226, 232, 240, 0.13), transparent 72%),
+    radial-gradient(ellipse 62% 48% at 54% 66%, rgba(255, 42, 84, 0.19), transparent 75%),
+    radial-gradient(ellipse 50% 38% at 74% 80%, rgba(0, 229, 255, 0.15), transparent 76%);
+}
+
+/* Ambient Continuous Cloud Drift (Compositor Only) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes cloudDriftBack {
+    0% { transform: translate3d(-18px, 0, 0) scale(1); }
+    100% { transform: translate3d(28px, -14px, 0) scale(1.05); }
+  }
+  @keyframes cloudDriftMid {
+    0% { transform: translate3d(24px, 6px, 0) scale(1.02); }
+    100% { transform: translate3d(-32px, -16px, 0) scale(0.98); }
+  }
+  .cloud-back-left svg {
+    animation: cloudDriftBack 18s ease-in-out infinite alternate;
+  }
+  .cloud-back-right svg {
+    animation: cloudDriftMid 21s ease-in-out infinite alternate;
+  }
+  .cloud-mid-ribbon svg {
+    animation: cloudDriftBack 24s ease-in-out -6s infinite alternate;
+  }
+  .cloud-deep-mist svg {
+    animation: cloudDriftMid 19s ease-in-out -4s infinite alternate;
+  }
+}
+
+/* Native CSS Scroll-Driven Animations (Scroll Progress, Cloud Parallax & Card Reveals) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes gzScrollProgressAnim {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .scroll-progress-bar {
+      animation: gzScrollProgressAnim auto linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes cloudParallaxBackLeft {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-130px, -160px, 0); }
+    }
+    @keyframes cloudParallaxBackRight {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(140px, -190px, 0); }
+    }
+    @keyframes cloudParallaxMidRibbon {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-90px, -260px, 0) scale(1.08); }
+    }
+    @keyframes cloudParallaxDeepMist {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(100px, -220px, 0); }
+    }
+
+    .cloud-back-left {
+      animation: cloudParallaxBackLeft auto linear both;
+      animation-timeline: scroll(root);
+    }
+    .cloud-back-right {
+      animation: cloudParallaxBackRight auto linear both;
+      animation-timeline: scroll(root);
+    }
+    .cloud-mid-ribbon {
+      animation: cloudParallaxMidRibbon auto linear both;
+      animation-timeline: scroll(root);
+    }
+    .cloud-deep-mist {
+      animation: cloudParallaxDeepMist auto linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes heroCurtainLeftPart {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
+      100% { transform: translate3d(-26vw, -60px, 0) scale(1.16); opacity: 0.08; }
+    }
+    @keyframes heroCurtainRightPart {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
+      100% { transform: translate3d(26vw, -60px, 0) scale(1.16); opacity: 0.08; }
+    }
+    .hero-cloud-curtain.is-left {
+      animation: heroCurtainLeftPart auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 540px;
+    }
+    .hero-cloud-curtain.is-right {
+      animation: heroCurtainRightPart auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 540px;
+    }
+
+    @keyframes heroBgScrollDepth {
+      0% { transform: scale(1.02) translate3d(0, 0, 0); opacity: 0.78; }
+      100% { transform: scale(1.15) translate3d(0, 48px, 0); opacity: 0.36; }
+    }
+    .hero-bg-photo {
+      animation: heroBgScrollDepth auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 620px;
+    }
+
+    @keyframes headerScrollElevate {
+      0% {
+        background: rgba(4, 6, 14, 0.72);
+        border-bottom-color: rgba(0, 229, 255, 0.14);
+      }
+      100% {
+        background: rgba(3, 5, 11, 0.95);
+        border-bottom-color: rgba(0, 229, 255, 0.34);
+      }
+    }
+    .site-header {
+      animation: headerScrollElevate auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 140px;
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes gzViewCardReveal {
+      from {
+        opacity: 0.28;
+        transform: translate3d(0, 34px, 0) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .home-preview-section .section-head,
+    .hub-head,
+    .id-card,
+    .hub-card,
+    .seo-guide-card,
+    .process-card,
+    .faq-item,
+    .term-item {
+      animation: gzViewCardReveal auto linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 24%;
+    }
+
+    @keyframes gzRailSlideZoom {
+      entry 0% {
+        opacity: 0.65;
+        transform: scale(0.92);
+      }
+      entry 100%,
+      exit 0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      exit 100% {
+        opacity: 0.65;
+        transform: scale(0.92);
+      }
+    }
+
+    .proofs-rail .proof-card {
+      animation: gzRailSlideZoom auto linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+/* Interactive Desktop Cursor Holo Spotlight inside Cards */
+.id-card,
+.hub-card {
+  --mx: 50%;
+  --my: 50%;
+}
+
+@media (hover: hover) {
+  .id-card::after,
+  .hub-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(280px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.14), transparent 65%);
+    transition: opacity 0.25s ease;
+  }
+
+  .id-card:hover::after,
+  .hub-card:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Moving Cyber Marquee Ticker Strip */
+.holo-ticker-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.08), rgba(255, 42, 84, 0.09), rgba(0, 229, 255, 0.08));
+  border-top: 1px solid rgba(0, 229, 255, 0.2);
+  border-bottom: 1px solid rgba(255, 42, 84, 0.22);
+  overflow: hidden;
+}
+
+.holo-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+.holo-ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: max-content;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes holoTickerScroll {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  .holo-ticker-track {
+    animation: holoTickerScroll 24s linear infinite;
+  }
+  .holo-ticker-wrap:hover .holo-ticker-track,
+  .holo-ticker-track.is-paused {
+    animation-play-state: paused;
+  }
+}
+
+.ticker-item {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #e2f8ff;
+  white-space: nowrap;
+}
+
+.ticker-dot {
+  color: var(--ember);
+  font-size: 0.7rem;
+}
+
+.ticker-pause-btn {
+  flex-shrink: 0;
+  background: rgba(6, 10, 20, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  color: #a5f3fc;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ticker-pause-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(0, 229, 255, 0.16);
+}
