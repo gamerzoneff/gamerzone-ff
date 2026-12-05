@@ -205,25 +205,60 @@ function renderTopicGuideBlock(page) {
           </div>`;
 }
 
+function resolveAbsoluteProductImages(item) {
+  const imgs = Array.isArray(item.images) ? item.images : [];
+  const valid = imgs
+    .map((u) => String(u || '').trim())
+    .filter((u) => /^https?:\/\//i.test(u) || u.startsWith('/'))
+    .map((u) => (u.startsWith('/') ? `${BASE_URL}${u}` : u));
+  return valid.length ? valid.slice(0, 5) : [`${BASE_URL}/assets/hero-criminal.jpg`];
+}
+
 function buildCatalogSchemaTag(items, pageUrl, pageTitle, faqs = []) {
-  const offers = items.slice(0, 12).map((item, idx) => ({
-    '@type': 'ListItem',
-    position: idx + 1,
-    item: {
-      '@type': 'Product',
-      name: item.title || `Free Fire ID ${item.code}`,
-      sku: item.code || item.id,
-      category: 'Gaming Account',
-      brand: { '@type': 'Brand', name: 'GamerZone FF' },
-      offers: {
-        '@type': 'Offer',
-        priceCurrency: 'INR',
-        price: Number(item.price) || 0,
-        availability: item.status === 'sold' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-        url: pageUrl
+  const offers = items.slice(0, 12).map((item, idx) => {
+    const evoTxt = Array.isArray(item.evo_guns) && item.evo_guns.length ? ` Evo: ${item.evo_guns.slice(0, 3).join(', ')}.` : '';
+    const bundleTxt = Array.isArray(item.bundles) && item.bundles.length ? ` Vault: ${item.bundles.slice(0, 3).join(', ')}.` : '';
+    const desc = (item.notes && String(item.notes).trim()) ||
+      `Verified Indian Server Free Fire account ${item.code || ''} (Level ${item.level || 60}, ${item.rank || 'Heroic'}, ${item.bind || 'Facebook'} Bind).${evoTxt}${bundleTxt}`;
+    return {
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'Product',
+        name: item.title || `Free Fire ID ${item.code}`,
+        description: desc.slice(0, 300),
+        image: resolveAbsoluteProductImages(item),
+        sku: item.code || item.id,
+        mpn: item.code || item.id,
+        category: 'Gaming Account',
+        brand: { '@type': 'Brand', name: 'GamerZone FF' },
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'INR',
+          price: Number(item.price) || 0,
+          priceValidUntil: '2027-12-31',
+          itemCondition: 'https://schema.org/UsedCondition',
+          availability: item.status === 'sold' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+          url: pageUrl,
+          shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' },
+            shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
+            deliveryTime: {
+              '@type': 'ShippingDeliveryTime',
+              handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+              transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' }
+            }
+          },
+          hasMerchantReturnPolicy: {
+            '@type': 'MerchantReturnPolicy',
+            applicableCountry: 'IN',
+            returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'
+          }
+        }
       }
-    }
-  }));
+    };
+  });
 
   const graph = [
     {
