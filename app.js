@@ -537,7 +537,6 @@
     }
 
     window.scrollTo(0, 0);
-    if (typeof observeScrollCards === 'function') observeScrollCards();
     trackEvent('page_view', `Page: ${resolvedTopic || target}`);
   }
 
@@ -760,7 +759,7 @@
     const discount = calcDiscountPct(item.price, item.originalPrice);
 
     return `
-      <article class="id-card ${item.status === 'sold' ? 'is-sold' : ''}">
+      <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 8) * 55}ms">
         <div class="id-thumb" data-inspect-id="${esc(item.id)}">
           <img src="${esc(safeUrl(images[0]))}" alt="${esc(item.title)}" loading="lazy" />
           <div class="thumb-scrim"></div>
@@ -837,7 +836,6 @@
       homeIdsWrap.classList.toggle('hidden', homeSlice.length === 0);
       homeIdsEl.innerHTML = homeSlice.map((item, idx) => buildIdCardMarkup(item, idx)).join('');
     }
-    if (typeof observeScrollCards === 'function') observeScrollCards();
   }
 
   const HOME_SHUFFLE_SEED_KEY = 'gz_home_shuffle_seed_v1';
@@ -888,7 +886,7 @@
     });
     const ytFallback = ytId ? getYouTubeThumbUrl(ytId, 'hqdefault') : '';
     return `
-      <article class="proof-card" data-inspect-proof="${esc(proof.id)}">
+      <article class="proof-card reveal-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-inspect-proof="${esc(proof.id)}">
         <div class="proof-media">
           <img
             src="${esc(imgSrc)}"
@@ -942,7 +940,6 @@
       homeProofsWrap.classList.toggle('hidden', homeProofSlice.length === 0);
       homeProofsEl.innerHTML = homeProofSlice.map((proof, idx) => buildProofCardMarkup(proof, idx)).join('');
     }
-    if (typeof observeScrollCards === 'function') observeScrollCards();
   }
 
   function renderTerms() {
@@ -964,7 +961,6 @@
     renderIdsGrid();
     renderProofsGrid();
     renderTerms();
-    if (typeof observeScrollCards === 'function') observeScrollCards();
   }
 
   /* ===================== MODALS (ID & PROOF) ===================== */
@@ -4075,195 +4071,24 @@
     }
   }
 
-  let scrollWaveObserver = null;
-
-  function observeScrollCards() {
-    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-    const targets = $$(
-      '#storeView .id-card, #proofsGrid .proof-card, #storeView .vault-showcase-card, #storeView .hub-card, #storeView .seo-guide-card, #storeView .process-card, #storeView .term-item, #storeView .faq-item, #storeView .home-preview-section .section-head, #storeView .hub-head'
-    );
-    if (!('IntersectionObserver' in window)) {
-      targets.forEach((el) => {
-        el.classList.remove('gz-scroll-wait');
-        el.classList.add('gz-scroll-in');
-      });
-      return;
-    }
-
-    if (!scrollWaveObserver) {
-      scrollWaveObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.remove('gz-scroll-wait');
-              entry.target.classList.add('gz-scroll-in');
-              scrollWaveObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
-      );
-    }
-
-    targets.forEach((el, idx) => {
-      if (el.closest('.store-page.hidden')) return;
-      if (el.dataset.scrollBound === '1') return;
-      el.dataset.scrollBound = '1';
-      el.style.transitionDelay = `${(idx % 3) * 75}ms`;
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-        el.classList.add('gz-scroll-in');
-      } else {
-        el.classList.add('gz-scroll-wait');
-        scrollWaveObserver.observe(el);
-      }
-    });
-  }
-
   function initScrollReveals() {
     const sections = $$('.reveal-section');
     if (!('IntersectionObserver' in window)) {
       sections.forEach((s) => s.classList.add('is-visible'));
-    } else {
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              obs.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-      );
-      sections.forEach((s) => obs.observe(s));
+      return;
     }
-
-    observeScrollCards();
-
-    // Accessible Pause/Play control for continuous marquee highlights strip
-    const tickerPauseBtn = $('#tickerPauseBtn');
-    const tickerTrack = $('#liveTickerTrack');
-    if (tickerPauseBtn && tickerTrack) {
-      tickerPauseBtn.addEventListener('click', () => {
-        const paused = tickerTrack.classList.toggle('is-paused');
-        tickerPauseBtn.textContent = paused ? 'Play' : 'Pause';
-        tickerPauseBtn.setAttribute('aria-label', paused ? 'Play moving highlights ticker' : 'Pause moving highlights ticker');
-      });
-    }
-
-    // Desktop cursor holo spotlight across ID & Portal cards
-    if (window.matchMedia('(hover: hover)').matches && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-      document.addEventListener(
-        'pointermove',
-        (e) => {
-          const card = e.target.closest?.('.id-card, .hub-card');
-          if (!card) return;
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
-          card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
-        },
-        { passive: true }
-      );
-    }
-
-    const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-
-    // Silky Lenis-Style Smooth Wheel Momentum Scroll on Desktop Storefront
-    if (prefersMotion && window.matchMedia('(pointer: fine)').matches) {
-      let targetScrollY = window.scrollY || 0;
-      let currentScrollY = targetScrollY;
-      let wheelRafId = 0;
-
-      const stepSmoothWheel = () => {
-        const diff = targetScrollY - currentScrollY;
-        if (Math.abs(diff) < 0.6) {
-          currentScrollY = targetScrollY;
-          window.scrollTo(0, targetScrollY);
-          wheelRafId = 0;
-          return;
-        }
-        currentScrollY += diff * 0.12;
-        window.scrollTo(0, currentScrollY);
-        wheelRafId = requestAnimationFrame(stepSmoothWheel);
-      };
-
-      window.addEventListener(
-        'wheel',
-        (e) => {
-          if (e.ctrlKey || document.querySelector('dialog[open]') || !$('#adminView')?.classList.contains('hidden')) {
-            return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
           }
-          const innerScroll = e.target.closest?.('.modal-body-scroll, .ai-chat-messages, .proofs-rail, .filter-chips');
-          if (innerScroll) return;
-
-          e.preventDefault();
-          const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-          if (!wheelRafId) currentScrollY = window.scrollY || 0;
-          targetScrollY = Math.max(0, Math.min(maxY, (wheelRafId ? targetScrollY : currentScrollY) + e.deltaY * 1.15));
-          if (!wheelRafId) {
-            wheelRafId = requestAnimationFrame(stepSmoothWheel);
-          }
-        },
-        { passive: false }
-      );
-
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (!wheelRafId) {
-            currentScrollY = window.scrollY || 0;
-            targetScrollY = currentScrollY;
-          }
-        },
-        { passive: true }
-      );
-    }
-
-    // Fallback for browsers without CSS Scroll-Driven Animations (matches modern-web-guidance)
-    const supportsScroll = CSS.supports('animation-timeline', 'scroll()');
-    if (!supportsScroll && prefersMotion) {
-      const progressBar = $('#scrollProgressBar');
-      const wingLeft = $('.hero-art-wing.is-left');
-      const wingRight = $('.hero-art-wing.is-right');
-      const heroCentered = $('.hero-centered');
-      let rafPending = false;
-
-      const updateScrollMotion = () => {
-        rafPending = false;
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const y = window.scrollY || 0;
-        const pct = Math.min(1, Math.max(0, y / maxScroll));
-        if (progressBar) {
-          progressBar.style.transform = `scaleX(${pct})`;
-        }
-        const heroPct = Math.min(1, y / 560);
-        if (wingLeft) {
-          wingLeft.style.transform = `perspective(1000px) rotateY(${8 - 10 * heroPct}deg) translate3d(${-180 * heroPct}px, ${-90 * heroPct}px, 0) scale(${1 + 0.12 * heroPct})`;
-          wingLeft.style.opacity = String(0.9 - 0.85 * heroPct);
-        }
-        if (wingRight) {
-          wingRight.style.transform = `perspective(1000px) rotateY(${-8 + 10 * heroPct}deg) translate3d(${180 * heroPct}px, ${-90 * heroPct}px, 0) scale(${1 + 0.12 * heroPct})`;
-          wingRight.style.opacity = String(0.9 - 0.85 * heroPct);
-        }
-        if (heroCentered) {
-          heroCentered.style.transform = `perspective(1000px) translate3d(0, ${-34 * heroPct}px, ${-60 * heroPct}px) scale(${1 - 0.12 * heroPct})`;
-          heroCentered.style.opacity = String(1 - 0.78 * heroPct);
-        }
-      };
-
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (!rafPending) {
-            rafPending = true;
-            requestAnimationFrame(updateScrollMotion);
-          }
-        },
-        { passive: true }
-      );
-      updateScrollMotion();
-    }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+    sections.forEach((s) => obs.observe(s));
   }
 
   function dismissGzLoader() {
