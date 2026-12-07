@@ -359,6 +359,7 @@
     if ($('#heroTagline')) $('#heroTagline').textContent = state.settings.tagline;
 
     const waHref = buildWhatsAppUrl(null);
+    const sellWaHref = buildSellWhatsAppUrl();
     const waPhone = normalizeWhatsAppPhone(state.settings.whatsapp);
     const supportEmail = state.settings.email || 'alokbarman135577@gmail.com';
     const footerWa = $('#footerWaLink');
@@ -374,6 +375,9 @@
     if ($('#deskEmailDisplay')) $('#deskEmailDisplay').textContent = supportEmail;
     if ($('#deskDirectWaLink')) $('#deskDirectWaLink').href = waHref;
     if ($('#deskDirectEmailLink')) $('#deskDirectEmailLink').href = `mailto:${supportEmail}`;
+    $$('[data-sell-wa]').forEach((el) => {
+      el.href = sellWaHref;
+    });
     $('#currentYear').textContent = new Date().getFullYear();
   }
 
