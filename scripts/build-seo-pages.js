@@ -90,9 +90,9 @@ function filterIdsForTopic(ids, page) {
   return avail.length ? avail : ids;
 }
 
-function renderSsrIdCards(items) {
+function renderSsrIdCards(items, limit = 15) {
   return items
-    .slice(0, 15)
+    .slice(0, limit)
     .map((item) => {
       const imgs = Array.isArray(item.images) && item.images.length ? item.images : ['/assets/hero-criminal.jpg'];
       const thumb =
@@ -103,7 +103,6 @@ function renderSsrIdCards(items) {
       const code = escHtml(item.code || 'GZ-ID');
       const bind = escHtml(item.bind || 'Facebook');
       const lvl = escHtml(item.level || 60);
-      const rank = escHtml(item.rank || 'Heroic');
       const price = formatINR(item.price || 0);
       return `
         <article class="id-card" data-ssr="1">
@@ -114,16 +113,12 @@ function renderSsrIdCards(items) {
               <span class="status-badge status-available">AVAILABLE</span>
               <span class="photo-count-badge">${imgs.length} Photo${imgs.length > 1 ? 's' : ''}</span>
             </div>
-            <div class="thumb-bottom-overlay">
-              <span>${code} • ${bind} Bind</span>
-              <span>UID Protected</span>
-            </div>
           </div>
           <div class="id-card-body">
-            <h3 class="id-card-title" data-inspect-id="${escHtml(item.id)}">${title}</h3>
             <div class="inline-specs">
-              <span>LVL ${lvl}</span><span class="dot-sep">•</span><span>${rank}</span><span class="dot-sep">•</span><span>${bind}</span>
+              <span>${code}</span><span class="dot-sep">·</span><span>Lv ${lvl}</span><span class="dot-sep">·</span><span>${bind} Bind</span>
             </div>
+            <h3 class="id-card-title" data-inspect-id="${escHtml(item.id)}">${title}</h3>
             <div class="id-card-footer">
               <div class="price-block">
                 <div class="price-row-top">
@@ -132,7 +127,7 @@ function renderSsrIdCards(items) {
               </div>
               <div class="card-actions">
                 <button type="button" class="btn btn-outline btn-sm" data-inspect-id="${escHtml(item.id)}">Details</button>
-                <button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(item.id)}">Buy Now</button>
+                <button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(item.id)}">Buy</button>
               </div>
             </div>
           </div>
@@ -376,7 +371,7 @@ async function main() {
     proofs
   );
   baseHtml = replaceMarkerBlock(baseHtml, 'SSR-SCHEMA', homeSchema);
-  baseHtml = replaceMarkerBlock(baseHtml, 'SSR-HOME-IDS', renderSsrIdCards(availIds.length ? availIds : ids));
+  baseHtml = replaceMarkerBlock(baseHtml, 'SSR-HOME-IDS', renderSsrIdCards(availIds.length ? availIds : ids, 6));
   baseHtml = replaceMarkerBlock(baseHtml, 'SSR-HOME-PROOFS', renderSsrProofCards(proofs));
   fs.writeFileSync(indexPath, baseHtml, 'utf8');
   console.log(`Updated index.html with ${availIds.length} live IDs & ${proofs.length} proofs SSR snapshot.`);

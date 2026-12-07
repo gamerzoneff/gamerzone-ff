@@ -375,16 +375,6 @@
     if ($('#deskDirectWaLink')) $('#deskDirectWaLink').href = waHref;
     if ($('#deskDirectEmailLink')) $('#deskDirectEmailLink').href = `mailto:${supportEmail}`;
     $('#currentYear').textContent = new Date().getFullYear();
-
-    // Update Category Quick Card Counts
-    const evoCnt = state.ids.filter((x) => x.category === 'evo' || (x.evoGuns || []).some((g) => /max/i.test(g))).length;
-    const rareCnt = state.ids.filter((x) => x.category === 'rare').length;
-    const proCnt = state.ids.filter((x) => x.category === 'pro').length;
-    const budgetCnt = state.ids.filter((x) => x.price < 2000).length;
-    if ($('#catCountEvo')) $('#catCountEvo').textContent = evoCnt;
-    if ($('#catCountRare')) $('#catCountRare').textContent = rareCnt;
-    if ($('#catCountPro')) $('#catCountPro').textContent = proCnt;
-    if ($('#catCountBudget')) $('#catCountBudget').textContent = budgetCnt;
   }
 
   const STORE_PAGES = ['home', 'proofs', 'ids', 'process', 'terms', 'sell', 'contact'];
@@ -532,7 +522,6 @@
       if (strictHits.length === 0) activeTopicMaxPrice = 0;
     }
     $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === activeIdFilter));
-    $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.toggle('active', c.dataset.quickCat === activeIdFilter));
     renderIdsGrid();
   }
 
@@ -693,21 +682,17 @@
           <img src="${esc(thumb)}" alt="${esc(featured.title)}" loading="eager" />
           <div class="spotlight-scrim"></div>
           <div class="spotlight-top-overlay">
-            <span class="spotlight-label">★ SPOTLIGHT • ${esc(featured.code)}</span>
+            <span class="spotlight-label">Featured · ${esc(featured.code)}</span>
             <span class="status-badge ${statusMeta.cls}">${statusMeta.label}</span>
-          </div>
-          <div class="thumb-bottom-overlay">
-            <span>${esc(featured.bind)} Bind</span>
-            <span>UID ${esc(featured.uid || 'Protected')}</span>
           </div>
         </div>
         <div class="spotlight-body">
           <h3 class="spotlight-title">${esc(featured.title)}</h3>
           <div class="inline-specs" style="margin-bottom:12px;">
-            <span>LVL ${esc(featured.level)}</span>
-            ${featured.likes ? `<span class="dot-sep">•</span><span>${esc(featured.likes)} Likes</span>` : ''}
-            <span class="dot-sep">•</span>
-            <span>${esc(featured.rank || 'Heroic')}</span>
+            <span>Lv ${esc(featured.level)}</span>
+            <span class="dot-sep">·</span>
+            <span>${esc(featured.bind)} Bind</span>
+            ${featured.likes ? `<span class="dot-sep">·</span><span>${esc(featured.likes)} Likes</span>` : ''}
           </div>
           <div class="id-card-footer">
             <div class="price-block">
@@ -718,7 +703,7 @@
               ${featured.originalPrice > featured.price ? `<span class="price-old">${formatINR(featured.originalPrice)}</span>` : ''}
             </div>
             <div class="card-actions">
-              <button type="button" class="btn btn-outline btn-sm" data-inspect-id="${esc(featured.id)}">Inspect</button>
+              <button type="button" class="btn btn-outline btn-sm" data-inspect-id="${esc(featured.id)}">Details</button>
               <button type="button" class="btn btn-primary btn-sm" data-pay-id="${esc(featured.id)}">Buy Now</button>
             </div>
           </div>
@@ -790,17 +775,17 @@
       ...(item.evoGuns || []).slice(0, 2).map((g) => ({ label: g, evo: true })),
       ...(item.bundles || []).slice(0, 2).map((b) => ({ label: b, evo: false }))
     ];
-    const visibleTags = allTags.slice(0, 3);
+    const visibleTags = allTags.slice(0, 2);
     const extraCount = (item.evoGuns || []).length + (item.bundles || []).length - visibleTags.length;
     const topTags = [
       ...visibleTags.map((t) => `<span class="tag-item ${t.evo ? 'evo' : ''}">${esc(t.label)}</span>`),
-      extraCount > 0 ? `<span class="tag-item">+${extraCount} more</span>` : ''
+      extraCount > 0 ? `<span class="tag-item">+${extraCount}</span>` : ''
     ].join('');
 
     const discount = calcDiscountPct(item.price, item.originalPrice);
 
     return `
-      <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 8) * 55}ms">
+      <article class="id-card reveal-card ${item.status === 'sold' ? 'is-sold' : ''}" style="animation-delay:${Math.min(idx, 6) * 40}ms">
         <div class="id-thumb" data-inspect-id="${esc(item.id)}">
           <img src="${esc(safeUrl(images[0]))}" alt="${esc(item.title)}" width="640" height="400" loading="lazy" decoding="async" />
           <div class="thumb-scrim"></div>
@@ -808,19 +793,16 @@
             <span class="status-badge ${statusMeta.cls}">${statusMeta.label}</span>
             <span class="photo-count-badge">${images.length} Photo${images.length > 1 ? 's' : ''}</span>
           </div>
-          <div class="thumb-bottom-overlay">
-            <span>${esc(item.code)} • ${esc(item.bind)} Bind</span>
-            <span>UID ${esc(item.uid || 'Protected')}</span>
-          </div>
         </div>
         <div class="id-card-body">
-          <h3 class="id-card-title" data-inspect-id="${esc(item.id)}">${esc(item.title)}</h3>
           <div class="inline-specs">
-            <span>LVL ${esc(item.level)}</span>
-            ${item.likes ? `<span class="dot-sep">•</span><span>${esc(item.likes)} Likes</span>` : ''}
-            <span class="dot-sep">•</span>
-            <span>${esc(item.rank || 'Heroic')}</span>
+            <span>${esc(item.code)}</span>
+            <span class="dot-sep">·</span>
+            <span>Lv ${esc(item.level)}</span>
+            <span class="dot-sep">·</span>
+            <span>${esc(item.bind)} Bind</span>
           </div>
+          <h3 class="id-card-title" data-inspect-id="${esc(item.id)}">${esc(item.title)}</h3>
           ${topTags ? `<div class="highlight-tags">${topTags}</div>` : ''}
           <div class="id-card-footer">
             <div class="price-block">
@@ -859,8 +841,7 @@
       grid.innerHTML = list.map((item, idx) => buildIdCardMarkup(item, idx)).join('');
     }
 
-    // Also show up to 15 IDs on Home Page in a session-stable random order
-    // (Same order on page refresh; fresh random order after closing & reopening the site)
+    // Show clean capped 6 featured IDs on Home Page in a session-stable order
     const homeIdsEl = $('#homeIdsPreview');
     const homeIdsWrap = $('#homeIdsSection');
     if (homeIdsEl && homeIdsWrap) {
@@ -873,7 +854,7 @@
         state.ids.filter((x) => x.status !== 'available'),
         seed + 7
       );
-      const homeSlice = [...availIds, ...otherIds].slice(0, 15);
+      const homeSlice = [...availIds, ...otherIds].slice(0, 6);
       homeIdsWrap.classList.toggle('hidden', homeSlice.length === 0);
       homeIdsEl.innerHTML = homeSlice.map((item, idx) => buildIdCardMarkup(item, idx)).join('');
     }
@@ -2529,8 +2510,6 @@
     window.addEventListener('hashchange', handleRouteSync);
     window.addEventListener('popstate', handleRouteSync);
 
-    $('#floatingWaBtn')?.addEventListener('click', () => navigateStorePage('contact'));
-
     ['idDetailDialog', 'proofDialog', 'adminAuthDialog', 'customerAccountDialog', 'customerOrdersDialog', 'upiCheckoutDialog'].forEach((dialogId) => {
       const dlg = document.getElementById(dialogId);
       dlg?.addEventListener('click', (e) => {
@@ -2614,18 +2593,6 @@
 
     $('#openOrdersBtn')?.addEventListener('click', openCustomerOrdersModal);
 
-    $('#categoryQuickGrid')?.addEventListener('click', (e) => {
-      const card = e.target.closest('[data-quick-cat]');
-      if (!card) return;
-      const cat = card.dataset.quickCat;
-      activeTopicMaxPrice = 0;
-      activeIdFilter = activeIdFilter === cat ? 'all' : cat;
-      $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.toggle('active', c.dataset.quickCat === activeIdFilter));
-      $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === activeIdFilter));
-      trackEvent('filter_ids', activeIdFilter);
-      renderIdsGrid();
-    });
-
     $('#idSearchInput').addEventListener('input', (e) => {
       searchQuery = e.target.value;
       renderIdsGrid();
@@ -2642,7 +2609,6 @@
       activeTopicMaxPrice = 0;
       activeIdFilter = btn.dataset.filter;
       $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c === btn));
-      $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.toggle('active', c.dataset.quickCat === activeIdFilter));
       trackEvent('filter_ids', activeIdFilter);
       renderIdsGrid();
     });
@@ -2653,7 +2619,6 @@
       searchQuery = '';
       $('#idSearchInput').value = '';
       $$('#idFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === 'all'));
-      $$('#categoryQuickGrid .cat-quick-card').forEach((c) => c.classList.remove('active'));
       renderIdsGrid();
     });
 
