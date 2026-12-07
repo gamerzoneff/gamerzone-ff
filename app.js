@@ -500,7 +500,7 @@
     const kwEl = document.querySelector('meta[name="keywords"]');
     if (kwEl && meta.keywords) kwEl.setAttribute('content', meta.keywords);
     const canonEl = document.querySelector('link[rel="canonical"]');
-    if (canonEl) canonEl.setAttribute('href', `https://gamerzoneid.store${canonPath}`);
+    if (canonEl) canonEl.setAttribute('href', `https://gamerzone-ff.web.app${canonPath}`);
     if (target === 'ids') {
       const tInfo = (customTopicPath && TOPIC_ID_ROUTES[customTopicPath]) || TOPIC_ID_ROUTES['/available-ids'] || meta;
       if ($('#idsPageKicker') && tInfo.kicker) $('#idsPageKicker').textContent = tInfo.kicker;

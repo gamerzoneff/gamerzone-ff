@@ -18,7 +18,7 @@ const VERIFIER_SHARED_KEY = (process.env.VERIFIER_SHARED_KEY || '').trim();
 
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
-  'https://gamerzoneid.store,https://www.gamerzoneid.store,https://gamerzone-ff.web.app,https://gamerzone-ff.firebaseapp.com'
+  'https://gamerzone-ff.web.app,https://gamerzone-ff.firebaseapp.com'
 )
   .split(',')
   .map((s) => s.trim())

@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const BASE_URL = 'https://gamerzoneid.store';
+  const BASE_URL = 'https://gamerzone-ff.web.app';
 
   const SEO_PAGES = [
     {

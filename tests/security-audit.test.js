@@ -249,7 +249,7 @@ test('8. High-level Admin Auth isolation, salted PIN/MFA, URL sanitization & str
   const gzdb = loadDbInSandbox();
   assert.equal(gzdb.sanitizeMediaUrl('javascript:alert(1)'), '');
   assert.equal(gzdb.sanitizeMediaUrl('data:image/svg+xml;base64,PHN2Zz4='), '');
-  assert.equal(gzdb.sanitizeMediaUrl('https://gamerzoneid.store/assets/hero.jpg'), 'https://gamerzoneid.store/assets/hero.jpg');
+  assert.equal(gzdb.sanitizeMediaUrl('https://gamerzone-ff.web.app/assets/hero.jpg'), 'https://gamerzone-ff.web.app/assets/hero.jpg');
 
   // Postgres schema drops direct public INSERT on customer_orders & rate-limits QR orders
   assert.equal(/create policy "Public create pending customer_orders"/i.test(sql), false);

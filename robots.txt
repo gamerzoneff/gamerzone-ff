@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gamerzoneid.store/sitemap.xml
-Agentmap: https://gamerzoneid.store/.well-known/ard.json
+Sitemap: https://gamerzone-ff.web.app/sitemap.xml
+Agentmap: https://gamerzone-ff.web.app/.well-known/ard.json

@@ -2,15 +2,15 @@
   "specVersion": "0.91",
   "host": {
     "displayName": "GamerZone FF",
-    "identifier": "gamerzoneid.store",
-    "documentationUrl": "https://gamerzoneid.store/llms.txt"
+    "identifier": "gamerzone-ff.web.app",
+    "documentationUrl": "https://gamerzone-ff.web.app/llms.txt"
   },
   "entries": [
     {
-      "identifier": "urn:air:gamerzoneid.store:catalog:free-fire-ids",
+      "identifier": "urn:air:gamerzone-ff.web.app:catalog:free-fire-ids",
       "displayName": "GamerZone FF Verified Free Fire Account Catalog",
       "type": "text/html",
-      "url": "https://gamerzoneid.store/available-ids",
+      "url": "https://gamerzone-ff.web.app/available-ids",
       "description": "Searchable and filterable catalog of verified Indian server Free Fire and Free Fire Max accounts across budget, Evo Gun Max, and rare bundle categories.",
       "representativeQueries": [
         "browse available verified Free Fire IDs under 2000 INR",
@@ -19,10 +19,10 @@
       ]
     },
     {
-      "identifier": "urn:air:gamerzoneid.store:docs:llms-guide",
+      "identifier": "urn:air:gamerzone-ff.web.app:docs:llms-guide",
       "displayName": "GamerZone FF Storefront & Category Documentation",
       "type": "text/markdown",
-      "url": "https://gamerzoneid.store/llms.txt",
+      "url": "https://gamerzone-ff.web.app/llms.txt",
       "description": "Structured directory of all 28 GamerZone FF storefront pages, buying/selling escrow rules, price tiers, and verified contact channels.",
       "representativeQueries": [
         "how does GamerZone FF escrow and clean bind transfer work",
@@ -31,13 +31,13 @@
       ]
     },
     {
-      "identifier": "urn:air:gamerzoneid.store:sitemap:urls",
+      "identifier": "urn:air:gamerzone-ff.web.app:sitemap:urls",
       "displayName": "GamerZone FF Complete XML Sitemap",
       "type": "application/xml",
-      "url": "https://gamerzoneid.store/sitemap.xml",
-      "description": "Canonical list of all 28 verified HTML pages on gamerzoneid.store covering budget IDs, Evo guns, rare bundles, proofs, and selling tools.",
+      "url": "https://gamerzone-ff.web.app/sitemap.xml",
+      "description": "Canonical list of all 28 verified HTML pages on gamerzone-ff.web.app covering budget IDs, Evo guns, rare bundles, proofs, and selling tools.",
       "representativeQueries": [
-        "list all storefront landing pages on gamerzoneid.store",
+        "list all storefront landing pages on gamerzone-ff.web.app",
         "discover all category URLs for Free Fire IDs"
       ]
     }
