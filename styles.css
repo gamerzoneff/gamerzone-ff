@@ -2003,6 +2003,7 @@ body:has(dialog[open]) {
   flex: 1;
 }
 
+.proof-body h2,
 .proof-body h3 {
   font-family: var(--font-display);
   font-size: 0.98rem;
@@ -2061,6 +2062,7 @@ body:has(dialog[open]) {
   margin-bottom: 10px;
 }
 
+.process-card h2,
 .process-card h3 {
   font-family: var(--font-display);
   font-size: 1.06rem;
@@ -2229,6 +2231,7 @@ body:has(dialog[open]) {
   gap: 8px;
 }
 
+.footer-col h2,
 .footer-col h3,
 .footer-col h4 {
   font-family: var(--font-display);

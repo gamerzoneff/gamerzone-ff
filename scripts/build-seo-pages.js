@@ -154,7 +154,7 @@ function renderSsrProofCards(proofs) {
             <span class="proof-type-badge">${ytId ? 'VIDEO PROOF' : 'VERIFIED'}</span>
           </div>
           <div class="proof-body">
-            <h3 class="proof-title">${escHtml(p.title || 'Verified Customer Deal')}</h3>
+            <h2 class="proof-title">${escHtml(p.title || 'Verified Customer Deal')}</h2>
             <div class="proof-meta-row">
               <span>Buyer: ${escHtml(p.buyer || 'Verified Gamer')}</span>
               <span class="proof-stars">★★★★★</span>

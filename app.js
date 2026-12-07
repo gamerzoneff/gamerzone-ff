@@ -930,7 +930,7 @@
             </div>` : ''}
         </div>
         <div class="proof-body">
-          <h3>${esc(proof.title)}</h3>
+          <h2>${esc(proof.title)}</h2>
           <p>${esc(proof.note || 'Verified deal completed via GamerZone FF.')}</p>
           <div class="proof-meta">
             <span>✓ ${esc(proof.buyer)}</span>
